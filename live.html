@@ -2,177 +2,210 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Live TV | TL TV</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
-    .live-hero {
-      padding: 35px 20px;
-      text-align: center;
-      margin: 25px 0;
-      background: linear-gradient(135deg, #10152d, #24113d, #111827);
-      border-radius: 16px;
-    }
-    .live-label {
-      display: inline-block;
-      padding: 7px 14px;
-      background: #e5223e;
-      color: white;
-      border-radius: 5px;
-      font-size: 12px;
-      font-weight: bold;
-      letter-spacing: 2px;
-    }
-    .live-hero h1 {
-      font-size: clamp(32px, 6vw, 54px);
-      margin: 18px 0 10px;
-    }
-    .live-hero h1 span { color: #ff334f; }
-    .player {
-      background: #05070d;
-      border: 1px solid #29324c;
-      border-radius: 14px;
-      overflow: hidden;
-      margin: 25px 0;
-    }
-    .player-screen {
-      aspect-ratio: 16 / 9;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      color: #fff;
-      background: radial-gradient(ellipse at center, #202448, #080b14 75%);
-    }
-    .player-screen .play {
-      font-size: 52px;
-      margin-bottom: 12px;
-    }
-    .player-screen h2 { margin: 8px 0; }
-    .player-screen p { color: #b8c1d8; }
-    .player-note {
-      padding: 18px;
-      color: #aeb8d0;
-      line-height: 1.6;
-    }
-    .live-info {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-      margin: 25px 0;
-    }
-    .info-card {
-      background: #11172a;
-      border: 1px solid #252d46;
-      border-radius: 12px;
-      padding: 22px;
-    }
-    .info-card p { line-height: 1.6; }
-    
-    .live-video {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #05070d;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live TV | TL TV</title>
+<link rel="stylesheet" href="style.css">
 
-    .live-video iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .live-channel-link {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 12px 18px;
-      border-radius: 8px;
-      background: #ff334f;
-      color: #fff;
-      font-weight: 800;
-      text-decoration: none;
-    }
-
-    .live-channel-link:hover {
-      background: #d91e3a;
-    }
-
-  </style>
+<style>
+.live-hero {
+  padding: 45px 20px;
+  text-align: center;
+  margin: 25px 0;
+  background: linear-gradient(135deg,#10152d,#24113d,#111827);
+  border-radius: 16px;
+}
+.live-label {
+  display: inline-block;
+  padding: 7px 14px;
+  background: #e5223e;
+  color: white;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+.live-hero h1 {
+  font-size: clamp(32px,6vw,54px);
+  margin: 18px 0 10px;
+}
+.live-hero h1 span {color:#ff334f;}
+.broadcast-section {margin:35px 0;}
+.broadcast-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:15px;
+}
+.live-status {
+  color:#ff405b;
+  font-size:12px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+.player {
+  background:#05070d;
+  border:1px solid #29324c;
+  border-radius:14px;
+  overflow:hidden;
+}
+.live-video {
+  position:relative;
+  width:100%;
+  aspect-ratio:16/9;
+  background:#05070d;
+}
+.live-video iframe {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border:0;
+}
+.player-note {
+  padding:20px;
+  color:#b8c1d8;
+  line-height:1.7;
+}
+.channel-link {
+  display:inline-block;
+  margin-top:10px;
+  padding:12px 18px;
+  border-radius:8px;
+  background:#ff334f;
+  color:white;
+  font-weight:bold;
+  text-decoration:none;
+}
+.facebook-link {background:#1877f2;}
+.live-info {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+  margin:30px 0;
+}
+.info-card {
+  background:#11172a;
+  border:1px solid #252d46;
+  border-radius:12px;
+  padding:22px;
+}
+.info-card p {line-height:1.6;color:#b8c1d8;}
+@media(max-width:600px) {
+  .live-hero {padding:30px 15px;}
+}
+</style>
 </head>
+
 <body>
-  <header class="topbar">
-    <a class="logo" href="index.html">TL <span>TV</span></a>
-    <div class="tagline">TWANGAA</div>
-  </header>
 
-  <nav class="nav">
-    <a href="index.html">Home</a>
-    <a href="news.html">News</a>
-    <a href="shows.html">Shows</a>
-    <a href="live.html">Live TV</a>
-    <a href="production.html">Production</a>
-    <a href="contact.html">Contact</a>
-  </nav>
+<header class="topbar">
+  <a class="logo" href="index.html">TL <span>TV</span></a>
+  <div class="tagline">TWANGAA</div>
+</header>
 
-  <main class="container">
-    <section class="live-hero">
-      <span class="live-label">TL TV • LIVE</span>
-      <h1>Watch Us <span>Live</span></h1>
-      <p>Your stories. Your people. Your screen.</p>
-    </section>
+<nav class="nav">
+  <a href="index.html">Home</a>
+  <a href="news.html">News</a>
+  <a href="shows.html">Shows</a>
+  <a href="live.html">Live TV</a>
+  <a href="production.html">Production</a>
+  <a href="contact.html">Contact</a>
+</nav>
 
- 
-    <section class="player">
-      <div class="live-video">
-        <iframe
-          src="https://www.youtube.com/embed/C1iQ0pNcu1k"
-          title="TL TV Broadcast"
-          loading="lazy"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen>
-        </iframe>
-      </div>
+<main class="container">
 
-      <div class="player-note">
-        <strong>📺 Watch TL TV</strong>
-        <p>Watch our broadcasts, stories, interviews and special events.</p>
-        <a class="live-channel-link"
-           href="https://www.youtube.com/@TLTELEVISIONNAKURU"
-           target="_blank"
-           rel="noopener noreferrer">
-          Visit TL TV on YouTube ↗
-        </a>
-      </div>
-    </section>
+<section class="live-hero">
+  <span class="live-label">TL TV • BROADCASTING</span>
+  <h1>Watch Us <span>Live</span></h1>
+  <p>Your stories. Your people. Your screen.</p>
+</section>
 
+<!-- YOUTUBE LIVE -->
+<section class="broadcast-section">
+  <div class="broadcast-heading">
+    <h2>TL TV YouTube Live</h2>
+    <span class="live-status">● YOUTUBE</span>
+  </div>
 
-    <h2>Welcome to TL TV</h2>
-    <p>Stay tuned for live broadcasts, special events, interviews and community stories.</p>
+  <div class="player">
+    <div class="live-video">
+      <iframe
+        src="https://www.youtube.com/embed/live_stream?channel=UC_CHANNEL_ID"
+        title="TL TV YouTube Live"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
 
-    <section class="live-info">
-      <article class="info-card">
-        <h3>📡 Live Broadcasts</h3>
-        <p>Watch events and programmes as they happen when TL TV is streaming.</p>
-      </article>
-      <article class="info-card">
-        <h3>🎬 Special Events</h3>
-        <p>Catch selected events, interviews and coverage from our team.</p>
-      </article>
-      <article class="info-card">
-        <h3>🔔 Stay Connected</h3>
-        <p>Visit our website for updates on upcoming broadcasts and new content.</p>
-      </article>
-    </section>
-  </main>
+    <div class="player-note">
+      <strong>Watch TL TV on YouTube</strong>
+      <p>Enjoy our live broadcasts, news, interviews and special programmes.</p>
+      <a class="channel-link"
+         href="https://www.youtube.com/@TLTELEVISIONNAKURU"
+         target="_blank" rel="noopener noreferrer">
+         Visit YouTube Channel ↗
+      </a>
+    </div>
+  </div>
+</section>
 
-  <footer>
-    <p>© 2026 TL TV · TWANGAA</p>
-  </footer>
+<!-- FACEBOOK LIVE -->
+<section class="broadcast-section">
+  <div class="broadcast-heading">
+    <h2>TL TV Facebook Live</h2>
+    <span class="live-status">● FACEBOOK</span>
+  </div>
+
+  <div class="player">
+    <div class="live-video">
+      <iframe
+        src="https://www.facebook.com/plugins/video.php?href=FACEBOOK_LIVE_VIDEO_URL&show_text=false"
+        title="TL TV Facebook Live"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+
+    <div class="player-note">
+      <strong>Watch us on Facebook</strong>
+      <p>Follow TL TV for live coverage, community stories and updates.</p>
+      <a class="channel-link facebook-link"
+         href="https://www.facebook.com/"
+         target="_blank" rel="noopener noreferrer">
+         Visit Facebook ↗
+      </a>
+    </div>
+  </div>
+</section>
+
+<h2>Welcome to TL TV</h2>
+<p>Your home for live broadcasts, special events, interviews and community stories.</p>
+
+<section class="live-info">
+  <article class="info-card">
+    <h3>📡 Live Broadcasting</h3>
+    <p>Watch TL TV programmes and events as they happen.</p>
+  </article>
+
+  <article class="info-card">
+    <h3>🎬 Special Productions</h3>
+    <p>Experience interviews, documentaries and exclusive coverage.</p>
+  </article>
+
+  <article class="info-card">
+    <h3>🌍 Stay Connected</h3>
+    <p>Connect with TL TV across our digital broadcasting platforms.</p>
+  </article>
+</section>
+
+</main>
+
+<footer>
+  <p>© 2026 TL TV · TWANGAA</p>
+</footer>
+
 </body>
 </html>
