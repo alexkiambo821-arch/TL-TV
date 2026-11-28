@@ -275,7 +275,121 @@ body {
 
 .broadcast-banner h2 span {color:var(--red)}
 .broadcast-banner p {color:var(--muted);line-height:1.7}
+/* WEEKLY PROGRAMME SCHEDULE */
+.schedule-section {
+  margin: 40px 0;
+}
 
+.schedule-intro {
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.schedule-featured {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.schedule-feature-card {
+  padding: 22px;
+  border: 1px solid #293b60;
+  border-radius: 13px;
+  background: linear-gradient(145deg,#172541,#101629);
+}
+
+.schedule-feature-card.current {
+  border-color: var(--red);
+  box-shadow: 0 0 20px rgba(255,38,63,.12);
+}
+
+.schedule-label {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.schedule-feature-card.current .schedule-label {
+  color: #ff6478;
+}
+
+.schedule-feature-card h3 {
+  margin: 0 0 10px;
+  font-size: 21px;
+}
+
+.schedule-feature-card p {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 6px 0;
+}
+
+.schedule-day {
+  margin: 22px 0;
+  padding: 20px;
+  background: #10182c;
+  border: 1px solid #263653;
+  border-radius: 13px;
+}
+
+.schedule-day h3 {
+  margin: 0 0 15px;
+  color: var(--blue);
+}
+
+.programme-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #263653;
+}
+
+.programme-item:last-child {
+  border-bottom: none;
+}
+
+.programme-item h4 {
+  margin: 0 0 6px;
+}
+
+.programme-item p {
+  color: var(--muted);
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.programme-time {
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.programme-live {
+  color: #ff6577;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.schedule-loading,
+.schedule-error {
+  padding: 25px;
+  text-align: center;
+  color: var(--muted);
+  background: #10182c;
+  border-radius: 12px;
+}
+
+.schedule-error {
+  color: #ff8795;
+}
 @media(max-width:600px) {
   .live-hero {padding:45px 15px}
   .player-info {align-items:flex-start}
@@ -311,7 +425,37 @@ body {
   <h1>THE HOME OF <span>LIVE BROADCASTING</span></h1>
   <p>Your stories. Your people. Your screen.</p>
 </section>
+<!-- TL TV WEEKLY PROGRAMME SCHEDULE -->
 
+<section class="schedule-section">
+
+  <div class="section-heading">
+    <h2>TL TV Weekly Programme Schedule</h2>
+    <span class="status">
+      <span class="status-dot"></span>
+      PROGRAMME GUIDE
+    </span>
+  </div>
+
+  <p class="schedule-intro">
+    Discover what's airing on TL TV throughout the week.
+    Our programme guide updates automatically whenever new
+    programmes are published through our CMS.
+  </p>
+
+  <div id="featured-programmes" class="schedule-featured">
+    <div class="schedule-loading">Loading today's programmes...</div>
+  </div>
+
+  <h2>Weekly TV Guide</h2>
+
+  <div id="weekly-programmes">
+    <div class="schedule-loading">
+      Loading the TL TV weekly schedule...
+    </div>
+  </div>
+
+</section>
 <!-- YOUTUBE BROADCAST -->
 
 <section class="broadcast-section">
@@ -425,6 +569,300 @@ body {
 <footer>
   <p>© 2026 TL TV · TWANGAA</p>
 </footer>
+<script>
+const PROGRAMMES_API =
+  "https://api.github.com/repos/alexkiambo821-arch/TL-TV/contents/programmes?ref=main";
 
+const WEEKDAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday"
+];
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function parseFrontMatter(markdown) {
+  const match = markdown.match(/^---\s*[\r\n]+([\s\S]*?)[\r\n]+---/);
+
+  if (!match) return null;
+
+  const data = {};
+
+  match[1].split(/\r?\n/).forEach(line => {
+    const field = line.match(/^([a-zA-Z0-9_-]+)\s*:\s*(.*)$/);
+
+    if (!field) return;
+
+    let value = field[2].trim();
+
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+
+    data[field[1]] = value;
+  });
+
+  return data;
+}
+
+function isProgrammeActive(value) {
+  return ["true", "yes", "1"].includes(
+    String(value).trim().toLowerCase()
+  );
+}
+
+function timeToMinutes(value) {
+  const match = String(value || "")
+    .trim()
+    .match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+
+  if (!match) return null;
+
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const period = match[3]?.toUpperCase();
+
+  if (minutes > 59 || hours > 23) return null;
+
+  if (period === "PM" && hours !== 12) hours += 12;
+  if (period === "AM" && hours === 12) hours = 0;
+
+  return hours * 60 + minutes;
+}
+
+function getKenyaTime() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Nairobi",
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date());
+
+  const get = type => parts.find(p => p.type === type)?.value;
+
+  return {
+    day: get("weekday"),
+    minutes: Number(get("hour")) * 60 + Number(get("minute"))
+  };
+}
+
+function getProgrammeStatus(programme, now) {
+  const start = timeToMinutes(programme.start_time);
+  const end = timeToMinutes(programme.end_time);
+
+  if (start === null || end === null) return "scheduled";
+
+  if (programme.day !== now.day) return "scheduled";
+
+  if (end > start && now.minutes >= start && now.minutes < end) {
+    return "live";
+  }
+
+  return "scheduled";
+}
+
+function sortProgrammes(programmes) {
+  return programmes.sort((a, b) => {
+    const dayDifference =
+      WEEKDAYS.indexOf(a.day) - WEEKDAYS.indexOf(b.day);
+
+    if (dayDifference !== 0) return dayDifference;
+
+    return (
+      (timeToMinutes(a.start_time) ?? 0) -
+      (timeToMinutes(b.start_time) ?? 0)
+    );
+  });
+}
+
+function renderFeatured(programmes, now) {
+  const container = document.getElementById("featured-programmes");
+
+  const todays = programmes.filter(p => p.day === now.day);
+
+  const current = todays.find(p =>
+    getProgrammeStatus(p, now) === "live"
+  );
+
+  const upcoming = todays
+    .filter(p => {
+      const start = timeToMinutes(p.start_time);
+      return start !== null && start > now.minutes;
+    })
+    .sort((a, b) =>
+      timeToMinutes(a.start_time) - timeToMinutes(b.start_time)
+    )[0];
+
+  let html = "";
+
+  if (current) {
+    html += `
+      <article class="schedule-feature-card current">
+        <div class="schedule-label">● ON AIR NOW</div>
+        <h3>${escapeHTML(current.title)}</h3>
+        <p>${escapeHTML(current.description)}</p>
+        <p><strong>Presenters:</strong> ${escapeHTML(current.hosts)}</p>
+        <p><strong>Time:</strong>
+          ${escapeHTML(current.start_time)} – ${escapeHTML(current.end_time)}
+        </p>
+      </article>
+    `;
+  } else {
+    html += `
+      <article class="schedule-feature-card">
+        <div class="schedule-label">CURRENT BROADCAST</div>
+        <h3>No programme scheduled right now</h3>
+        <p>Stay tuned to TL TV for upcoming broadcasts.</p>
+      </article>
+    `;
+  }
+
+  if (upcoming) {
+    html += `
+      <article class="schedule-feature-card">
+        <div class="schedule-label">UP NEXT</div>
+        <h3>${escapeHTML(upcoming.title)}</h3>
+        <p>${escapeHTML(upcoming.description)}</p>
+        <p><strong>Presenters:</strong> ${escapeHTML(upcoming.hosts)}</p>
+        <p><strong>Starting:</strong> ${escapeHTML(upcoming.start_time)}</p>
+      </article>
+    `;
+  } else {
+    html += `
+      <article class="schedule-feature-card">
+        <div class="schedule-label">UP NEXT</div>
+        <h3>Coming up on TL TV</h3>
+        <p>Check the weekly guide for our next programmes.</p>
+      </article>
+    `;
+  }
+
+  container.innerHTML = html;
+}
+
+function renderWeeklySchedule(programmes, now) {
+  const container = document.getElementById("weekly-programmes");
+
+  let html = "";
+
+  WEEKDAYS.forEach(day => {
+    const daily = programmes.filter(p => p.day === day);
+
+    if (!daily.length) return;
+
+    html += `
+      <div class="schedule-day">
+        <h3>${day}</h3>
+    `;
+
+    daily.forEach(programme => {
+      const live = getProgrammeStatus(programme, now) === "live";
+
+      html += `
+        <div class="programme-item">
+          <div>
+            <h4>${escapeHTML(programme.title)}</h4>
+            <p>${escapeHTML(programme.hosts)}</p>
+            <p>${escapeHTML(programme.description)}</p>
+            ${live ? '<div class="programme-live">● ON AIR NOW</div>' : ""}
+          </div>
+
+          <div class="programme-time">
+            ${escapeHTML(programme.start_time)}
+            –
+            ${escapeHTML(programme.end_time)}
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+  });
+
+  container.innerHTML = html ||
+    '<div class="schedule-loading">No programmes have been published yet.</div>';
+}
+
+async function loadTLTVProgrammes() {
+  const featured = document.getElementById("featured-programmes");
+  const weekly = document.getElementById("weekly-programmes");
+
+  try {
+    const response = await fetch(PROGRAMMES_API);
+
+    if (!response.ok) {
+      throw new Error("Could not access the programme collection.");
+    }
+
+    const files = await response.json();
+
+    const markdownFiles = files.filter(file =>
+      file.type === "file" && file.name.endsWith(".md")
+    );
+
+    const results = await Promise.all(
+      markdownFiles.map(async file => {
+        const fileResponse = await fetch(file.download_url);
+
+        if (!fileResponse.ok) return null;
+
+        const markdown = await fileResponse.text();
+        return parseFrontMatter(markdown);
+      })
+    );
+
+    const programmes = results
+      .filter(p => p && p.title && p.day)
+      .filter(p => isProgrammeActive(p.is_active))
+      .filter(p => WEEKDAYS.includes(p.day))
+      .filter(p =>
+        timeToMinutes(p.start_time) !== null &&
+        timeToMinutes(p.end_time) !== null
+      );
+
+    sortProgrammes(programmes);
+
+    const now = getKenyaTime();
+
+    renderFeatured(programmes, now);
+    renderWeeklySchedule(programmes, now);
+
+  } catch (error) {
+    console.error("TL TV programme loading error:", error);
+
+    featured.innerHTML = `
+      <div class="schedule-error">
+        Programme schedule could not load. Please try again later.
+      </div>
+    `;
+
+    weekly.innerHTML = `
+      <div class="schedule-error">
+        Unable to connect to the TL TV programme collection.
+      </div>
+    `;
+  }
+}
+
+loadTLTVProgrammes();
+
+setInterval(loadTLTVProgrammes, 60000);
+</script>
 </body>
 </html>
