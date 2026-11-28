@@ -864,5 +864,105 @@ loadTLTVProgrammes();
 
 setInterval(loadTLTVProgrammes, 60000);
 </script>
+  
+<style>
+#tl-programmes {
+  padding: 40px 20px;
+  margin: 30px auto;
+  max-width: 1100px;
+  color: white;
+  background: #101827;
+  border-radius: 14px;
+}
+#tl-programmes h2 {
+  color: #ff263f;
+  margin-bottom: 20px;
+}
+.tl-programme {
+  padding: 18px;
+  margin-bottom: 14px;
+  background: #1c293b;
+  border-left: 4px solid #168cff;
+  border-radius: 8px;
+}
+.tl-programme h3 {
+  margin: 0 0 10px;
+  color: white;
+}
+.tl-programme p {
+  margin: 6px 0;
+  color: #cbd5e1;
+}
+</style>
+
+<section id="tl-programmes">
+  <h2>OUR TV PROGRAMMES</h2>
+  <div id="tl-programmes-list">Loading programmes...</div>
+</section>
+
+<script>
+const SUPABASE_URL = "https://pstkqnlabohsshnrhbfb.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_pm9MytT4muJLqfHrAI6AVg_WjKN2RpU";
+
+async function loadTLProgrammes() {
+  const container = document.getElementById("tl-programmes-list");
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/programmes?select=*&is_active=eq.true",
+      {
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Database connection failed: " + response.status);
+    }
+
+    const programmes = await response.json();
+
+    if (programmes.length === 0) {
+      container.textContent = "No programmes available at the moment.";
+      return;
+    }
+
+    container.innerHTML = "";
+
+    programmes.forEach(programme => {
+      const card = document.createElement("div");
+      card.className = "tl-programme";
+
+      const title = document.createElement("h3");
+      title.textContent = programme.title;
+
+      const day = document.createElement("p");
+      day.textContent = "Day: " + programme.day;
+
+      const time = document.createElement("p");
+      time.textContent = "Time: " + programme.start_time + " - " + programme.end_time;
+
+      const host = document.createElement("p");
+      host.textContent = "Host: " + programme.hosts;
+
+      const description = document.createElement("p");
+      description.textContent = programme.description;
+
+      card.append(title, day, time, host, description);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    container.textContent = "Unable to load programmes. Please try again later.";
+  }
+}
+
+loadTLProgrammes();
+</script>
+
 </body>
 </html>
