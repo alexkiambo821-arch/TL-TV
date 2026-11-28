@@ -1,100 +1,274 @@
- 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Live TV | TL TV</title>
+<title>TL TV | Live Broadcasting</title>
 <link rel="stylesheet" href="style.css">
 
 <style>
+:root {
+  --red:#ff263f;
+  --blue:#168cff;
+  --navy:#070b18;
+  --panel:#10182c;
+  --muted:#aab5cc;
+}
+
+body {
+  background:var(--navy);
+}
+
 .live-hero {
-  padding: 45px 20px;
-  text-align: center;
-  margin: 25px 0;
-  background: linear-gradient(135deg,#10152d,#24113d,#111827);
-  border-radius: 16px;
+  position:relative;
+  overflow:hidden;
+  text-align:center;
+  padding:65px 20px;
+  margin:28px 0;
+  border:1px solid #28365b;
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 15% 50%,#172e58 0%,transparent 50%),
+    radial-gradient(ellipse at 85% 40%,#421328 0%,transparent 50%),
+    linear-gradient(135deg,#080d1e,#14112c,#080d1e);
 }
-.live-label {
-  display: inline-block;
-  padding: 7px 14px;
-  background: #e5223e;
-  color: white;
-  border-radius: 5px;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 2px;
+
+.live-hero:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.035),transparent);
+  animation:shine 6s linear infinite;
+  pointer-events:none;
 }
+
+@keyframes shine {
+  from {transform:translateX(-100%)}
+  to {transform:translateX(100%)}
+}
+
+.brand-mark {
+  font-size:clamp(45px,8vw,76px);
+  font-weight:1000;
+  letter-spacing:-4px;
+  text-shadow:0 0 30px rgba(255,38,63,.35);
+}
+
+.brand-mark span {color:var(--red)}
+.brand-mark small {
+  display:block;
+  font-size:12px;
+  letter-spacing:8px;
+  color:#aab5cc;
+  margin-top:4px;
+}
+
 .live-hero h1 {
-  font-size: clamp(32px,6vw,54px);
-  margin: 18px 0 10px;
+  font-size:clamp(30px,5vw,48px);
+  margin:25px 0 10px;
 }
-.live-hero h1 span {color:#ff334f;}
-.broadcast-section {margin:35px 0;}
-.broadcast-heading {
+
+.live-hero h1 span {color:var(--red)}
+.live-hero p {color:var(--muted)}
+
+.section-heading {
   display:flex;
   justify-content:space-between;
   align-items:center;
   flex-wrap:wrap;
   gap:12px;
-  margin-bottom:15px;
+  margin-bottom:16px;
 }
-.live-status {
-  color:#ff405b;
-  font-size:12px;
-  font-weight:bold;
-  letter-spacing:1px;
+
+.section-heading h2 {margin:0}
+
+.status {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 13px;
+  border-radius:30px;
+  background:#251522;
+  color:#ff6577;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1.5px;
+  border:1px solid #692438;
 }
-.player {
-  background:#05070d;
-  border:1px solid #29324c;
-  border-radius:14px;
+
+.status-dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--red);
+  box-shadow:0 0 12px var(--red);
+}
+
+.broadcast-section {margin:38px 0}
+
+.broadcast-player {
+  background:#080d19;
+  border:1px solid #293754;
+  border-radius:16px;
   overflow:hidden;
+  box-shadow:0 12px 35px rgba(0,0,0,.3);
 }
-.live-video {
-  position:relative;
-  width:100%;
+
+.standby-screen {
+  min-height:280px;
   aspect-ratio:16/9;
-  background:#05070d;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  padding:25px;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at center,#1a2c50 0%,#0c1428 48%,#050813 100%);
 }
-.live-video iframe {
+
+.standby-screen:before,
+.standby-screen:after {
+  content:"";
   position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  border:0;
+  width:280px;
+  height:280px;
+  border:1px solid rgba(22,140,255,.16);
+  border-radius:50%;
+  animation:pulse 5s ease-in-out infinite;
 }
-.player-note {
-  padding:20px;
-  color:#b8c1d8;
+
+.standby-screen:after {
+  width:390px;
+  height:390px;
+  animation-delay:1s;
+  border-color:rgba(255,38,63,.13);
+}
+
+@keyframes pulse {
+  0%,100% {transform:scale(.9);opacity:.35}
+  50% {transform:scale(1.12);opacity:1}
+}
+
+.standby-content {
+  position:relative;
+  z-index:2;
+}
+
+.standby-logo {
+  font-size:clamp(38px,7vw,65px);
+  font-weight:1000;
+  letter-spacing:-3px;
+  text-shadow:0 0 25px rgba(22,140,255,.35);
+}
+
+.standby-logo span {color:var(--red)}
+
+.standby-content h3 {
+  font-size:clamp(19px,3vw,27px);
+  letter-spacing:3px;
+  margin:12px 0;
+}
+
+.standby-content p {
+  color:#b9c6dd;
   line-height:1.7;
+  margin:8px 0;
 }
-.channel-link {
+
+.off-air {
   display:inline-block;
-  margin-top:10px;
-  padding:12px 18px;
-  border-radius:8px;
-  background:#ff334f;
-  color:white;
-  font-weight:bold;
-  text-decoration:none;
+  padding:7px 15px;
+  border-radius:5px;
+  color:#ff6b7e;
+  background:rgba(255,38,63,.12);
+  border:1px solid rgba(255,38,63,.4);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:2px;
 }
-.facebook-link {background:#1877f2;}
-.live-info {
+
+.player-info {
+  padding:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+  background:linear-gradient(90deg,#10182b,#11162a);
+}
+
+.player-info p {
+  color:var(--muted);
+  margin:5px 0;
+  line-height:1.6;
+}
+
+.channel-button {
+  display:inline-block;
+  padding:12px 19px;
+  border-radius:7px;
+  background:linear-gradient(110deg,#e5223e,#a91c50);
+  color:white;
+  font-weight:800;
+  text-decoration:none;
+  transition:.3s;
+}
+
+.channel-button:hover {
+  transform:translateY(-3px);
+  box-shadow:0 5px 20px rgba(255,38,63,.3);
+}
+
+.facebook-button {
+  background:linear-gradient(110deg,#1877f2,#0754b5);
+}
+
+.network-info {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
   gap:18px;
-  margin:30px 0;
+  margin:35px 0;
 }
-.info-card {
-  background:#11172a;
-  border:1px solid #252d46;
-  border-radius:12px;
-  padding:22px;
+
+.network-card {
+  padding:24px;
+  border:1px solid #263653;
+  border-radius:13px;
+  background:linear-gradient(145deg,#121c33,#0b1121);
+  transition:.3s;
 }
-.info-card p {line-height:1.6;color:#b8c1d8;}
+
+.network-card:hover {
+  transform:translateY(-4px);
+  border-color:var(--blue);
+}
+
+.network-card h3 {margin-top:0}
+.network-card p {
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.broadcast-banner {
+  margin:35px 0;
+  padding:28px;
+  text-align:center;
+  border-radius:14px;
+  background:linear-gradient(100deg,#17132b,#132746,#291225);
+  border:1px solid #354367;
+}
+
+.broadcast-banner h2 span {color:var(--red)}
+.broadcast-banner p {color:var(--muted);line-height:1.7}
+
 @media(max-width:600px) {
-  .live-hero {padding:30px 15px;}
+  .live-hero {padding:45px 15px}
+  .player-info {align-items:flex-start}
+  .standby-screen {min-height:230px}
 }
 </style>
 </head>
@@ -118,97 +292,121 @@
 <main class="container">
 
 <section class="live-hero">
-  <span class="live-label">TL TV • BROADCASTING</span>
-  <h1>Watch Us <span>Live</span></h1>
+  <div class="brand-mark">
+    TL <span>TV</span>
+    <small>TWANGAA</small>
+  </div>
+
+  <h1>THE HOME OF <span>LIVE BROADCASTING</span></h1>
   <p>Your stories. Your people. Your screen.</p>
 </section>
 
-<!-- YOUTUBE LIVE -->
+<!-- YOUTUBE BROADCAST -->
+
 <section class="broadcast-section">
-  <div class="broadcast-heading">
-    <h2>TL TV YouTube Live</h2>
-    <span class="live-status">● YOUTUBE</span>
+
+  <div class="section-heading">
+    <h2>YouTube Broadcasting</h2>
+    <span class="status">
+      <span class="status-dot"></span>
+      OFF AIR
+    </span>
   </div>
 
-  <div class="player">
-    <div class="live-video">
-      <iframe
-      <div style="aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; flex-direction:column; background:radial-gradient(circle,#202448,#05070d); color:white; text-align:center; padding:20px;">
-  <h1>🔴 TL TV</h1>
-  <h2>Broadcast Standby</h2>
-  <p>Our next broadcast will appear here.</p>
-  <a href="https://www.youtube.com/@TLTELEVISIONNAKURU" target="_blank" style="color:#ff405b;">Visit our YouTube channel</a>
-</div>
-        title="TL TV YouTube Live"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        allowfullscreen>
-      </iframe>
+  <div class="broadcast-player">
+
+    <div class="standby-screen">
+      <div class="standby-content">
+        <div class="standby-logo">TL <span>TV</span></div>
+        <span class="off-air">BROADCAST STANDBY</span>
+        <h3>YOUR SCREEN. YOUR STORIES.</h3>
+        <p>Our next broadcast will appear here.</p>
+      </div>
     </div>
 
-    <div class="player-note">
-      <strong>Watch TL TV on YouTube</strong>
-      <p>Enjoy our live broadcasts, news, interviews and special programmes.</p>
-      <a class="channel-link"
+    <div class="player-info">
+      <div>
+        <strong>TL TV | YouTube Live</strong>
+        <p>News, documentaries, interviews and special events.</p>
+      </div>
+
+      <a class="channel-button"
          href="https://www.youtube.com/@TLTELEVISIONNAKURU"
          target="_blank" rel="noopener noreferrer">
-         Visit YouTube Channel ↗
+        VISIT YOUTUBE ↗
       </a>
     </div>
+
   </div>
 </section>
 
-<!-- FACEBOOK LIVE -->
+<!-- FACEBOOK BROADCAST -->
+
 <section class="broadcast-section">
-  <div class="broadcast-heading">
-    <h2>TL TV Facebook Live</h2>
-    <span class="live-status">● FACEBOOK</span>
+
+  <div class="section-heading">
+    <h2>Facebook Broadcasting</h2>
+    <span class="status">
+      <span class="status-dot"></span>
+      OFF AIR
+    </span>
   </div>
 
-  <div class="player">
-    <div class="live-video">
-      <iframe
-       <div style="aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; flex-direction:column; background:radial-gradient(circle,#182b50,#05070d); color:white; text-align:center; padding:20px;">
-  <h1>🔵 TL TV</h1>
-  <h2>Facebook Broadcast Standby</h2>
-  <p>Our next Facebook broadcast will appear here.</p>
-  <a href="https://www.facebook.com/THELIGHTTVNAKURUKENYA" target="_blank" style="color:#55a5ff;">Visit our Facebook page</a>
-</div>
-        title="TL TV Facebook Live"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        allowfullscreen>
-      </iframe>
+  <div class="broadcast-player">
+
+    <div class="standby-screen">
+      <div class="standby-content">
+        <div class="standby-logo">TL <span>TV</span></div>
+        <span class="off-air">BROADCAST STANDBY</span>
+        <h3>CONNECT WITH US</h3>
+        <p>Stay connected for our upcoming Facebook broadcasts.</p>
+      </div>
     </div>
 
-    <div class="player-note">
-      <strong>Watch us on Facebook</strong>
-      <p>Follow TL TV for live coverage, community stories and updates.</p>
-      <a class="channel-link facebook-link"
-         href="https://www.facebook.com/"
+    <div class="player-info">
+      <div>
+        <strong>THE LIGHT TV NAKURU KENYA</strong>
+        <p>Follow our Facebook page for live coverage and updates.</p>
+      </div>
+
+      <a class="channel-button facebook-button"
+         href="https://www.facebook.com/THELIGHTTVNAKURUKENYA"
          target="_blank" rel="noopener noreferrer">
-         Visit Facebook ↗
+        VISIT FACEBOOK ↗
       </a>
     </div>
+
   </div>
 </section>
 
-<h2>Welcome to TL TV</h2>
-<p>Your home for live broadcasts, special events, interviews and community stories.</p>
+<section class="broadcast-banner">
+  <h2>WELCOME TO <span>TL TV</span></h2>
+  <p>
+    A digital television network bringing you closer to the stories,
+    people and events that matter.
+    Stay connected. Stay informed. Stay tuned.
+  </p>
+</section>
 
-<section class="live-info">
-  <article class="info-card">
+<h2>Inside TL TV</h2>
+
+<section class="network-info">
+
+  <article class="network-card">
     <h3>📡 Live Broadcasting</h3>
-    <p>Watch TL TV programmes and events as they happen.</p>
+    <p>Experience our live coverage and special broadcasts across our platforms.</p>
   </article>
 
-  <article class="info-card">
-    <h3>🎬 Special Productions</h3>
-    <p>Experience interviews, documentaries and exclusive coverage.</p>
+  <article class="network-card">
+    <h3>🎬 Original Productions</h3>
+    <p>Discover documentaries, interviews, entertainment and exclusive stories.</p>
   </article>
 
-  <article class="info-card">
-    <h3>🌍 Stay Connected</h3>
-    <p>Connect with TL TV across our digital broadcasting platforms.</p>
+  <article class="network-card">
+    <h3>🌍 Digital Network</h3>
+    <p>Stay connected with TL TV wherever you are through our digital platforms.</p>
   </article>
+
 </section>
 
 </main>
