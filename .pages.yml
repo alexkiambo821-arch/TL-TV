@@ -37,3 +37,45 @@ content:
       - name: body
         label: Full Story
         type: rich-text
+
+  - name: programmes
+    label: TV Programmes
+    type: collection
+    path: programmes
+    filename: "{primary}.md"
+    fields:
+      - name: title
+        label: Programme Name
+        type: string
+        required: true
+      - name: day
+        label: Broadcast Day
+        type: select
+        required: true
+        options:
+          values:
+            - Monday
+            - Tuesday
+            - Wednesday
+            - Thursday
+            - Friday
+            - Saturday
+            - Sunday
+      - name: start_time
+        label: Start Time
+        type: string
+        required: true
+      - name: end_time
+        label: End Time
+        type: string
+        required: true
+      - name: hosts
+        label: Hosts and Co-hosts
+        type: string
+      - name: description
+        label: Programme Description
+        type: text
+      - name: is_active
+        label: Programme Active
+        type: boolean
+        default: true
