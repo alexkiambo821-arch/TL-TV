@@ -1027,15 +1027,14 @@ async function updateViewerStats() {
 
     if (error) throw error;
 
-    document.getElementById("watching-now").textContent =
-      data.watching_now;
+   document.getElementById("watchingNow").textContent =
+  data.watching_now;
 
-    document.getElementById("total-visitors").textContent =
-      data.total_visitors;
+document.getElementById("totalVisitors").textContent =
+  data.total_visitors;
 
-    document.getElementById("peak-viewers").textContent =
-      data.peak_viewers;
-
+document.getElementById("peakViewers").textContent =
+  data.peak_viewers;
   } catch (error) {
     console.error("TL TV viewer tracking error:", error);
   }
