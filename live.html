@@ -447,19 +447,29 @@ body {
     
 <div class="facebook-video-container">
   
-  <iframe
-    src="https://www.facebook.com/plugins/video.php?height=314&href=https%3A%2F%2Fwww.facebook.com%2FTHELIGHTTVNAKURUKENYA%2Fvideos%2F1882964596183338%2F&show_text=false&width=560&t=0" 
-    width="560" 
-    height="314" 
-    style="border:none;overflow:hidden" 
-    scrolling="no" 
-    frameborder="0" 
-    allowfullscreen="true" 
-    allow="autoplay; 
-    clipboard-write; encrypted-media; 
-    picture-in-picture; web-share" 
-    allowFullScreen="true">
-  </iframe>
+  <div id="facebook-live-player"></div>
+
+<script>
+async function updateLivePlayer() {
+  try {
+    const response = await fetch("https://tl-tv-live.alexkiambo821.workers.dev/");
+    const data = await response.json();
+
+    const player = document.getElementById("facebook-live-player");
+
+    if (data.live && data.embedUrl) {
+      player.innerHTML = `<iframe src="${data.embedUrl}" width="100%" height="450" style="border:0" allowfullscreen></iframe>`;
+    } else {
+      player.innerHTML = "<h2>TL TV IS CURRENTLY OFF AIR</h2>";
+    }
+  } catch (error) {
+    console.error("Live status unavailable", error);
+  }
+}
+
+updateLivePlayer();
+setInterval(updateLivePlayer, 60000);
+</script>
 </div>
 
 
