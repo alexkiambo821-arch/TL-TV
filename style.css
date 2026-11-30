@@ -548,3 +548,12 @@ footer {
     max-width: 135px;
   }
 }
+.directors-photo {
+  width: 100%;
+  max-width: 850px;
+  display: block;
+  margin: 25px auto;
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+}
