@@ -525,3 +525,26 @@ footer {
     font-size: 24px;
   }
 }
+
+/* OFFICIAL TL TV LOGO */
+
+.topbar .brand {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.topbar .brand img {
+  height: 68px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .topbar .brand img {
+    height: 52px;
+    max-width: 135px;
+  }
+}
