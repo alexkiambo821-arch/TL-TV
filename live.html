@@ -1000,5 +1000,50 @@ loadTLProgrammes();
   </div>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://pstkqnlabohsshnrhbfb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_pm9MytT4muJLqfHrAI6AVg_WjKN2RpU";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let visitorId = localStorage.getItem("tltv_visitor_id");
+
+if (!visitorId) {
+  visitorId = crypto.randomUUID();
+  localStorage.setItem("tltv_visitor_id", visitorId);
+}
+
+async function updateViewerStats() {
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "tltv_track_viewer",
+      { p_visitor_id: visitorId }
+    );
+
+    if (error) throw error;
+
+    document.getElementById("watching-now").textContent =
+      data.watching_now;
+
+    document.getElementById("total-visitors").textContent =
+      data.total_visitors;
+
+    document.getElementById("peak-viewers").textContent =
+      data.peak_viewers;
+
+  } catch (error) {
+    console.error("TL TV viewer tracking error:", error);
+  }
+}
+
+updateViewerStats();
+setInterval(updateViewerStats, 15000);
+</script>
+
 </body>
 </html>
