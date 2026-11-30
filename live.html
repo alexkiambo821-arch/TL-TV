@@ -449,6 +449,147 @@ body {
   
   <div id="facebook-live-player"></div>
 
+<section id="tltv-live-chat">
+  <h2>TL TV LIVE CHAT</h2>
+
+  <div id="chat-messages">
+    <p>Welcome to TL TV Live Chat!</p>
+  </div>
+
+  <form id="chat-form">
+    <input id="chat-name" maxlength="30"
+      placeholder="Your name" required>
+
+    <input id="chat-message" maxlength="500"
+      placeholder="Write a message..." required>
+
+    <button type="submit">Send</button>
+  </form>
+</section>
+
+<style>
+#tltv-live-chat {
+  background: #101820;
+  color: white;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 10px;
+}
+#chat-messages {
+  background: #18232e;
+  padding: 15px;
+  height: 300px;
+  overflow-y: auto;
+  margin-bottom: 15px;
+}
+#chat-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#chat-form input {
+  flex: 1;
+  min-width: 130px;
+  padding: 12px;
+  border-radius: 6px;
+}
+#chat-form button {
+  background: #d71920;
+  color: white;
+  border: 0;
+  padding: 12px 22px;
+  cursor: pointer;
+}
+.chat-message {
+  padding: 8px 0;
+  border-bottom: 1px solid #34414d;
+}
+.chat-message strong {
+  color: #ff4444;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const chatSupabase = window.supabase.createClient(
+  "https://pstkqnlabohsshnrhbfb.supabase.co",
+  "sb_publishable_pm9MytT4muJLqfHrAI6AVg_WjKN2RpU"
+);
+
+const chatMessages = document.getElementById("chat-messages");
+const chatForm = document.getElementById("chat-form");
+
+function displayMessage(item) {
+  const message = document.createElement("div");
+  message.className = "chat-message";
+
+  const name = document.createElement("strong");
+  name.textContent = item.display_name + ": ";
+
+  const content = document.createElement("span");
+  content.textContent = item.message;
+
+  message.append(name, content);
+  chatMessages.appendChild(message);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+async function loadMessages() {
+  const { data, error } = await chatSupabase
+    .from("live_chat_messages")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  chatMessages.innerHTML = "";
+  data.reverse().forEach(displayMessage);
+}
+
+chatForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const name = document.getElementById("chat-name").value.trim();
+  const message = document.getElementById("chat-message").value.trim();
+
+  if (!name || !message) return;
+
+  const { error } = await chatSupabase
+    .from("live_chat_messages")
+    .insert({
+      display_name: name,
+      message: message
+    });
+
+  if (error) {
+    alert("Message could not be sent.");
+    console.error(error);
+    return;
+  }
+
+  document.getElementById("chat-message").value = "";
+});
+
+chatSupabase
+  .channel("tltv-live-chat")
+  .on(
+    "postgres_changes",
+    {
+      event: "INSERT",
+      schema: "public",
+      table: "live_chat_messages"
+    },
+    (payload) => displayMessage(payload.new)
+  )
+  .subscribe();
+
+loadMessages();
+</script>
 <script>
 async function updateLivePlayer() {
   try {
