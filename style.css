@@ -464,3 +464,64 @@ footer {
   height: 100%;
   border: none;
 }
+
+/* TL TV VIEWER ANALYTICS */
+
+.viewer-analytics {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 35px;
+  padding: 25px 15px;
+  margin: 25px auto;
+  max-width: 1000px;
+  background: linear-gradient(135deg, #101522, #080b12);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.viewer-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 120px;
+}
+
+.viewer-stat strong {
+  font-size: 30px;
+  color: #fff;
+  font-weight: 800;
+}
+
+.viewer-stat small {
+  color: #aab3c5;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  background: #ff263f;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 10px #ff263f;
+}
+
+@media (max-width: 600px) {
+  .viewer-analytics {
+    gap: 22px;
+    padding: 20px 8px;
+  }
+
+  .viewer-stat {
+    min-width: 90px;
+  }
+
+  .viewer-stat strong {
+    font-size: 24px;
+  }
+}
