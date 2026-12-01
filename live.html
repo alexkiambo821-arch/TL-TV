@@ -1,4 +1,4 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -431,191 +431,322 @@ body {
   <h1>THE HOME OF <span>LIVE BROADCASTING</span></h1>
   <p>Your stories. Your people. Your screen.</p>
 </section>
-  <!-- FACEBOOK BROADCAST -->
+
+<!-- FACEBOOK BROADCAST -->
 
 <section class="broadcast-section">
 
   <div class="section-heading">
     <h2>Facebook Broadcasting</h2>
-    <span class="status">
+
+    <span class="status" id="broadcast-status">
       <span class="status-dot"></span>
-      FACEBOOK PLAYER
+      CHECKING...
     </span>
   </div>
 
   <div class="broadcast-player">
 
-    
-<div class="facebook-video-container">
-  
-  <div id="facebook-live-player"></div>
+    <!-- AUTOMATIC FACEBOOK PLAYER -->
+    <div class="facebook-video-container">
 
-<section id="tltv-live-chat">
-  <h2>TL TV LIVE CHAT</h2>
+      <div id="facebook-live-player">
+        <div class="standby-screen">
+          <h2>TL TV</h2>
+          <p>Checking for live broadcasts...</p>
+        </div>
+      </div>
 
-  <div id="chat-messages">
-    <p>Welcome to TL TV Live Chat!</p>
-  </div>
+    </div>
 
-  <form id="chat-form">
-    <input id="chat-name" maxlength="30"
-      placeholder="Your name" required>
+    <!-- TL TV LIVE CHAT -->
+    <section id="tltv-live-chat">
 
-    <input id="chat-message" maxlength="500"
-      placeholder="Write a message..." required>
+      <h2>TL TV LIVE CHAT</h2>
 
-    <button type="submit">Send</button>
-  </form>
-</section>
-<style>
-#tltv-live-chat {
-  background: #101820;
-  color: white;
-  padding: 20px;
-  margin-top: 20px;
-  border-radius: 10px;
-}
-#chat-messages {
-  background: #18232e;
-  padding: 15px;
-  height: 300px;
-  overflow-y: auto;
-  margin-bottom: 15px;
-}
-#chat-form {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-#chat-form input {
-  flex: 1;
-  min-width: 130px;
-  padding: 12px;
-  border-radius: 6px;
-}
-#chat-form button {
-  background: #d71920;
-  color: white;
-  border: 0;
-  padding: 12px 22px;
-  cursor: pointer;
-}
-.chat-message {
-  padding: 8px 0;
-  border-bottom: 1px solid #34414d;
-}
-.chat-message strong {
-  color: #ff4444;
-}
-</style>
-<iframe src="https://www.facebook.com/plugins/video.php?height=314&href=https%3A%2F%2Fwww.facebook.com%2FTHELIGHTTVNAKURUKENYA%2Fvideos%2F1164480969459359%2F&show_text=false&width=560&t=0" width="560" height="314" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowFullScreen="true"></iframe>
+      <div id="chat-messages">
+        <p>Welcome to TL TV Live Chat!</p>
+      </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <form id="chat-form">
 
-<script>
-const chatSupabase = window.supabase.createClient(
-  "https://pstkqnlabohsshnrhbfb.supabase.co",
-  "sb_publishable_pm9MytT4muJLqfHrAI6AVg_WjKN2RpU"
-);
+        <input id="chat-name"
+          maxlength="30"
+          placeholder="Your name"
+          required>
 
-const chatMessages = document.getElementById("chat-messages");
-const chatForm = document.getElementById("chat-form");
+        <input id="chat-message"
+          maxlength="500"
+          placeholder="Write a message..."
+          required>
 
-function displayMessage(item) {
-  const message = document.createElement("div");
-  message.className = "chat-message";
+        <button type="submit">Send</button>
 
-  const name = document.createElement("strong");
-  name.textContent = item.display_name + ": ";
+      </form>
 
-  const content = document.createElement("span");
-  content.textContent = item.message;
+    </section>
 
-  message.append(name, content);
-  chatMessages.appendChild(message);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
-}
+    <!-- BROADCAST STYLING -->
+    <style>
 
-async function loadMessages() {
-  const { data, error } = await chatSupabase
-    .from("live_chat_messages")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(50);
+      .facebook-video-container {
+        width: 100%;
+        background: #080808;
+      }
 
-  if (error) {
-    console.error(error);
-    return;
-  }
+      #facebook-live-player {
+        width: 100%;
+      }
 
-  chatMessages.innerHTML = "";
-  data.reverse().forEach(displayMessage);
-}
+      #facebook-live-player iframe {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: none;
+        display: block;
+      }
 
-chatForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
+      .standby-screen {
+        min-height: 300px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #101820;
+        color: white;
+        text-align: center;
+      }
 
-  const name = document.getElementById("chat-name").value.trim();
-  const message = document.getElementById("chat-message").value.trim();
+      #tltv-live-chat {
+        background: #101820;
+        color: white;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 10px;
+      }
 
-  if (!name || !message) return;
+      #chat-messages {
+        background: #18232e;
+        padding: 15px;
+        height: 300px;
+        overflow-y: auto;
+        margin-bottom: 15px;
+      }
 
-  const { error } = await chatSupabase
-    .from("live_chat_messages")
-    .insert({
-      display_name: name,
-      message: message
-    });
+      #chat-form {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
 
-  if (error) {
-    alert("Message could not be sent.");
-    console.error(error);
-    return;
-  }
+      #chat-form input {
+        flex: 1;
+        min-width: 130px;
+        padding: 12px;
+        border-radius: 6px;
+      }
 
-  document.getElementById("chat-message").value = "";
-});
+      #chat-form button {
+        background: #d71920;
+        color: white;
+        border: 0;
+        padding: 12px 22px;
+        cursor: pointer;
+      }
 
-chatSupabase
-  .channel("tltv-live-chat")
-  .on(
-    "postgres_changes",
-    {
-      event: "INSERT",
-      schema: "public",
-      table: "live_chat_messages"
-    },
-    (payload) => displayMessage(payload.new)
-  )
-  .subscribe();
+      .chat-message {
+        padding: 8px 0;
+        border-bottom: 1px solid #34414d;
+      }
 
-loadMessages();
-</script>
-<script>
-async function updateLivePlayer() {
-  try {
-    const response = await fetch("https://tl-tv-live.alexkiambo821.workers.dev/");
-    const data = await response.json();
+      .chat-message strong {
+        color: #ff4444;
+      }
 
-    const player = document.getElementById("facebook-live-player");
+    </style>
 
-    if (data.live && data.embedUrl) {
-      player.innerHTML = `<iframe src="${data.embedUrl}" width="100%" height="450" style="border:0" allowfullscreen></iframe>`;
-    } else {
-      player.innerHTML = "<h2>TL TV IS CURRENTLY OFF AIR</h2>";
-    }
-  } catch (error) {
-    console.error("Live status unavailable", error);
-  }
-}
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-updateLivePlayer();
-setInterval(updateLivePlayer, 60000);
-</script>
-</div>
+    <script>
 
+      const chatSupabase = window.supabase.createClient(
+        "https://pstkqnlabohsshnrhbfb.supabase.co",
+        "sb_publishable_pm9MytT4muJLqfHrAI6AVg_WjKN2RpU"
+      );
+
+      const chatMessages = document.getElementById("chat-messages");
+      const chatForm = document.getElementById("chat-form");
+
+      function displayMessage(item) {
+
+        const message = document.createElement("div");
+        message.className = "chat-message";
+
+        const name = document.createElement("strong");
+        name.textContent = item.display_name + ": ";
+
+        const content = document.createElement("span");
+        content.textContent = item.message;
+
+        message.append(name, content);
+        chatMessages.appendChild(message);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      async function loadMessages() {
+
+        const { data, error } = await chatSupabase
+          .from("live_chat_messages")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(50);
+
+        if (error) {
+          console.error("Chat loading error:", error);
+          return;
+        }
+
+        chatMessages.innerHTML = "";
+
+        data.reverse().forEach(displayMessage);
+      }
+
+      chatForm.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        const name = document.getElementById("chat-name").value.trim();
+        const message = document.getElementById("chat-message").value.trim();
+
+        if (!name || !message) return;
+
+        const { error } = await chatSupabase
+          .from("live_chat_messages")
+          .insert({
+            display_name: name,
+            message: message
+          });
+
+        if (error) {
+          alert("Message could not be sent.");
+          console.error(error);
+          return;
+        }
+
+        document.getElementById("chat-message").value = "";
+
+      });
+
+      chatSupabase
+        .channel("tltv-live-chat")
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "live_chat_messages"
+          },
+          (payload) => displayMessage(payload.new)
+        )
+        .subscribe();
+
+      loadMessages();
+
+    </script>
+
+    <!-- AUTOMATIC LIVE DETECTION -->
+
+    <script>
+
+      const WORKER_URL =
+        "https://tl-tv-live.alexkiambo821.workers.dev/";
+
+      const livePlayer =
+        document.getElementById("facebook-live-player");
+
+      const liveStatus =
+        document.getElementById("broadcast-status");
+
+      let currentVideo = "";
+
+      async function updateLivePlayer() {
+
+        try {
+
+          const response = await fetch(WORKER_URL, {
+            cache: "no-store"
+          });
+
+          if (!response.ok) {
+            throw new Error("Worker connection failed");
+          }
+
+          const data = await response.json();
+
+          if (data.live === true && data.embedUrl) {
+
+            if (currentVideo !== data.embedUrl) {
+
+              const iframe = document.createElement("iframe");
+
+              iframe.src = data.embedUrl;
+              iframe.allow =
+                "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
+
+              iframe.allowFullscreen = true;
+              iframe.setAttribute("frameborder", "0");
+
+              livePlayer.replaceChildren(iframe);
+
+              currentVideo = data.embedUrl;
+
+            }
+
+            liveStatus.innerHTML =
+              '<span class="status-dot"></span> LIVE NOW';
+
+          } else {
+
+            if (currentVideo !== "" || !livePlayer.querySelector(".standby-screen")) {
+
+              livePlayer.innerHTML = `
+                <div class="standby-screen">
+                  <h2>TL TV</h2>
+                  <p>We are currently OFF AIR</p>
+                  <p>Stay tuned for our next programme.</p>
+                </div>
+              `;
+
+            }
+
+            currentVideo = "";
+
+            liveStatus.innerHTML =
+              '<span class="status-dot"></span> OFF AIR';
+
+          }
+
+        } catch (error) {
+
+          console.error("TL TV Live Error:", error);
+
+          liveStatus.textContent = "CONNECTION ERROR";
+
+        }
+
+      }
+
+      updateLivePlayer();
+
+      setInterval(updateLivePlayer, 15000);
+
+    </script>
+
+    <!-- CHANNEL INFORMATION -->
 
     <div class="player-info">
+
       <div>
         <strong>THE LIGHT TV NAKURU KENYA</strong>
         <p>Follow our Facebook page for live coverage and updates.</p>
@@ -625,13 +756,17 @@ setInterval(updateLivePlayer, 60000);
          href="https://www.facebook.com/THELIGHTTVNAKURUKENYA"
          target="_blank"
          rel="noopener noreferrer">
+
         VISIT FACEBOOK ↗
+
       </a>
+
     </div>
 
   </div>
 
 </section>
+
   <!-- YOUTUBE BROADCAST -->
 
 <section class="broadcast-section">
