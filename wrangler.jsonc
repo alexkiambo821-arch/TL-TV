@@ -8,5 +8,11 @@
     "directory": "./",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "LIVE_STATUS",
+      "id": "5d133a77da45464897923931affdaac9"
+    }
+  ]
 }
