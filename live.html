@@ -655,93 +655,87 @@ body {
 
     </script>
 
-    <!-- AUTOMATIC LIVE DETECTION -->
 
-    <script>
+<script>
+  const WORKER_URL =
+    "https://tl-tv-live.alexkiambo821.workers.dev/api/live-status";
 
-      const WORKER_URL =
-        "https://tl-tv-live.alexkiambo821.workers.dev/";
+  const CURRENT_FACEBOOK_VIDEO = "2760449594371105";
 
-      const livePlayer =
-        document.getElementById("facebook-live-player");
+  const livePlayer =
+    document.getElementById("facebook-live-player");
 
-      const liveStatus =
-        document.getElementById("broadcast-status");
+  const liveStatus =
+    document.getElementById("broadcast-status");
 
-      let currentVideo = "";
+  let currentVideo = "";
 
-      async function updateLivePlayer() {
+  function showFacebookVideo(videoId) {
+    if (currentVideo === videoId) return;
 
-        try {
+    const videoUrl =
+      "https://www.facebook.com/THELIGHTTVNAKURUKENYA/videos/" +
+      videoId + "/";
 
-          const response = await fetch(WORKER_URL, {
-            cache: "no-store"
-          });
+    const embedUrl =
+      "https://www.facebook.com/plugins/video.php?href=" +
+      encodeURIComponent(videoUrl) +
+      "&show_text=false&width=560";
 
-          if (!response.ok) {
-            throw new Error("Worker connection failed");
-          }
+    const iframe = document.createElement("iframe");
 
-          const data = await response.json();
+    iframe.src = embedUrl;
+    iframe.allow =
+      "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    iframe.setAttribute("frameborder", "0");
 
-          if (data.live === true && data.embedUrl) {
+    livePlayer.replaceChildren(iframe);
+    currentVideo = videoId;
+  }
 
-            if (currentVideo !== data.embedUrl) {
+  async function updateLivePlayer() {
+    try {
+      const response = await fetch(WORKER_URL, {
+        cache: "no-store"
+      });
 
-              const iframe = document.createElement("iframe");
-
-              iframe.src = data.embedUrl;
-              iframe.allow =
-                "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
-
-              iframe.allowFullscreen = true;
-              iframe.setAttribute("frameborder", "0");
-
-              livePlayer.replaceChildren(iframe);
-
-              currentVideo = data.embedUrl;
-
-            }
-
-            liveStatus.innerHTML =
-              '<span class="status-dot"></span> LIVE NOW';
-
-          } else {
-
-            if (currentVideo !== "" || !livePlayer.querySelector(".standby-screen")) {
-
-              livePlayer.innerHTML = `
-                <div class="standby-screen">
-                  <h2>TL TV</h2>
-                  <p>We are currently OFF AIR</p>
-                  <p>Stay tuned for our next programme.</p>
-                </div>
-              `;
-
-            }
-
-            currentVideo = "";
-
-            liveStatus.innerHTML =
-              '<span class="status-dot"></span> OFF AIR';
-
-          }
-
-        } catch (error) {
-
-          console.error("TL TV Live Error:", error);
-
-          liveStatus.textContent = "CONNECTION ERROR";
-
-        }
-
+      if (!response.ok) {
+        throw new Error("Live API unavailable");
       }
 
-      updateLivePlayer();
+      const data = await response.json();
 
-      setInterval(updateLivePlayer, 15000);
+      if (data.live === true && data.videoId) {
+        showFacebookVideo(data.videoId);
 
-    </script>
+        liveStatus.innerHTML =
+          '<span class="status-dot"></span> LIVE NOW';
+
+      } else {
+        // Temporary fallback: display the current
+        // Facebook broadcast while Meta automation
+        // is still being completed.
+
+        showFacebookVideo(CURRENT_FACEBOOK_VIDEO);
+
+        liveStatus.innerHTML =
+          '<span class="status-dot"></span> LIVE ON FACEBOOK';
+      }
+
+    } catch (error) {
+      console.error("TL TV Live Error:", error);
+      liveStatus.textContent = "CONNECTION ERROR";
+
+      // Keep the current Facebook broadcast visible.
+      showFacebookVideo(CURRENT_FACEBOOK_VIDEO);
+    }
+  }
+
+  updateLivePlayer();
+  setInterval(updateLivePlayer, 15000);
+</script>
+
 
     <!-- CHANNEL INFORMATION -->
 
