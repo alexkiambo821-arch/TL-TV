@@ -707,3 +707,56 @@ footer {
     transform: none;
   }
 }
+
+/* TL TV ANIMATED VIDEO HERO */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-video-stage {
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(48%, 650px);
+  aspect-ratio: 16 / 9;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow:
+    0 0 35px rgba(0, 125, 255, 0.2),
+    0 0 65px rgba(220, 20, 50, 0.15);
+}
+
+.hero-logo-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+
+@media (max-width: 768px) {
+  .hero-video-stage {
+    position: relative;
+    top: auto;
+    right: auto;
+    transform: none;
+    width: 100%;
+    margin: 0 auto 25px;
+    border-radius: 12px;
+  }
+
+  .hero-content {
+    max-width: 100%;
+  }
+}
