@@ -557,3 +557,153 @@ footer {
   object-fit: cover;
   box-shadow: 0 10px 35px rgba(0,0,0,0.3);
 }
+
+/* =================================
+   TL TV CINEMATIC 3D HERO LOGO
+================================= */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Logo positioning */
+
+.hero-logo-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 7%;
+  perspective: 1200px;
+}
+
+/* 3D logo */
+
+.hero-logo-3d {
+  position: relative;
+  width: clamp(260px, 43vw, 580px);
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+  animation:
+    tltv-logo-rotate 14s ease-in-out infinite,
+    tltv-logo-float 5s ease-in-out infinite;
+}
+
+/* Main logo */
+
+.hero-logo-3d img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: translateZ(25px);
+  filter:
+    drop-shadow(0 0 25px rgba(30, 100, 255, 0.45))
+    drop-shadow(0 0 45px rgba(220, 20, 50, 0.3));
+}
+
+/* Simulated metallic depth */
+
+.hero-logo-3d::before,
+.hero-logo-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("tltv-logo.png") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.hero-logo-3d::before {
+  transform: translateZ(-5px);
+  filter: brightness(0.65) sepia(0.4);
+}
+
+.hero-logo-3d::after {
+  transform: translateZ(-15px);
+  filter: brightness(0.3);
+}
+
+/* Rotation */
+
+@keyframes tltv-logo-rotate {
+  0% {
+    transform: rotateY(-22deg) rotateX(5deg);
+  }
+
+  50% {
+    transform: rotateY(22deg) rotateX(-5deg);
+  }
+
+  100% {
+    transform: rotateY(-22deg) rotateX(5deg);
+  }
+}
+
+/* Floating movement */
+
+@keyframes tltv-logo-float {
+  0%, 100% {
+    margin-top: 0;
+  }
+
+  50% {
+    margin-top: -22px;
+  }
+}
+
+/* Keep text above the logo */
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* Subtle cinematic overlay */
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 12, 24, 0.98) 0%,
+    rgba(8, 12, 24, 0.82) 42%,
+    rgba(8, 12, 24, 0.25) 100%
+  );
+}
+
+/* Mobile adjustment */
+
+@media (max-width: 768px) {
+
+  .hero-logo-stage {
+    justify-content: center;
+    padding-right: 0;
+    opacity: 0.45;
+  }
+
+  .hero-logo-3d {
+    width: 90vw;
+  }
+
+  .hero::after {
+    background: rgba(8, 12, 24, 0.68);
+  }
+
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo-3d {
+    animation: none;
+    transform: none;
+  }
+}
