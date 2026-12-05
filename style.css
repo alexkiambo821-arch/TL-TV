@@ -706,3 +706,52 @@ footer {
     object-fit: cover;
   }
 }
+
+/* TL TV PREMIUM 3D LOGO ANIMATION */
+
+.topbar .brand img {
+  transform-style: preserve-3d;
+  transform-origin: center;
+  animation: tltvLogo3D 5s ease-in-out infinite;
+  transition: filter 0.4s ease;
+  will-change: transform, filter;
+}
+
+/* 3D FLOATING AND ROTATION */
+@keyframes tltvLogo3D {
+  0%, 100% {
+    transform: perspective(800px) rotateY(-8deg) rotateX(3deg) translateY(0);
+  }
+
+  25% {
+    transform: perspective(800px) rotateY(0deg) rotateX(0deg) translateY(-5px);
+  }
+
+  50% {
+    transform: perspective(800px) rotateY(8deg) rotateX(-3deg) translateY(0);
+  }
+
+  75% {
+    transform: perspective(800px) rotateY(0deg) rotateX(0deg) translateY(5px);
+  }
+}
+
+/* PREMIUM GLOW ON HOVER */
+.topbar .brand:hover img {
+  filter: drop-shadow(0 0 8px rgba(220, 20, 60, 0.8))
+          drop-shadow(0 0 12px rgba(0, 100, 255, 0.5));
+}
+
+/* MOBILE ADJUSTMENT */
+@media (max-width: 600px) {
+  .topbar .brand img {
+    animation-duration: 6s;
+  }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+  .topbar .brand img {
+    animation: none;
+  }
+}
