@@ -594,23 +594,27 @@ body {
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
 
-      async function loadMessages() {
+    
+async function loadMessages() {
+  try {
+    const response = await fetch(
+      "https://tl-tv-live.alexkiambo821.workers.dev/api/chat"
+    );
 
-        const { data, error } = await chatSupabase
-          .from("live_chat_messages")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(50);
+    if (!response.ok) {
+      throw new Error("Chat loading failed");
+    }
 
-        if (error) {
-          console.error("Chat loading error:", error);
-          return;
-        }
+    const data = await response.json();
 
-        chatMessages.innerHTML = "";
+    chatMessages.innerHTML = "";
+    data.reverse().forEach(displayMessage);
 
-        data.reverse().forEach(displayMessage);
-      }
+  } catch (error) {
+    console.error("Chat loading error:", error);
+  }
+}
+
 
       chatForm.addEventListener("submit", async (event) => {
 
