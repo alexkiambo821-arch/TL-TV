@@ -797,7 +797,362 @@ async function handleProgrammes(request, env, pathname, cors) {
     { ...cors, "Allow": "GET, PUT, PATCH, DELETE" }
   );
 }
+// ==========================================
+// TL TV NEWS MANAGEMENT API
+// ==========================================
 
+const NEWS_FOLDER = "news";
+
+function newsPath(slug) {
+  if (!validateSlug(slug)) {
+    throw new Error("Invalid news article filename.");
+  }
+
+  return "/" + NEWS_FOLDER + "/" + slug + ".md";
+}
+
+function parseNewsMarkdown(content, slug) {
+  const parts = splitMarkdown(content);
+  const lines = parts.yaml.split(/\r?\n/);
+  const fields = {};
+
+  for (let i = 0; i < lines.length; i++) {
+    const match = lines[i].match(
+      /^([A-Za-z0-9_-]+):(?:[ \t]*(.*))?$/
+    );
+
+    if (!match) continue;
+
+    const key = match[1];
+    const raw = match[2] ?? "";
+
+    if (/^[|>][+-]?$/.test(raw)) {
+      const collected = [];
+
+      while (
+        i + 1 < lines.length &&
+        (/^\s+/.test(lines[i + 1]) || lines[i + 1] === "")
+      ) {
+        i++;
+        collected.push(lines[i].replace(/^  /, ""));
+      }
+
+      fields[key] = raw.startsWith("|")
+        ? collected.join("\n")
+        : collected.join(" ");
+    } else {
+      fields[key] = parseYamlValue(raw);
+    }
+  }
+
+  return {
+    slug,
+    title: fields.title || "",
+    category: fields.category || "",
+    date: fields.date || "",
+    image: fields.image || "",
+    summary: fields.summary || "",
+    body: fields.body || parts.body || ""
+  };
+}
+
+function serializeNewsMarkdown(data) {
+  const body = String(data.body || "").replace(/\r\n/g, "\n");
+
+  const fields = [
+    "title: " + yamlValue(data.title),
+    "category: " + yamlValue(data.category),
+    "date: " + yamlValue(data.date),
+    "image: " + yamlValue(data.image),
+    "summary: " + yamlValue(data.summary)
+  ];
+
+  if (body.trim()) {
+    fields.push(
+      "body: |-\n" +
+      body.split("\n").map(line => "  " + line).join("\n")
+    );
+  } else {
+    fields.push('body: ""');
+  }
+
+  return "---\n" + fields.join("\n") + "\n---\n";
+}
+
+function validateNews(data) {
+  const categories = [
+    "Kenya",
+    "World",
+    "Business",
+    "Sports",
+    "Politics",
+    "Entertainment"
+  ];
+
+  if (
+    !data ||
+    typeof data.title !== "string" ||
+    !data.title.trim() ||
+    data.title.trim().length > 180
+  ) {
+    throw new Error("A valid news headline is required.");
+  }
+
+  const category = String(data.category || "").trim();
+
+  if (category && !categories.includes(category)) {
+    throw new Error("Invalid news category.");
+  }
+
+  const date = String(data.date || "").trim();
+
+  if (
+    date &&
+    !/^\d{4}-\d{2}-\d{2}$/.test(date)
+  ) {
+    throw new Error("Publication date must use YYYY-MM-DD.");
+  }
+
+  const image = String(data.image || "").trim();
+  const summary = String(data.summary || "").trim();
+  const body = String(data.body || "");
+
+  if (image.length > 2000) {
+    throw new Error("News image URL is too long.");
+  }
+
+  if (summary.length > 3000 || body.length > 50000) {
+    throw new Error("News article content is too long.");
+  }
+
+  return {
+    title: data.title.trim(),
+    category,
+    date,
+    image,
+    summary,
+    body
+  };
+}
+
+async function getNewsFile(slug, env) {
+  const file = await githubRequest(
+    "/contents" + newsPath(slug) +
+    "?ref=" + GITHUB_BRANCH,
+    env
+  );
+
+  if (!file || !file.content) {
+    throw new Error("News article has no readable content.");
+  }
+
+  return {
+    sha: file.sha,
+    content: decodeBase64(file.content),
+    path: file.path
+  };
+}
+
+async function saveNewsFile(slug, content, env, sha = null) {
+  const payload = {
+    message: "Update TL TV news: " + slug,
+    content: encodeBase64(content),
+    branch: GITHUB_BRANCH
+  };
+
+  if (sha) payload.sha = sha;
+
+  return githubRequest(
+    "/contents" + newsPath(slug),
+    env,
+    {
+      method: "PUT",
+      body: JSON.stringify(payload)
+    }
+  );
+}
+
+async function getAllNews(env) {
+  let files;
+
+  try {
+    files = await githubRequest(
+      "/contents/" + NEWS_FOLDER +
+      "?ref=" + GITHUB_BRANCH,
+      env
+    );
+  } catch (error) {
+    if (error.status === 404) return [];
+    throw error;
+  }
+
+  if (!Array.isArray(files)) {
+    throw new Error("GitHub returned an invalid news directory.");
+  }
+
+  const markdownFiles = files.filter(file =>
+    file.type === "file" &&
+    file.name.toLowerCase().endsWith(".md")
+  );
+
+  const articles = await Promise.all(
+    markdownFiles.map(async file => {
+      const response = await fetch(file.download_url, {
+        headers: { "Cache-Control": "no-cache" }
+      });
+
+      if (!response.ok) {
+        throw new Error("Could not read news article: " + file.name);
+      }
+
+      const content = await response.text();
+      const slug = file.name.replace(/\.md$/i, "");
+
+      return parseNewsMarkdown(content, slug);
+    })
+  );
+
+  return articles.sort((a, b) =>
+    String(b.date || "").localeCompare(String(a.date || ""))
+  );
+}
+
+async function handleNews(request, env, pathname, cors) {
+  await verifyAdmin(request, env);
+
+  const method = request.method;
+
+  // GET ALL NEWS
+  if (pathname === "/api/news" && method === "GET") {
+    return jsonResponse(await getAllNews(env), 200, cors);
+  }
+
+  // CREATE NEWS
+  if (pathname === "/api/news" && method === "POST") {
+    const input = validateNews(await request.json());
+    const slug = createSlug(input.title);
+
+    if (!slug) {
+      return jsonResponse(
+        { error: "Could not generate news filename." },
+        400,
+        cors
+      );
+    }
+
+    try {
+      await getNewsFile(slug, env);
+
+      return jsonResponse(
+        { error: "An article with this filename already exists." },
+        409,
+        cors
+      );
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+
+    await saveNewsFile(
+      slug,
+      serializeNewsMarkdown(input),
+      env
+    );
+
+    return jsonResponse({
+      success: true,
+      message: "News article created successfully.",
+      slug
+    }, 201, cors);
+  }
+
+  if (pathname === "/api/news") {
+    return jsonResponse(
+      { error: "Method not allowed." },
+      405,
+      { ...cors, "Allow": "GET, POST" }
+    );
+  }
+
+  // INDIVIDUAL NEWS ARTICLE
+  const match = pathname.match(
+    /^\/api\/news\/([a-z0-9-]+)$/
+  );
+
+  if (!match) {
+    return jsonResponse(
+      { error: "News endpoint not found." },
+      404,
+      cors
+    );
+  }
+
+  const slug = decodeURIComponent(match[1]);
+
+  if (!validateSlug(slug)) {
+    return jsonResponse(
+      { error: "Invalid news filename." },
+      400,
+      cors
+    );
+  }
+
+  const existing = await getNewsFile(slug, env);
+
+  // GET ONE ARTICLE
+  if (method === "GET") {
+    return jsonResponse(
+      parseNewsMarkdown(existing.content, slug),
+      200,
+      cors
+    );
+  }
+
+  // UPDATE ARTICLE
+  if (method === "PUT") {
+    const input = validateNews(await request.json());
+
+    await saveNewsFile(
+      slug,
+      serializeNewsMarkdown(input),
+      env,
+      existing.sha
+    );
+
+    return jsonResponse({
+      success: true,
+      message: "News article updated successfully.",
+      slug
+    }, 200, cors);
+  }
+
+  // DELETE ARTICLE
+  if (method === "DELETE") {
+    await githubRequest(
+      "/contents" + newsPath(slug),
+      env,
+      {
+        method: "DELETE",
+        body: JSON.stringify({
+          message: "Delete TL TV news: " + slug,
+          sha: existing.sha,
+          branch: GITHUB_BRANCH
+        })
+      }
+    );
+
+    return jsonResponse({
+      success: true,
+      message: "News article deleted successfully.",
+      slug
+    }, 200, cors);
+  }
+
+  return jsonResponse(
+    { error: "Method not allowed." },
+    405,
+    { ...cors, "Allow": "GET, PUT, DELETE" }
+  );
+}
 // MAIN CLOUDFLARE WORKER
 export default {
   async fetch(request, env) {
@@ -816,7 +1171,18 @@ export default {
           headers: cors
         });
       }
-
+      // NEWS API
+      if (
+        pathname === "/api/news" ||
+        pathname.startsWith("/api/news/")
+      ) {
+        return await handleNews(
+          request,
+          env,
+          pathname,
+          cors
+        );
+      }
       // FACEBOOK DATA DELETION STATUS
       if (pathname === "/api/data-deletion-status") {
         if (request.method !== "GET") {
