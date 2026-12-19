@@ -557,38 +557,117 @@ function timeToMinutes(time){
    LOAD UPCOMING PROGRAMMES FROM GITHUB
 ===================================== */
 
-async function loadUpcomingProgrammes(){
+async function loadUpcomingProgrammes() {
+  const container = document.getElementById("upcoming-programmes-list");
+  const countElement = document.getElementById("upcoming-count");
 
-  const container = document.getElementById(
-    "upcoming-programmes-list"
-  );
+  if (!container) return;
 
-  const countElement = document.getElementById(
-    "upcoming-count"
-  );
+  try {
+    container.innerHTML = "Loading programmes...";
 
-  if(!container) return;
+    const adminClient = window.TLTV_ADMIN?.supabase;
 
-  try{
+    if (!adminClient) {
+      throw new Error("Admin authentication is not ready. Refresh the page.");
+    }
 
-    container.innerHTML = `
-      <div class="program">
-        <span>Loading programmes...</span>
-        <span class="blue">Please wait</span>
-      </div>
-    `;
+    const { data, error } = await adminClient.auth.getSession();
+
+    if (error) throw error;
+
+    const token = data.session?.access_token;
+
+    if (!token) {
+      throw new Error("Please sign in to the admin dashboard again.");
+    }
 
     const response = await fetch(
-      GITHUB_PROGRAMMES_API,
+      "https://tl-tv-live.alexkiambo821.workers.dev/api/programmes",
       {
-        method:"GET",
-        headers:{
-          "Accept":"application/vnd.github+json"
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Accept": "application/json"
         },
-        cache:"no-store"
+        cache: "no-store"
       }
     );
 
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Programme API returned HTTP " + response.status);
+    }
+
+    const programmes = Array.isArray(result)
+      ? result
+      : result.programmes;
+
+    if (!Array.isArray(programmes)) {
+      throw new Error("Invalid programme data returned by Worker.");
+    }
+
+    const active = programmes.filter(p =>
+      p.title && (
+        p.is_active === true ||
+        String(p.is_active).toLowerCase() === "true"
+      )
+    );
+
+    const days = [
+      "Monday", "Tuesday", "Wednesday", "Thursday",
+      "Friday", "Saturday", "Sunday"
+    ];
+
+    active.sort((a, b) => {
+      const dayDifference =
+        days.indexOf(a.day) - days.indexOf(b.day);
+
+      return dayDifference ||
+        timeToMinutes(a.start_time) - timeToMinutes(b.start_time);
+    });
+
+    countElement.textContent = active.length;
+
+    if (!active.length) {
+      container.innerHTML = "No active programmes found.";
+      return;
+    }
+
+    container.innerHTML = active.map(p => `
+      <div class="program-details">
+        <div class="program-heading">
+          <strong>${escapeProgrammeText(p.title)}</strong>
+          <span class="green">ACTIVE</span>
+        </div>
+        <div class="muted" style="margin-top:7px">
+          ${escapeProgrammeText(p.hosts || "Host pending")}
+        </div>
+        <div class="program-time">
+          <span>${escapeProgrammeText(p.day || "")}</span>
+          <span class="green">
+            ${escapeProgrammeText(p.start_time || "--")} –
+            ${escapeProgrammeText(p.end_time || "--")}
+          </span>
+        </div>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    console.error("Programme loading error:", error);
+
+    container.innerHTML = `
+      <div class="error-message">
+        Unable to load programmes.
+      </div>
+      <div class="muted">${escapeProgrammeText(error.message)}</div>
+      <button class="btn" onclick="loadUpcomingProgrammes()">
+        Try Again
+      </button>
+    `;
+  }
+}
     if(!response.ok){
 
       throw new Error(
