@@ -192,58 +192,132 @@ function toggleMenu(){
 }
 
 
-async function loadUpcomingProgrammes() {
-  const container = document.getElementById(
-    "upcoming-programmes-list"
-  );
 
-  const supabase = window.TLTV_ADMIN?.supabase;
+const GITHUB_PROGRAMMES_API =
+  "https://api.github.com/repos/alexkiambo821-arch/TL-TV/contents/programmes";
 
-  if (!supabase) {
-    container.innerHTML =
-      '<div class="program"><span>Database connection unavailable</span><span class="red">Error</span></div>';
-    return;
-  }
+function parseProgrammeMarkdown(markdown) {
+  const programme = {};
 
-  const { data, error } = await supabase
-    .from("programmes")
-    .select("id, title, day, start_time, end_time, is_active")
-    .eq("is_active", true);
+  markdown.split("\n").forEach(line => {
+    const cells = line.trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map(cell => cell.trim());
 
-  if (error) {
-    console.error("Programme loading error:", error);
+    if (cells.length < 2) return;
 
-    container.innerHTML =
-      '<div class="program"><span>Unable to load programmes</span><span class="red">Error</span></div>';
+    const key = cells[0].replace(/\*/g, "").trim().toLowerCase();
+    const value = cells[1].trim();
 
-    return;
-  }
+    if (["title", "day", "start_time", "end_time",
+         "hosts", "description", "is_active"].includes(key)) {
+      programme[key] = value;
+    }
+  });
 
-  if (!data || data.length === 0) {
-    container.innerHTML =
-      '<div class="program"><span>No active programmes</span><span class="muted">Empty</span></div>';
-    return;
-  }
+  programme.is_active =
+    String(programme.is_active).toLowerCase() === "true";
 
-  container.innerHTML = data.map(programme => `
-    <div class="program">
-      <span>${escapeProgrammeText(programme.title || "Untitled")}</span>
-      <span class="green">
-        ${escapeProgrammeText(programme.day || "Day pending")}
-        · ${escapeProgrammeText(programme.start_time || "Time pending")}
-      </span>
-    </div>
-  `).join("");
+  return programme;
 }
 
 function escapeProgrammeText(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
+  return String(value || "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
   })[char]);
+}
+
+async function loadUpcomingProgrammes() {
+  const container = document.getElementById(
+    "upcoming-programmes-list"
+  );
+
+  try {
+    container.innerHTML =
+      '<div class="program"><span>Loading TL TV programmes...</span></div>';
+
+    const response = await fetch(GITHUB_PROGRAMMES_API);
+
+    if (!response.ok) {
+      throw new Error("Unable to access GitHub programmes.");
+    }
+
+    const files = await response.json();
+
+    const markdownFiles = files.filter(file =>
+      file.type === "file" &&
+      file.name.endsWith(".md")
+    );
+
+    const results = await Promise.all(
+      markdownFiles.map(async file => {
+        const result = await fetch(file.download_url);
+
+        if (!result.ok) return null;
+
+        const markdown = await result.text();
+        return parseProgrammeMarkdown(markdown);
+      })
+    );
+
+    const programmes = results
+      .filter(programme =>
+        programme &&
+        programme.title &&
+        programme.is_active
+      );
+
+    const days = [
+      "Monday", "Tuesday", "Wednesday",
+      "Thursday", "Friday", "Saturday", "Sunday"
+    ];
+
+    programmes.sort((a, b) => {
+      const dayA = days.indexOf(a.day);
+      const dayB = days.indexOf(b.day);
+
+      return dayA - dayB;
+    });
+
+    if (!programmes.length) {
+      container.innerHTML =
+        '<div class="program"><span>No active programmes found.</span></div>';
+      return;
+    }
+
+    container.innerHTML = programmes.map(programme => `
+      <div class="program">
+        <span>
+          <strong>${escapeProgrammeText(programme.title)}</strong>
+          <br>
+          <small class="muted">
+            ${escapeProgrammeText(programme.hosts || "Host pending")}
+          </small>
+        </span>
+
+        <span class="green">
+          ${escapeProgrammeText(programme.day || "Day pending")}
+          <br>
+          <small>
+            ${escapeProgrammeText(programme.start_time || "--")}
+            – ${escapeProgrammeText(programme.end_time || "--")}
+          </small>
+        </span>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    console.error("GitHub programme loading error:", error);
+
+    container.innerHTML =
+      '<div class="program"><span>Unable to load programmes</span><span class="red">Error</span></div>';
+  }
 }
 
 window.addEventListener("DOMContentLoaded", () => {
