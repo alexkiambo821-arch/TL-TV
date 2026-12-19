@@ -236,63 +236,139 @@ function escapeProgrammeText(value) {
   })[char]);
 }
 
+
 async function loadUpcomingProgrammes() {
   const container = document.getElementById(
     "upcoming-programmes-list"
   );
 
   try {
-   
-container.innerHTML = `
-  <div style="margin-bottom:15px;color:#8d9bb0;font-size:12px">
-    ${programmes.length} ACTIVE PROGRAMMES
-  </div>
+    container.innerHTML =
+      '<div class="program"><span>Loading programmes...</span></div>';
 
-  ${programmes.map(programme => `
-    <div class="program" style="
-      display:block;
-      padding:15px 0;
-      border-bottom:1px solid var(--border);
-    ">
-      <div style="
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        gap:10px;
-      ">
-        <strong style="font-size:14px">
-          ${escapeProgrammeText(programme.title)}
-        </strong>
+    const response = await fetch(GITHUB_PROGRAMMES_API);
 
-        <span class="green" style="font-size:10px">
-          ACTIVE
-        </span>
+    if (!response.ok) {
+      throw new Error("GitHub API error: " + response.status);
+    }
+
+    const files = await response.json();
+
+    const markdownFiles = files.filter(file =>
+      file.type === "file" &&
+      file.name.endsWith(".md")
+    );
+
+    const results = await Promise.all(
+      markdownFiles.map(async file => {
+        const result = await fetch(file.download_url);
+
+        if (!result.ok) {
+          throw new Error("Could not load " + file.name);
+        }
+
+        return parseProgrammeMarkdown(await result.text());
+      })
+    );
+
+    const programmes = results.filter(programme =>
+      programme.title && programme.is_active
+    );
+
+    const days = [
+      "Monday", "Tuesday", "Wednesday",
+      "Thursday", "Friday", "Saturday", "Sunday"
+    ];
+
+    function timeToMinutes(time) {
+      const match = time.match(
+        /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i
+      );
+
+      if (!match) return 9999;
+
+      let hours = Number(match[1]);
+      const minutes = Number(match[2]);
+      const period = match[3].toUpperCase();
+
+      if (period === "AM" && hours === 12) hours = 0;
+      if (period === "PM" && hours !== 12) hours += 12;
+
+      return hours * 60 + minutes;
+    }
+
+    programmes.sort((a, b) => {
+      const dayDifference =
+        days.indexOf(a.day) - days.indexOf(b.day);
+
+      if (dayDifference !== 0) return dayDifference;
+
+      return timeToMinutes(a.start_time || "") -
+             timeToMinutes(b.start_time || "");
+    });
+
+    if (!programmes.length) {
+      container.innerHTML =
+        '<div class="program">No active programmes found.</div>';
+      return;
+    }
+
+    container.innerHTML = `
+      <div style="margin-bottom:15px;color:#8d9bb0;font-size:12px">
+        ${programmes.length} ACTIVE PROGRAMMES
       </div>
 
-      <div class="muted" style="margin-top:7px">
-        ${escapeProgrammeText(programme.hosts || "Host pending")}
-      </div>
+      ${programmes.map(programme => `
+        <div style="
+          padding:15px 0;
+          border-bottom:1px solid var(--border);
+        ">
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+          ">
+            <strong style="font-size:14px">
+              ${escapeProgrammeText(programme.title)}
+            </strong>
 
-      <div style="
-        display:flex;
-        justify-content:space-between;
-        gap:10px;
-        margin-top:10px;
-        font-size:12px;
-      ">
-        <span style="color:#8d9bb0">
-          ${escapeProgrammeText(programme.day || "Day pending")}
-        </span>
+            <span class="green" style="font-size:10px">
+              ACTIVE
+            </span>
+          </div>
 
-        <span class="green">
-          ${escapeProgrammeText(programme.start_time || "--")}
-          – ${escapeProgrammeText(programme.end_time || "--")}
-        </span>
-      </div>
-    </div>
-  `).join("")}
-`;
+          <div class="muted" style="margin-top:7px">
+            ${escapeProgrammeText(programme.hosts || "Host pending")}
+          </div>
 
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            gap:10px;
+            margin-top:10px;
+            font-size:12px;
+          ">
+            <span style="color:#8d9bb0">
+              ${escapeProgrammeText(programme.day || "Day pending")}
+            </span>
+
+            <span class="green">
+              ${escapeProgrammeText(programme.start_time || "--")}
+              – ${escapeProgrammeText(programme.end_time || "--")}
+            </span>
+          </div>
+        </div>
+      `).join("")}
+    `;
+
+  } catch (error) {
+    console.error("GitHub programme loading error:", error);
+
+    container.innerHTML =
+      '<div class="program"><span>Unable to load programmes</span><span class="red">Error</span></div>';
+  }
+}
 
     const results = await Promise.all(
       markdownFiles.map(async file => {
