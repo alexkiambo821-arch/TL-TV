@@ -196,25 +196,27 @@ function toggleMenu(){
 const GITHUB_PROGRAMMES_API =
   "https://api.github.com/repos/alexkiambo821-arch/TL-TV/contents/programmes";
 
+
 function parseProgrammeMarkdown(markdown) {
   const programme = {};
 
-  markdown.split("\n").forEach(line => {
-    const cells = line.trim()
-      .replace(/^\|/, "")
-      .replace(/\|$/, "")
-      .split("|")
-      .map(cell => cell.trim());
+  const match = markdown.match(
+    /^---\s*([\s\S]*?)\s*---/
+  );
 
-    if (cells.length < 2) return;
+  if (!match) return programme;
 
-    const key = cells[0].replace(/\*/g, "").trim().toLowerCase();
-    const value = cells[1].trim();
+  match[1].split(/\r?\n/).forEach(line => {
+    const separator = line.indexOf(":");
 
-    if (["title", "day", "start_time", "end_time",
-         "hosts", "description", "is_active"].includes(key)) {
-      programme[key] = value;
-    }
+    if (separator === -1) return;
+
+    const key = line.slice(0, separator).trim();
+    let value = line.slice(separator + 1).trim();
+
+    value = value.replace(/^["']|["']$/g, "");
+
+    programme[key] = value;
   });
 
   programme.is_active =
@@ -222,6 +224,7 @@ function parseProgrammeMarkdown(markdown) {
 
   return programme;
 }
+
 
 function escapeProgrammeText(value) {
   return String(value || "").replace(/[&<>"']/g, char => ({
