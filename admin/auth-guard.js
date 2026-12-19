@@ -71,7 +71,7 @@
 
   } catch (error) {
     console.error("TL TV authentication error:", error);
-    showError("document.body.style.visibility = "visible";Unable to verify your administrator access. Please try again.");
-  }
+   showError("Unable to verify your administrator access. Please try again.");
+document.body.style.visibility = "visible";
 })();
 
