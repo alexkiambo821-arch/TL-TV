@@ -151,14 +151,23 @@ h1{font-size:20px}
     <p class="muted">Broadcast controls are currently in demonstration mode.</p>
   </div>
 
-  <div class="panel" id="schedule">
-    <h2>UPCOMING PROGRAMMES</h2>
-    <div class="program"><span>Countryside Show</span><span>Thu · 7 PM</span></div>
-    <div class="program"><span>Programme 02</span><span>Pending</span></div>
-    <div class="program"><span>Programme 03</span><span>Pending</span></div>
-    <button class="btn" style="margin-top:16px"
-      onclick="location.hash='programmes'">Manage Programmes</button>
+ 
+<div class="panel" id="schedule">
+  <h2>UPCOMING PROGRAMMES</h2>
+
+  <div id="upcoming-programmes-list">
+    <div class="program">
+      <span>Loading programmes...</span>
+      <span class="blue">Please wait</span>
+    </div>
   </div>
+
+  <button class="btn" style="margin-top:16px"
+    onclick="location.hash='programmes'">
+    Manage Programmes
+  </button>
+</div>
+
 </section>
 
 <section class="section grid">
@@ -181,6 +190,67 @@ h1{font-size:20px}
 function toggleMenu(){
  document.getElementById('sidebar').classList.toggle('open');
 }
+
+
+async function loadUpcomingProgrammes() {
+  const container = document.getElementById(
+    "upcoming-programmes-list"
+  );
+
+  const supabase = window.TLTV_ADMIN?.supabase;
+
+  if (!supabase) {
+    container.innerHTML =
+      '<div class="program"><span>Database connection unavailable</span><span class="red">Error</span></div>';
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("programmes")
+    .select("id, title, day, start_time, end_time, is_active")
+    .eq("is_active", true);
+
+  if (error) {
+    console.error("Programme loading error:", error);
+
+    container.innerHTML =
+      '<div class="program"><span>Unable to load programmes</span><span class="red">Error</span></div>';
+
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML =
+      '<div class="program"><span>No active programmes</span><span class="muted">Empty</span></div>';
+    return;
+  }
+
+  container.innerHTML = data.map(programme => `
+    <div class="program">
+      <span>${escapeProgrammeText(programme.title || "Untitled")}</span>
+      <span class="green">
+        ${escapeProgrammeText(programme.day || "Day pending")}
+        · ${escapeProgrammeText(programme.start_time || "Time pending")}
+      </span>
+    </div>
+  `).join("");
+}
+
+function escapeProgrammeText(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  loadUpcomingProgrammes();
+});
+
+
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
