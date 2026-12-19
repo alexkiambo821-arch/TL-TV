@@ -217,33 +217,47 @@ async function verifyAdmin(request, env) {
   return user;
 }
 
-// GITHUB API
+/// GITHUB API
 async function githubRequest(path, env, options = {}) {
-  if (!Array.isArray(files)) {
-  throw new Error(
-    "GitHub programmes response is not an array: " +
-    JSON.stringify(files)
-  );
-}
+
   if (!env.GITHUB_TOKEN) {
     throw new Error("GITHUB_TOKEN is missing from Worker secrets.");
   }
 
-const response = await fetch(
-  "https://api.github.com/repos/" +
-  GITHUB_OWNER + "/" + GITHUB_REPO + path,
-  {
-    ...options,
-    headers: {
-      "Accept": "application/vnd.github+json",
-      "Authorization": "Bearer " + env.GITHUB_TOKEN,
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "TL-TV-Digital",
-      "Content-Type": "application/json",
-      ...(options.headers || {})
+  const response = await fetch(
+    "https://api.github.com/repos/" +
+    GITHUB_OWNER + "/" + GITHUB_REPO + path,
+    {
+      ...options,
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "Bearer " + env.GITHUB_TOKEN,
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "TL-TV-Digital",
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
     }
+  );
+
+  const responseText = await response.text();
+
+  if (!response.ok) {
+    throw new Error(
+      "GitHub API HTTP " + response.status + ": " + responseText
+    );
   }
-);
+
+  if (!responseText) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(responseText);
+  } catch {
+    throw new Error("GitHub returned an invalid JSON response.");
+  }
+}
 
 if (!response.ok) {
   const details = await response.text();
