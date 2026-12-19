@@ -26,6 +26,7 @@ async function verifySignature(body, signature, secret) {
   if (signature.length !== expected.length) return false;
 
   let mismatch = 0;
+
   for (let i = 0; i < expected.length; i++) {
     mismatch |= signature.charCodeAt(i) ^ expected.charCodeAt(i);
   }
@@ -147,66 +148,67 @@ async function verifyAdmin(request, env) {
   const authorization = request.headers.get("Authorization") || "";
 
   if (!authorization.startsWith("Bearer ")) {
-    throw new Error("Administrator authentication required.");
+    const error = new Error("Administrator authentication required.");
+    error.status = 401;
+    throw error;
   }
 
   const token = authorization.slice(7).trim();
 
   if (!token) {
-    throw new Error("Invalid administrator token.");
+    const error = new Error("Invalid administrator token.");
+    error.status = 401;
+    throw error;
   }
 
-// SUPABASE WORKER CONFIGURATION
-const missingSupabaseSettings = [
-  "SUPABASE_URL",
-  "SUPABASE_PUBLISHABLE_KEY",
-  "SUPABASE_SERVICE_ROLE_KEY"
-].filter(name => !env[name] || !String(env[name]).trim());
+  const requiredSettings = [
+    "SUPABASE_URL",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY"
+  ];
 
-if (missingSupabaseSettings.length > 0) {
-  throw new Error(
-    "Missing Cloudflare Worker settings: " +
-    missingSupabaseSettings.join(", ")
+  const missing = requiredSettings.filter(
+    name => !env[name] || !String(env[name]).trim()
   );
-}
 
-const baseUrl = env.SUPABASE_URL.trim().replace(/\/+$/, "");
+  if (missing.length > 0) {
+    throw new Error(
+      "Missing Cloudflare Worker settings: " + missing.join(", ")
+    );
+  }
 
-// Verify the actual Supabase access token.
-const authResponse = await fetch(
-  baseUrl + "/auth/v1/user",
-  {
-    method: "GET",
-    headers: {
-      "apikey": env.SUPABASE_PUBLISHABLE_KEY.trim(),
-      "Authorization": "Bearer " + token,
-      "Accept": "application/json"
+  const baseUrl = env.SUPABASE_URL.trim().replace(/\/+$/, "");
+
+  // Verify the Supabase access token.
+  const authResponse = await fetch(
+    baseUrl + "/auth/v1/user",
+    {
+      method: "GET",
+      headers: {
+        "apikey": env.SUPABASE_PUBLISHABLE_KEY.trim(),
+        "Authorization": "Bearer " + token,
+        "Accept": "application/json"
+      }
     }
-  }
-);
-
-if (!authResponse.ok) {
-  const authError = await authResponse.text();
-
-  throw new Error(
-    "Supabase authentication failed (HTTP " +
-    authResponse.status + "): " + authError
   );
-}
-
-const user = await authResponse.json();
 
   if (!authResponse.ok) {
-    throw new Error("Your administrator session is invalid or expired.");
+    const error = new Error(
+      "Your administrator session is invalid or expired."
+    );
+    error.status = 401;
+    throw error;
   }
 
   const user = await authResponse.json();
 
   if (!user.id) {
-    throw new Error("Unable to identify administrator.");
+    const error = new Error("Unable to identify administrator.");
+    error.status = 401;
+    throw error;
   }
 
-  // Check the user's assigned TL TV administrator role.
+  // Check the user's TL TV administrator role.
   const roleUrl = new URL(
     baseUrl + "/rest/v1/tltv_admin_roles"
   );
@@ -230,15 +232,18 @@ const user = await authResponse.json();
   const role = roles[0]?.role;
 
   if (!ALLOWED_ROLES.includes(role)) {
-    throw new Error("You do not have permission to manage programmes.");
+    const error = new Error(
+      "You do not have permission to manage programmes."
+    );
+    error.status = 403;
+    throw error;
   }
 
   return user;
 }
 
-/// GITHUB API
+// GITHUB API
 async function githubRequest(path, env, options = {}) {
-
   if (!env.GITHUB_TOKEN) {
     throw new Error("GITHUB_TOKEN is missing from Worker secrets.");
   }
@@ -261,52 +266,22 @@ async function githubRequest(path, env, options = {}) {
 
   const responseText = await response.text();
 
-  if (!response.ok) {
-    throw new Error(
-      "GitHub API HTTP " + response.status + ": " + responseText
-    );
+  let result = null;
+
+  if (responseText) {
+    try {
+      result = JSON.parse(responseText);
+    } catch {
+      if (response.ok) {
+        throw new Error("GitHub returned an invalid JSON response.");
+      }
+    }
   }
-
-  if (!responseText) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(responseText);
-  } catch {
-    throw new Error("GitHub returned an invalid JSON response.");
-  }
-}
-
-if (!response.ok) {
-  const details = await response.text();
-
-  throw new Error(
-    "GitHub API HTTP " + response.status + ": " + details
-  );
-}
-
-return response;
-
-if (!response.ok) {
-  const details = await response.text();
-
-  throw new Error(
-    "GitHub API HTTP " + response.status + ": " + details
-  );
-}
-
-return response;
-
-  let result = {};
-
-  try {
-    result = await response.json();
-  } catch {}
 
   if (!response.ok) {
     const error = new Error(
-      result.message || "GitHub request failed: " + response.status
+      "GitHub API HTTP " + response.status + ": " +
+      (result?.message || responseText || "Unknown GitHub error")
     );
 
     error.status = response.status;
@@ -319,6 +294,7 @@ return response;
 // BASE64 DECODING
 function decodeBase64(content) {
   const binary = atob(content.replace(/\s/g, ""));
+
   const bytes = Uint8Array.from(
     binary,
     character => character.charCodeAt(0)
@@ -403,7 +379,6 @@ function splitMarkdown(content) {
 function parseProgrammeMarkdown(content, slug) {
   const parts = splitMarkdown(content);
   const lines = parts.yaml.split(/\r?\n/);
-
   const fields = {};
 
   for (let i = 0; i < lines.length; i++) {
@@ -416,9 +391,12 @@ function parseProgrammeMarkdown(content, slug) {
     const key = match[1];
     const rawValue = match[2] ?? "";
 
-    if (rawValue === "|" || rawValue === ">" ||
-        rawValue === "|-" || rawValue === ">-") {
-
+    if (
+      rawValue === "|" ||
+      rawValue === ">" ||
+      rawValue === "|-" ||
+      rawValue === ">-"
+    ) {
       const collected = [];
 
       while (
@@ -432,7 +410,6 @@ function parseProgrammeMarkdown(content, slug) {
       fields[key] = rawValue.startsWith("|")
         ? collected.join("\n")
         : collected.join(" ");
-
     } else {
       fields[key] = parseYamlValue(rawValue);
     }
@@ -461,8 +438,7 @@ function yamlValue(value) {
   return JSON.stringify(String(value));
 }
 
-// UPDATE ONLY THE PROGRAMME FIELDS.
-// Unknown front matter fields and Markdown body remain untouched.
+// UPDATE PROGRAMME FIELDS WHILE PRESERVING MARKDOWN BODY
 function updateProgrammeMarkdown(original, updates) {
   const parts = splitMarkdown(original);
 
@@ -486,7 +462,7 @@ function updateProgrammeMarkdown(original, updates) {
 
     lines[index] = replacement;
 
-    // Remove only the old multiline value belonging to this field.
+    // Remove old multiline value belonging to this field.
     let next = index + 1;
 
     while (
@@ -516,14 +492,13 @@ function programmePath(slug) {
 
 // GET ONE PROGRAMME FILE
 async function getProgrammeFile(slug, env) {
-  const path = programmePath(slug);
-
   const file = await githubRequest(
-    "/contents" + path + "?ref=" + GITHUB_BRANCH,
+    "/contents" + programmePath(slug) +
+    "?ref=" + GITHUB_BRANCH,
     env
   );
 
-  if (!file.content) {
+  if (!file || !file.content) {
     throw new Error("Programme file has no readable content.");
   }
 
@@ -563,6 +538,10 @@ async function getAllProgrammes(env) {
     "?ref=" + GITHUB_BRANCH,
     env
   );
+
+  if (!Array.isArray(files)) {
+    throw new Error("GitHub returned an invalid programmes directory.");
+  }
 
   const markdownFiles = files.filter(file =>
     file.type === "file" &&
@@ -613,13 +592,15 @@ function validateProgramme(data) {
     throw new Error("Invalid programme broadcast day.");
   }
 
+  const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
+
   if (
     typeof data.start_time !== "string" ||
-    !data.start_time.trim() ||
+    !timePattern.test(data.start_time.trim()) ||
     typeof data.end_time !== "string" ||
-    !data.end_time.trim()
+    !timePattern.test(data.end_time.trim())
   ) {
-    throw new Error("Programme start and end times are required.");
+    throw new Error("Valid programme start and end times are required (HH:MM).");
   }
 
   if (
@@ -641,14 +622,18 @@ function validateProgramme(data) {
 }
 
 // PROGRAMME API
-async function handleProgrammes(request, env, pathname) {
+async function handleProgrammes(request, env, pathname, cors) {
   await verifyAdmin(request, env);
 
   const method = request.method;
 
   // GET ALL PROGRAMMES
   if (pathname === "/api/programmes" && method === "GET") {
-    return jsonResponse(await getAllProgrammes(env));
+    return jsonResponse(
+      await getAllProgrammes(env),
+      200,
+      cors
+    );
   }
 
   // ADD PROGRAMME
@@ -659,7 +644,8 @@ async function handleProgrammes(request, env, pathname) {
     if (!slug) {
       return jsonResponse(
         { error: "Could not generate programme filename." },
-        400
+        400,
+        cors
       );
     }
 
@@ -668,9 +654,9 @@ async function handleProgrammes(request, env, pathname) {
 
       return jsonResponse(
         { error: "A programme with this filename already exists." },
-        409
+        409,
+        cors
       );
-
     } catch (error) {
       if (error.status !== 404) throw error;
     }
@@ -683,7 +669,15 @@ async function handleProgrammes(request, env, pathname) {
       success: true,
       message: "Programme created successfully.",
       slug
-    }, 201);
+    }, 201, cors);
+  }
+
+  if (pathname === "/api/programmes") {
+    return jsonResponse(
+      { error: "Method not allowed." },
+      405,
+      { ...cors, "Allow": "GET, POST" }
+    );
   }
 
   // INDIVIDUAL PROGRAMME
@@ -694,7 +688,8 @@ async function handleProgrammes(request, env, pathname) {
   if (!match) {
     return jsonResponse(
       { error: "Programme endpoint not found." },
-      404
+      404,
+      cors
     );
   }
 
@@ -703,11 +698,21 @@ async function handleProgrammes(request, env, pathname) {
   if (!validateSlug(slug)) {
     return jsonResponse(
       { error: "Invalid programme filename." },
-      400
+      400,
+      cors
     );
   }
 
   const existing = await getProgrammeFile(slug, env);
+
+  // GET ONE PROGRAMME
+  if (method === "GET") {
+    return jsonResponse(
+      parseProgrammeMarkdown(existing.content, slug),
+      200,
+      cors
+    );
+  }
 
   // UPDATE PROGRAMME
   if (method === "PUT") {
@@ -729,7 +734,7 @@ async function handleProgrammes(request, env, pathname) {
       success: true,
       message: "Programme updated successfully.",
       slug
-    });
+    }, 200, cors);
   }
 
   // ACTIVATE / DEACTIVATE
@@ -739,7 +744,8 @@ async function handleProgrammes(request, env, pathname) {
     if (typeof input.is_active !== "boolean") {
       return jsonResponse(
         { error: "A valid programme status is required." },
-        400
+        400,
+        cors
       );
     }
 
@@ -760,7 +766,7 @@ async function handleProgrammes(request, env, pathname) {
       message: "Programme status updated.",
       slug,
       is_active: input.is_active
-    });
+    }, 200, cors);
   }
 
   // DELETE PROGRAMME
@@ -782,13 +788,13 @@ async function handleProgrammes(request, env, pathname) {
       success: true,
       message: "Programme deleted successfully.",
       slug
-    });
+    }, 200, cors);
   }
 
   return jsonResponse(
     { error: "Method not allowed." },
     405,
-    { "Allow": "GET, PUT, PATCH, DELETE" }
+    { ...cors, "Allow": "GET, PUT, PATCH, DELETE" }
   );
 }
 
@@ -817,6 +823,14 @@ export default {
           return jsonResponse(
             { error: "Method not allowed." },
             405,
+            cors
+          );
+        }
+
+        if (!env.LIVE_STATUS) {
+          return jsonResponse(
+            { error: "LIVE_STATUS KV binding is missing." },
+            500,
             cors
           );
         }
@@ -853,6 +867,14 @@ export default {
             { error: "Method not allowed. Use POST." },
             405,
             { ...cors, "Allow": "POST" }
+          );
+        }
+
+        if (!env.LIVE_STATUS) {
+          return jsonResponse(
+            { error: "LIVE_STATUS KV binding is missing." },
+            500,
+            cors
           );
         }
 
@@ -915,6 +937,14 @@ export default {
           );
         }
 
+        if (!env.LIVE_STATUS) {
+          return jsonResponse(
+            { error: "LIVE_STATUS KV binding is missing." },
+            500,
+            cors
+          );
+        }
+
         const saved = await env.LIVE_STATUS.get("broadcast");
 
         return jsonResponse(
@@ -962,6 +992,13 @@ export default {
         pathname === "/api/meta-webhook" &&
         request.method === "POST"
       ) {
+        if (!env.LIVE_STATUS) {
+          return new Response("LIVE_STATUS KV binding is missing", {
+            status: 500,
+            headers: cors
+          });
+        }
+
         const body = await request.text();
 
         const valid = await verifySignature(
@@ -1020,61 +1057,29 @@ export default {
       }
 
       // PROGRAMME MANAGEMENT API
-      if (pathname === "/api/programmes" ||
-          pathname.startsWith("/api/programmes/")) {
-
+      if (
+        pathname === "/api/programmes" ||
+        pathname.startsWith("/api/programmes/")
+      ) {
         try {
           return await handleProgrammes(
             request,
             env,
-            pathname
+            pathname,
+            cors
           );
-
         } catch (error) {
           console.error("Programme API error:", error);
 
-          if (
-            error.message.includes("authentication") ||
-            error.message.includes("session is invalid") ||
-            error.message.includes("identify administrator")
-          ) {
-            return jsonResponse(
-              { error: error.message },
-              401,
-              cors
-            );
-          }
-
-          if (
-            error.message.includes("permission") ||
-            error.message.includes("administrator role")
-          ) {
-            return jsonResponse(
-              { error: error.message },
-              403,
-              cors
-            );
-          }
-
-          if (error.status === 404) {
-            return jsonResponse(
-              { error: "Programme not found." },
-              404,
-              cors
-            );
-          }
-
-          if (error.status === 409 || error.status === 422) {
-            return jsonResponse(
-              { error: error.message },
-              error.status,
-              cors
-            );
-          }
+          const status = error.status || 500;
 
           return jsonResponse(
-            { error: error.message || "Programme operation failed." },
-            500,
+            {
+              error: status === 500 && !error.status
+                ? "Programme operation failed: " + error.message
+                : error.message
+            },
+            status,
             cors
           );
         }
@@ -1086,15 +1091,16 @@ export default {
       }
 
       return new Response("TL TV Live Worker is running", {
-        status: 200
+        status: 200,
+        headers: cors
       });
 
     } catch (error) {
       console.error("Worker error:", error);
 
       return jsonResponse(
-        { error: "Internal Worker error." },
-        500,
+        { error: error.message || "Internal Worker error." },
+        error.status || 500,
         cors
       );
     }
