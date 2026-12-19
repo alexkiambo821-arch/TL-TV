@@ -11,11 +11,9 @@
 :root {
   --bg:#080e1a;
   --panel:#111b2c;
-  --panel2:#17243a;
   --text:#f3f6fc;
   --muted:#9aa9bf;
   --red:#e63946;
-  --blue:#2878ff;
   --green:#20c997;
   --border:#263750;
 }
@@ -45,7 +43,7 @@ header p { margin:6px 0 0; color:var(--muted); font-size:13px; }
   align-items:center;
   gap:15px;
   flex-wrap:wrap;
-  margin-bottom:22px;
+  margin-bottom:18px;
 }
 button {
   border:0;
@@ -55,11 +53,11 @@ button {
   cursor:pointer;
   color:white;
 }
+button:disabled { opacity:.5; cursor:not-allowed; }
 .primary { background:var(--red); }
 .secondary { background:#263750; }
 .success { background:#087f5b; }
 .danger { background:#9f2631; }
-button:disabled { opacity:.5; cursor:not-allowed; }
 .stats {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
@@ -101,7 +99,7 @@ input,select,textarea {
   outline:none;
   font:inherit;
 }
-input:focus,select:focus,textarea:focus { border-color:var(--blue); }
+input:focus,select:focus,textarea:focus { border-color:#2878ff; }
 .toolbar input { max-width:350px; }
 table { width:100%; border-collapse:collapse; }
 th,td {
@@ -111,7 +109,6 @@ th,td {
   font-size:13px;
 }
 th { color:var(--muted); font-size:12px; }
-td strong { font-size:14px; }
 .status {
   display:inline-block;
   padding:5px 9px;
@@ -138,17 +135,17 @@ td strong { font-size:14px; }
 .form-actions { display:flex; gap:10px; margin-top:20px; }
 #editor { display:none; margin-bottom:25px; }
 .empty { color:var(--muted); text-align:center; padding:30px; }
+.table-wrap { overflow-x:auto; }
 @media(max-width:700px) {
   .container { padding:20px 4%; }
   .form-grid { grid-template-columns:1fr; }
   .field.full { grid-column:auto; }
-  .table-wrap { overflow-x:auto; }
   table { min-width:700px; }
 }
 </style>
 </head>
 
-<body>
+<body style="visibility:hidden">
 
 <header>
   <div>
@@ -162,7 +159,7 @@ td strong { font-size:14px; }
 
 <main class="container">
 
-  <div id="message" class="notice">Connecting to programme database...</div>
+  <div id="message" class="notice">Checking administrator access...</div>
 
   <section class="stats">
     <div class="stat">
@@ -188,7 +185,7 @@ td strong { font-size:14px; }
       <div class="form-grid">
         <div class="field">
           <label>Programme title *</label>
-          <input id="title" required maxlength="100" placeholder="Enter programme title">
+          <input id="title" required maxlength="100">
         </div>
 
         <div class="field">
@@ -217,12 +214,12 @@ td strong { font-size:14px; }
 
         <div class="field full">
           <label>Presenter / Hosts</label>
-          <input id="hosts" placeholder="Enter presenter or hosts">
+          <input id="hosts" maxlength="200">
         </div>
 
         <div class="field full">
-          <label>Programme description</label>
-          <textarea id="description" rows="4" placeholder="Describe the programme"></textarea>
+          <label>Description</label>
+          <textarea id="description" rows="4" maxlength="2000"></textarea>
         </div>
 
         <div class="field">
@@ -235,8 +232,12 @@ td strong { font-size:14px; }
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="primary" id="saveButton">Save Programme</button>
-        <button type="button" class="secondary" onclick="closeEditor()">Cancel</button>
+        <button type="submit" class="primary" id="saveButton">
+          Save Programme
+        </button>
+        <button type="button" class="secondary" id="cancelButton">
+          Cancel
+        </button>
       </div>
     </form>
   </section>
@@ -244,17 +245,17 @@ td strong { font-size:14px; }
   <section class="panel">
     <div class="topbar">
       <h2>All Programmes</h2>
-      <button class="primary" onclick="newProgramme()">+ Add Programme</button>
+      <button class="primary" id="addButton">+ Add Programme</button>
     </div>
 
     <div class="toolbar">
-      <input id="search" placeholder="Search programmes..." oninput="renderProgrammes()">
-      <select id="filter" onchange="renderProgrammes()" style="max-width:180px">
+      <input id="search" placeholder="Search programmes...">
+      <select id="filter" style="max-width:180px">
         <option value="all">All programmes</option>
         <option value="active">Active only</option>
         <option value="inactive">Inactive only</option>
       </select>
-      <button class="secondary" onclick="loadProgrammes()">Refresh</button>
+      <button class="secondary" id="refreshButton">Refresh</button>
     </div>
 
     <div class="table-wrap">
@@ -270,20 +271,29 @@ td strong { font-size:14px; }
           </tr>
         </thead>
         <tbody id="programmeRows">
-          <tr><td colspan="6" class="empty">Loading programmes...</td></tr>
+          <tr><td colspan="6" class="empty">Waiting for connection...</td></tr>
         </tbody>
       </table>
     </div>
   </section>
-
 </main>
 
+<!-- Load Supabase before the existing authentication guard -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="auth-guard.js"></script>
 
 <script>
-const API_URL = "/api/programmes";
+const API_URL =
+  "https://tl-tv-live.alexkiambo821.workers.dev/api/programmes";
+
 let programmes = [];
+let adminClient = null;
+
+const days = [
+  "Monday", "Tuesday", "Wednesday",
+  "Thursday", "Friday", "Saturday", "Sunday"
+];
 
 function showMessage(message, type = "") {
   const box = document.getElementById("message");
@@ -291,77 +301,109 @@ function showMessage(message, type = "") {
   box.className = "notice " + type;
 }
 
-async function getAuthHeaders() {
-  // Uses the Supabase client exposed by the existing admin configuration.
-  const client =
-    window.supabaseClient ||
-    window.supabase ||
-    window._supabase;
-
-  let headers = { "Content-Type": "application/json" };
-
-  if (client && client.auth && client.auth.getSession) {
-    const result = await client.auth.getSession();
-    const token = result.data?.session?.access_token;
-    if (token) headers.Authorization = "Bearer " + token;
-  }
-
-  return headers;
-}
-
-async function apiRequest(path = "", options = {}) {
-  const headers = await getAuthHeaders();
-
-  const response = await fetch(API_URL + path, {
-    ...options,
-    headers: { ...headers, ...(options.headers || {}) }
-  });
-
-  let data;
-  try {
-    data = await response.json();
-  } catch {
-    data = {};
-  }
-
-  if (!response.ok) {
-    throw new Error(data.error || data.message || "Request failed (" + response.status + ")");
-  }
-
-  return data;
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
 }
 
 function isActive(item) {
   return item.is_active === true ||
-    item.is_active === "true" ||
-    item.active === true;
+         item.is_active === "true";
+}
+
+function waitForAdmin() {
+  return new Promise((resolve, reject) => {
+    const started = Date.now();
+
+    const check = () => {
+      if (window.TLTV_ADMIN?.supabase) {
+        resolve(window.TLTV_ADMIN.supabase);
+        return;
+      }
+
+      if (Date.now() - started > 30000) {
+        reject(new Error(
+          "Administrator authentication did not finish. Please sign in again."
+        ));
+        return;
+      }
+
+      setTimeout(check, 200);
+    };
+
+    check();
+  });
+}
+
+async function apiRequest(path = "", options = {}) {
+  if (!adminClient) {
+    throw new Error("Administrator session is not ready.");
+  }
+
+  const { data, error } = await adminClient.auth.getSession();
+
+  if (error) throw error;
+
+  const token = data.session?.access_token;
+
+  if (!token) {
+    window.location.replace("login.htm");
+    throw new Error("Your login session has expired.");
+  }
+
+  const response = await fetch(API_URL + path, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token,
+      ...(options.headers || {})
+    }
+  });
+
+  let result = {};
+
+  try {
+    result = await response.json();
+  } catch {}
+
+  if (!response.ok) {
+    throw new Error(
+      result.error || result.message ||
+      "Server request failed: " + response.status
+    );
+  }
+
+  return result;
 }
 
 async function loadProgrammes() {
   showMessage("Loading programmes...");
 
   try {
-    const data = await apiRequest();
+    const result = await apiRequest();
+    programmes = Array.isArray(result)
+      ? result
+      : (result.programmes || []);
 
-    programmes = Array.isArray(data)
-      ? data
-      : (data.programmes || []);
+    document.getElementById("totalCount").textContent =
+      programmes.length;
 
-    document.getElementById("totalCount").textContent = programmes.length;
     document.getElementById("activeCount").textContent =
       programmes.filter(isActive).length;
+
     document.getElementById("inactiveCount").textContent =
       programmes.filter(p => !isActive(p)).length;
 
     renderProgrammes();
-    showMessage("Programme list loaded successfully.", "ok");
+    showMessage("Programmes loaded successfully.", "ok");
 
   } catch (error) {
-    showMessage(
-      "Could not load programmes: " + error.message +
-      ". The Worker API still needs to be connected.",
-      "error"
-    );
+    showMessage("Could not load programmes: " + error.message, "error");
 
     document.getElementById("programmeRows").innerHTML =
       '<tr><td colspan="6" class="empty">Unable to load programmes.</td></tr>';
@@ -374,6 +416,7 @@ function renderProgrammes() {
 
   const filtered = programmes.filter(p => {
     const active = isActive(p);
+
     const text = [
       p.title, p.day, p.hosts, p.description
     ].join(" ").toLowerCase();
@@ -394,7 +437,6 @@ function renderProgrammes() {
 
   rows.innerHTML = filtered.map(p => {
     const active = isActive(p);
-    const slug = escapeHTML(p.slug || p.filename || "");
 
     return `
       <tr>
@@ -409,46 +451,44 @@ function renderProgrammes() {
         </td>
         <td>
           <div class="actions">
-            <button class="secondary" onclick="editProgramme('${slug}')">Edit</button>
+            <button class="secondary" data-action="edit"
+              data-slug="${escapeHTML(p.slug)}">Edit</button>
             <button class="${active ? "danger" : "success"}"
-              onclick="toggleProgramme('${slug}', ${!active})">
+              data-action="toggle"
+              data-slug="${escapeHTML(p.slug)}"
+              data-active="${!active}">
               ${active ? "Deactivate" : "Activate"}
             </button>
-            <button class="danger" onclick="deleteProgramme('${slug}')">Delete</button>
+            <button class="danger" data-action="delete"
+              data-slug="${escapeHTML(p.slug)}">Delete</button>
           </div>
         </td>
       </tr>`;
   }).join("");
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
-}
-
-function newProgramme() {
-  document.getElementById("programmeForm").reset();
-  document.getElementById("originalSlug").value = "";
-  document.getElementById("formTitle").textContent = "Add New Programme";
-  document.getElementById("saveButton").textContent = "Save Programme";
+function openEditor() {
   document.getElementById("editor").style.display = "block";
-  document.getElementById("editor").scrollIntoView({ behavior:"smooth" });
+  document.getElementById("editor").scrollIntoView({
+    behavior:"smooth"
+  });
 }
 
 function closeEditor() {
   document.getElementById("editor").style.display = "none";
+  document.getElementById("programmeForm").reset();
+  document.getElementById("originalSlug").value = "";
+}
+
+function newProgramme() {
+  closeEditor();
+  document.getElementById("formTitle").textContent = "Add New Programme";
+  document.getElementById("saveButton").textContent = "Save Programme";
+  openEditor();
 }
 
 function editProgramme(slug) {
-  const p = programmes.find(item =>
-    (item.slug || item.filename) === slug
-  );
-
+  const p = programmes.find(item => item.slug === slug);
   if (!p) return;
 
   document.getElementById("originalSlug").value = slug;
@@ -462,8 +502,7 @@ function editProgramme(slug) {
 
   document.getElementById("formTitle").textContent = "Edit Programme";
   document.getElementById("saveButton").textContent = "Update Programme";
-  document.getElementById("editor").style.display = "block";
-  document.getElementById("editor").scrollIntoView({ behavior:"smooth" });
+  openEditor();
 }
 
 document.getElementById("programmeForm").addEventListener("submit", async event => {
@@ -481,7 +520,7 @@ document.getElementById("programmeForm").addEventListener("submit", async event 
     is_active: document.getElementById("is_active").value === "true"
   };
 
-  if (!programme.title || !programme.day ||
+  if (!programme.title || !days.includes(programme.day) ||
       !programme.start_time || !programme.end_time) {
     showMessage("Please complete all required fields.", "error");
     return;
@@ -492,10 +531,13 @@ document.getElementById("programmeForm").addEventListener("submit", async event 
   button.textContent = "Saving...";
 
   try {
-    await apiRequest(slug ? "/" + encodeURIComponent(slug) : "", {
-      method: slug ? "PUT" : "POST",
-      body: JSON.stringify(programme)
-    });
+    await apiRequest(
+      slug ? "/" + encodeURIComponent(slug) : "",
+      {
+        method: slug ? "PUT" : "POST",
+        body: JSON.stringify(programme)
+      }
+    );
 
     closeEditor();
     showMessage("Programme saved successfully.", "ok");
@@ -510,38 +552,83 @@ document.getElementById("programmeForm").addEventListener("submit", async event 
 });
 
 async function toggleProgramme(slug, active) {
-  if (!confirm(active ? "Activate this programme?" : "Deactivate this programme?")) return;
+  if (!confirm(active
+    ? "Activate this programme?"
+    : "Deactivate this programme?")) return;
 
   try {
     await apiRequest("/" + encodeURIComponent(slug), {
-      method: "PATCH",
-      body: JSON.stringify({ is_active: active })
+      method:"PATCH",
+      body:JSON.stringify({ is_active:active })
     });
 
     showMessage("Programme status updated.", "ok");
     await loadProgrammes();
+
   } catch (error) {
-    showMessage("Could not update status: " + error.message, "error");
+    showMessage("Could not update programme: " + error.message, "error");
   }
 }
 
 async function deleteProgramme(slug) {
-  if (!confirm("Are you sure you want to permanently delete this programme?")) return;
+  const p = programmes.find(item => item.slug === slug);
+
+  if (!confirm(
+    "Permanently delete " + (p?.title || slug) + "?"
+  )) return;
 
   try {
     await apiRequest("/" + encodeURIComponent(slug), {
-      method: "DELETE"
+      method:"DELETE"
     });
 
     showMessage("Programme deleted.", "ok");
     await loadProgrammes();
+
   } catch (error) {
     showMessage("Could not delete programme: " + error.message, "error");
   }
 }
 
-loadProgrammes();
+// Event delegation for programme action buttons.
+document.getElementById("programmeRows").addEventListener("click", event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const slug = button.dataset.slug;
+
+  if (button.dataset.action === "edit") {
+    editProgramme(slug);
+  }
+
+  if (button.dataset.action === "toggle") {
+    toggleProgramme(slug, button.dataset.active === "true");
+  }
+
+  if (button.dataset.action === "delete") {
+    deleteProgramme(slug);
+  }
+});
+
+document.getElementById("addButton").addEventListener("click", newProgramme);
+document.getElementById("cancelButton").addEventListener("click", closeEditor);
+document.getElementById("refreshButton").addEventListener("click", loadProgrammes);
+document.getElementById("search").addEventListener("input", renderProgrammes);
+document.getElementById("filter").addEventListener("change", renderProgrammes);
+
+// Wait until auth-guard.js has completed its asynchronous login check.
+(async function initialise() {
+  try {
+    adminClient = await waitForAdmin();
+    document.body.style.visibility = "visible";
+    await loadProgrammes();
+  } catch (error) {
+    console.error(error);
+    document.body.style.visibility = "visible";
+    showMessage(error.message, "error");
+  }
+})();
 </script>
+
 </body>
 </html>
-
