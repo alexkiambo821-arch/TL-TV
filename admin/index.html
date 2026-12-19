@@ -891,11 +891,17 @@ async function loadUpcomingProgrammes() {
    START DASHBOARD
 ===================================== */
 
-window.addEventListener("DOMContentLoaded",function(){
+function startProgrammeLoading() {
+  if (window.TLTV_ADMIN?.supabase) {
+    loadUpcomingProgrammes();
+  }
+}
 
-  loadUpcomingProgrammes();
+window.addEventListener("tltv-admin-ready", startProgrammeLoading);
 
-});
+if (window.TLTV_ADMIN?.supabase) {
+  startProgrammeLoading();
+}
 
 </script>
 
