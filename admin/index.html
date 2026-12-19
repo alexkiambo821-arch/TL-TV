@@ -229,7 +229,69 @@ h1 {
   margin-top:10px;
   font-size:12px;
 }
+/* NEWS MANAGEMENT */
 
+#news label {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin:16px 0 7px;
+}
+
+#news input,
+#news select,
+#news textarea {
+  display:block;
+  width:100%;
+  padding:12px;
+  background:#0c1525;
+  border:1px solid var(--border);
+  border-radius:7px;
+  color:white;
+  font-family:Arial,sans-serif;
+  font-size:13px;
+  outline:none;
+}
+
+#news input:focus,
+#news select:focus,
+#news textarea:focus {
+  border-color:var(--blue);
+}
+
+#news textarea {
+  resize:vertical;
+  line-height:1.6;
+}
+
+.news-item {
+  padding:16px 0;
+  border-bottom:1px solid var(--border);
+}
+
+.news-item:last-child {
+  border-bottom:0;
+}
+
+.news-item h3 {
+  font-size:14px;
+  margin:0 0 7px;
+}
+
+.news-actions {
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+}
+
+.news-actions button {
+  padding:8px 12px;
+  font-size:12px;
+}
+
+.btn.delete-btn {
+  background:#9d2637;
+}
 .error-message {
   color:#ff586b;
   font-size:13px;
@@ -409,6 +471,77 @@ h1 {
       onclick="window.location.href='programmes.html'">
       Manage Programmes
     </button>
+
+  </div>
+
+</section>
+
+<!-- NEWS MANAGEMENT -->
+<section class="section" id="news">
+
+  <div class="panel">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+
+      <div>
+        <h2>NEWS MANAGEMENT</h2>
+        <p class="muted">Create, edit and manage TL TV news articles.</p>
+      </div>
+
+      <button class="btn redbtn" onclick="showNewsEditor()">
+        + Create Article
+      </button>
+
+    </div>
+
+    <div id="news-message" class="muted" style="margin-top:15px"></div>
+
+    <div id="news-list" style="margin-top:15px">
+      <div class="program">Loading news articles...</div>
+    </div>
+
+  </div>
+
+  <div class="panel" id="news-editor" style="display:none;margin-top:18px">
+
+    <h2 id="news-editor-title">CREATE NEWS ARTICLE</h2>
+
+    <input type="hidden" id="news-slug">
+
+    <label>Headline</label>
+    <input id="news-title" placeholder="Enter news headline" maxlength="180">
+
+    <label>Category</label>
+    <select id="news-category">
+      <option value="Kenya">Kenya</option>
+      <option value="World">World</option>
+    </select>
+
+    <label>Publication Date</label>
+    <input type="date" id="news-date">
+
+    <label>Image URL</label>
+    <input id="news-image" placeholder="https://example.com/image.jpg">
+
+    <label>Summary</label>
+    <textarea id="news-summary" rows="3" maxlength="3000"
+      placeholder="Short news summary"></textarea>
+
+    <label>Full Article</label>
+    <textarea id="news-body" rows="12" maxlength="50000"
+      placeholder="Write the complete news article here..."></textarea>
+
+    <div class="actions">
+
+      <button class="btn redbtn" onclick="saveNews()">
+        Save Article
+      </button>
+
+      <button class="btn" onclick="hideNewsEditor()">
+        Cancel
+      </button>
+
+    </div>
 
   </div>
 
@@ -690,6 +823,269 @@ const response = await fetch(
   }
 
 }
+
+/* =====================================
+   TL TV NEWS API CONNECTION
+===================================== */
+
+async function getNewsToken() {
+  const client = window.TLTV_ADMIN?.supabase;
+
+  if (!client) {
+    throw new Error("Administrator authentication is not ready.");
+  }
+
+  const { data, error } = await client.auth.getSession();
+
+  if (error) throw error;
+
+  const token = data.session?.access_token;
+
+  if (!token) {
+    throw new Error("Your login session has expired. Please log in again.");
+  }
+
+  return token;
+}
+
+async function newsRequest(endpoint, method = "GET", payload = null) {
+  const token = await getNewsToken();
+
+  const options = {
+    method,
+    headers: {
+      "Authorization": "Bearer " + token,
+      "Accept": "application/json"
+    },
+    cache: "no-store"
+  };
+
+  if (payload !== null) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(payload);
+  }
+
+  const response = await fetch(
+    window.TLTV_CONFIG.API_BASE_URL + endpoint,
+    options
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "News API error: " + response.status);
+  }
+
+  return result;
+}
+
+function showNewsMessage(message, isError = false) {
+  const element = document.getElementById("news-message");
+
+  element.textContent = message;
+  element.style.color = isError ? "#ff586b" : "#48dfa7";
+}
+
+async function loadNews() {
+  const container = document.getElementById("news-list");
+
+  try {
+    container.innerHTML = '<div class="program">Loading news...</div>';
+
+    const articles = await newsRequest("/api/news");
+
+    if (!Array.isArray(articles)) {
+      throw new Error("Invalid news data received.");
+    }
+
+    if (!articles.length) {
+      container.innerHTML = `
+        <div class="program">
+          No news articles found. Create your first article.
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = articles.map(article => `
+      <div class="news-item">
+
+        <h3>${escapeProgrammeText(article.title)}</h3>
+
+        <div class="muted">
+          ${escapeProgrammeText(article.category)}
+          ·
+          ${escapeProgrammeText(article.date)}
+        </div>
+
+        <p class="muted">
+          ${escapeProgrammeText(article.summary)}
+        </p>
+
+        <div class="news-actions">
+
+          <button class="btn"
+            onclick="editNews('${encodeURIComponent(article.slug)}')">
+            Edit
+          </button>
+
+          <button class="btn delete-btn"
+            onclick="deleteNews('${encodeURIComponent(article.slug)}')">
+            Delete
+          </button>
+
+        </div>
+
+      </div>
+    `).join("");
+
+  } catch (error) {
+    console.error("News loading error:", error);
+
+    container.innerHTML = `
+      <div class="error-message">
+        Unable to load news articles.
+      </div>
+    `;
+
+    showNewsMessage(error.message, true);
+  }
+}
+
+function showNewsEditor() {
+  document.getElementById("news-editor").style.display = "block";
+  document.getElementById("news-editor-title").textContent =
+    "CREATE NEWS ARTICLE";
+
+  document.getElementById("news-slug").value = "";
+  document.getElementById("news-title").value = "";
+  document.getElementById("news-category").value = "Kenya";
+  document.getElementById("news-date").value = "";
+  document.getElementById("news-image").value = "";
+  document.getElementById("news-summary").value = "";
+  document.getElementById("news-body").value = "";
+
+  document.getElementById("news-editor").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function hideNewsEditor() {
+  document.getElementById("news-editor").style.display = "none";
+}
+
+async function editNews(encodedSlug) {
+  try {
+    const slug = decodeURIComponent(encodedSlug);
+
+    showNewsMessage("Loading article...");
+
+    const article = await newsRequest(
+      "/api/news/" + encodeURIComponent(slug)
+    );
+
+    document.getElementById("news-editor-title").textContent =
+      "EDIT NEWS ARTICLE";
+
+    document.getElementById("news-slug").value = article.slug;
+    document.getElementById("news-title").value = article.title || "";
+    document.getElementById("news-category").value =
+      article.category || "Kenya";
+    document.getElementById("news-date").value = article.date || "";
+    document.getElementById("news-image").value = article.image || "";
+    document.getElementById("news-summary").value = article.summary || "";
+    document.getElementById("news-body").value = article.body || "";
+
+    document.getElementById("news-editor").style.display = "block";
+
+    document.getElementById("news-editor").scrollIntoView({
+      behavior: "smooth"
+    });
+
+    showNewsMessage("Article loaded successfully.");
+
+  } catch (error) {
+    showNewsMessage(error.message, true);
+  }
+}
+
+async function saveNews() {
+  const slug = document.getElementById("news-slug").value;
+
+  const article = {
+    title: document.getElementById("news-title").value.trim(),
+    category: document.getElementById("news-category").value,
+    date: document.getElementById("news-date").value,
+    image: document.getElementById("news-image").value.trim(),
+    summary: document.getElementById("news-summary").value.trim(),
+    body: document.getElementById("news-body").value
+  };
+
+  if (!article.title) {
+    showNewsMessage("Please enter a headline.", true);
+    return;
+  }
+
+  try {
+    showNewsMessage("Saving article...");
+
+    const result = await newsRequest(
+      slug
+        ? "/api/news/" + encodeURIComponent(slug)
+        : "/api/news",
+      slug ? "PUT" : "POST",
+      article
+    );
+
+    showNewsMessage(result.message || "Article saved successfully.");
+
+    hideNewsEditor();
+
+    await loadNews();
+
+  } catch (error) {
+    showNewsMessage(error.message, true);
+  }
+}
+
+async function deleteNews(encodedSlug) {
+  const slug = decodeURIComponent(encodedSlug);
+
+  if (!confirm("Are you sure you want to permanently delete this article?")) {
+    return;
+  }
+
+  try {
+    showNewsMessage("Deleting article...");
+
+    const result = await newsRequest(
+      "/api/news/" + encodeURIComponent(slug),
+      "DELETE"
+    );
+
+    showNewsMessage(result.message || "Article deleted successfully.");
+
+    await loadNews();
+
+  } catch (error) {
+    showNewsMessage(error.message, true);
+  }
+}
+
+/* =====================================
+   NEWS AUTHENTICATION READY
+===================================== */
+
+function startNewsLoading() {
+  if (window.TLTV_ADMIN?.supabase) {
+    loadNews();
+  }
+}
+
+window.addEventListener(
+  "tltv-admin-ready",
+  startNewsLoading
+);
 
 /* =====================================
    AUTHENTICATION READY
