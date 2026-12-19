@@ -419,63 +419,90 @@ h1 {
 
 </div>
 
-<section class="section grid">
+<!-- TL TV DIGITAL ANALYTICS -->
+<section class="section" id="analytics">
 
-  <div class="panel" id="broadcast">
+  <h2>ANALYTICS & DASHBOARD STATISTICS</h2>
 
-    <h2>LIVE BROADCAST CONTROL</h2>
+  <div class="cards">
 
-    <div class="live-screen">
-
-      <div class="muted">TL TV KENYA</div>
-
-      <h2>LIVE TV</h2>
-
-      <div class="muted">Broadcast monitoring panel</div>
-
-      <div class="actions" style="justify-content:center">
-
-        <button class="btn"
-          onclick="alert('Broadcast control is not connected yet.')">
-          Broadcast Settings
-        </button>
-
-        <button class="btn redbtn"
-          onclick="alert('No broadcast action has been executed.')">
-          Emergency Stop
-        </button>
-
-      </div>
-
+    <div class="card">
+      <small>LIVE VIEWERS</small>
+      <div class="number blue" id="analytics-live">--</div>
+      <small>Currently watching</small>
     </div>
 
-    <p class="muted">
-      Broadcast controls are currently in demonstration mode.
-    </p>
+    <div class="card">
+      <small>TOTAL VISITORS</small>
+      <div class="number" id="analytics-visitors">--</div>
+      <small>Website traffic</small>
+    </div>
+
+    <div class="card">
+      <small>PEAK CONCURRENT VIEWERS</small>
+      <div class="number green" id="analytics-peak">--</div>
+      <small>All-time audience peak</small>
+    </div>
+
+    <div class="card">
+      <small>BROADCAST STATUS</small>
+      <div class="number red" id="analytics-broadcast">--</div>
+      <small id="analytics-broadcast-time">Checking status...</small>
+    </div>
 
   </div>
 
-  <div class="panel" id="schedule">
+  <div class="section grid">
 
-    <h2>UPCOMING PROGRAMMES</h2>
+    <div class="panel">
 
-    <div id="upcoming-programmes-list">
+      <h2>VIEWER STATISTICS</h2>
+
       <div class="program">
-        <span>Loading programmes...</span>
-        <span class="blue">Please wait</span>
+        <span>Current audience</span>
+        <strong id="detail-live">--</strong>
       </div>
+
+      <div class="program">
+        <span>Total website visitors</span>
+        <strong id="detail-visitors">--</strong>
+      </div>
+
+      <div class="program">
+        <span>Peak concurrent viewers</span>
+        <strong id="detail-peak">--</strong>
+      </div>
+
+      <div class="program">
+        <span>Last updated</span>
+        <strong id="analytics-updated">Waiting...</strong>
+      </div>
+
+      <button class="btn" onclick="loadTLTVAnalytics()">
+        Refresh Statistics
+      </button>
+
     </div>
 
-    <button class="btn"
-      style="margin-top:16px"
-      onclick="window.location.href='programmes.html'">
-      Manage Programmes
-    </button>
+    <div class="panel">
+
+      <h2>SYSTEM ACTIVITY</h2>
+
+      <div id="system-activity">
+
+        <div class="program">
+          <span>Analytics module</span>
+          <span class="blue">Initializing</span>
+        </div>
+
+      </div>
+
+    </div>
 
   </div>
 
 </section>
-
+<!-- END TL TV DIGITAL ANALYTICS -->
 <!-- NEWS MANAGEMENT -->
 <section class="section" id="news">
 
@@ -1101,7 +1128,86 @@ window.addEventListener(
   "tltv-admin-ready",
   startProgrammeLoading
 );
+/* =====================================
+   TL TV DIGITAL ANALYTICS
+===================================== */
 
+function addSystemActivity(message, status = "green") {
+  const container = document.getElementById("system-activity");
+
+  if (!container) return;
+
+  const item = document.createElement("div");
+  item.className = "program";
+
+  const label = document.createElement("span");
+  label.textContent = message;
+
+  const result = document.createElement("span");
+  result.className = status;
+  result.textContent = new Date().toLocaleTimeString();
+
+  item.append(label, result);
+  container.prepend(item);
+
+  while (container.children.length > 8) {
+    container.lastElementChild.remove();
+  }
+}
+
+async function loadTLTVAnalytics() {
+  const client = window.TLTV_ADMIN?.supabase;
+
+  if (!client) {
+    addSystemActivity("Supabase connection unavailable", "red");
+    return;
+  }
+
+  try {
+    const { data, error } = await client.rpc(
+      "tltv_get_analytics"
+    );
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error("No analytics data returned.");
+    }
+
+    const live = Number(data.watching_now ?? 0);
+    const visitors = Number(data.total_visitors ?? 0);
+    const peak = Number(data.peak_viewers ?? 0);
+
+    document.getElementById("analytics-live").textContent = live;
+    document.getElementById("analytics-visitors").textContent = visitors;
+    document.getElementById("analytics-peak").textContent = peak;
+
+    document.getElementById("detail-live").textContent = live;
+    document.getElementById("detail-visitors").textContent = visitors;
+    document.getElementById("detail-peak").textContent = peak;
+
+    document.getElementById("analytics-updated").textContent =
+      new Date().toLocaleTimeString();
+
+    addSystemActivity("Analytics updated successfully", "green");
+
+  } catch (error) {
+    console.error("TL TV Analytics Error:", error);
+
+    addSystemActivity("Analytics error: " + error.message, "red");
+  }
+}
+
+function initializeTLTVAnalytics() {
+  loadTLTVAnalytics();
+
+  setInterval(loadTLTVAnalytics, 15000);
+}
+
+window.addEventListener(
+  "tltv-admin-ready",
+  initializeTLTVAnalytics
+);
 </script>
 
 <!-- AUTHENTICATION LAST -->
