@@ -552,17 +552,17 @@ async function loadUpcomingProgrammes() {
       throw new Error("Your login session has expired. Please log in again.");
     }
 
-    const response = await fetch(
-      "https://tl-tv-live.alexkiambo821.workers.dev/api/programmes",
-      {
-        method: "GET",
-        headers: {
-          "Authorization": "Bearer " + token,
-          "Accept": "application/json"
-        },
-        cache: "no-store"
-      }
-    );
+   const response = await fetch(
+  window.TLTV_CONFIG.API_BASE_URL,
+  {
+    method: "GET",
+    headers: {
+      "Authorization": "Bearer " + token,
+      "Accept": "application/json"
+    },
+    cache: "no-store"
+  }
+);
 
     const result = await response.json();
 
