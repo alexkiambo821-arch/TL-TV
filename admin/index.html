@@ -242,21 +242,57 @@ async function loadUpcomingProgrammes() {
   );
 
   try {
-    container.innerHTML =
-      '<div class="program"><span>Loading TL TV programmes...</span></div>';
+   
+container.innerHTML = `
+  <div style="margin-bottom:15px;color:#8d9bb0;font-size:12px">
+    ${programmes.length} ACTIVE PROGRAMMES
+  </div>
 
-    const response = await fetch(GITHUB_PROGRAMMES_API);
+  ${programmes.map(programme => `
+    <div class="program" style="
+      display:block;
+      padding:15px 0;
+      border-bottom:1px solid var(--border);
+    ">
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        gap:10px;
+      ">
+        <strong style="font-size:14px">
+          ${escapeProgrammeText(programme.title)}
+        </strong>
 
-    if (!response.ok) {
-      throw new Error("Unable to access GitHub programmes.");
-    }
+        <span class="green" style="font-size:10px">
+          ACTIVE
+        </span>
+      </div>
 
-    const files = await response.json();
+      <div class="muted" style="margin-top:7px">
+        ${escapeProgrammeText(programme.hosts || "Host pending")}
+      </div>
 
-    const markdownFiles = files.filter(file =>
-      file.type === "file" &&
-      file.name.endsWith(".md")
-    );
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        gap:10px;
+        margin-top:10px;
+        font-size:12px;
+      ">
+        <span style="color:#8d9bb0">
+          ${escapeProgrammeText(programme.day || "Day pending")}
+        </span>
+
+        <span class="green">
+          ${escapeProgrammeText(programme.start_time || "--")}
+          – ${escapeProgrammeText(programme.end_time || "--")}
+        </span>
+      </div>
+    </div>
+  `).join("")}
+`;
+
 
     const results = await Promise.all(
       markdownFiles.map(async file => {
