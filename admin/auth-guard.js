@@ -61,14 +61,17 @@
       return;
     }
 
-    window.TLTV_ADMIN = {
-      supabase: client,
-      user: session.user,
-      role: roleData.role
-    };
+ window.TLTV_ADMIN = {
+  supabase: client,
+  user: session.user,
+  role: roleData.role
+};
 
-    document.body.style.visibility = "visible";
+document.body.style.visibility = "visible";
 
+window.dispatchEvent(
+  new Event("tltv-admin-ready")
+);
     } catch (error) {
     console.error("TL TV authentication error:", error);
 
