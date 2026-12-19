@@ -1,1 +1,547 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1a">
+<title>TL TV Digital | Programme Manager</title>
+
+<style>
+:root {
+  --bg:#080e1a;
+  --panel:#111b2c;
+  --panel2:#17243a;
+  --text:#f3f6fc;
+  --muted:#9aa9bf;
+  --red:#e63946;
+  --blue:#2878ff;
+  --green:#20c997;
+  --border:#263750;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:22px 5%;
+  background:#0d1728;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+header h1 { margin:0; font-size:21px; }
+header p { margin:6px 0 0; color:var(--muted); font-size:13px; }
+.container { max-width:1200px; margin:auto; padding:28px 5%; }
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+button {
+  border:0;
+  padding:11px 16px;
+  border-radius:7px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+}
+.primary { background:var(--red); }
+.secondary { background:#263750; }
+.success { background:#087f5b; }
+.danger { background:#9f2631; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.stats {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  margin-bottom:25px;
+}
+.stat,.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:19px;
+}
+.stat small { color:var(--muted); }
+.stat strong { display:block; font-size:28px; margin-top:9px; }
+.panel h2 { margin:0 0 17px; font-size:18px; }
+.notice {
+  padding:13px 15px;
+  border-radius:8px;
+  margin-bottom:18px;
+  background:#17243a;
+  color:#dbe7fa;
+  font-size:14px;
+}
+.notice.error { background:#401d28; color:#ffdce1; }
+.notice.ok { background:#12372f; color:#c6ffed; }
+.toolbar {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+input,select,textarea {
+  width:100%;
+  background:#0a1424;
+  border:1px solid var(--border);
+  color:white;
+  padding:12px;
+  border-radius:7px;
+  outline:none;
+  font:inherit;
+}
+input:focus,select:focus,textarea:focus { border-color:var(--blue); }
+.toolbar input { max-width:350px; }
+table { width:100%; border-collapse:collapse; }
+th,td {
+  padding:14px 10px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+th { color:var(--muted); font-size:12px; }
+td strong { font-size:14px; }
+.status {
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:bold;
+}
+.active { background:#123d32; color:#62e6b9; }
+.inactive { background:#402b25; color:#ffc08a; }
+.actions { display:flex; gap:7px; flex-wrap:wrap; }
+.actions button { padding:8px 10px; font-size:11px; }
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+.field label {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:7px;
+}
+.field.full { grid-column:1/-1; }
+.form-actions { display:flex; gap:10px; margin-top:20px; }
+#editor { display:none; margin-bottom:25px; }
+.empty { color:var(--muted); text-align:center; padding:30px; }
+@media(max-width:700px) {
+  .container { padding:20px 4%; }
+  .form-grid { grid-template-columns:1fr; }
+  .field.full { grid-column:auto; }
+  .table-wrap { overflow-x:auto; }
+  table { min-width:700px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>TL TV DIGITAL | PROGRAMME MANAGER</h1>
+    <p>Manage your television programmes and weekly schedule.</p>
+  </div>
+  <button class="secondary" onclick="location.href='index.html'">
+    Back to Dashboard
+  </button>
+</header>
+
+<main class="container">
+
+  <div id="message" class="notice">Connecting to programme database...</div>
+
+  <section class="stats">
+    <div class="stat">
+      <small>TOTAL PROGRAMMES</small>
+      <strong id="totalCount">—</strong>
+    </div>
+    <div class="stat">
+      <small>ACTIVE PROGRAMMES</small>
+      <strong id="activeCount">—</strong>
+    </div>
+    <div class="stat">
+      <small>INACTIVE PROGRAMMES</small>
+      <strong id="inactiveCount">—</strong>
+    </div>
+  </section>
+
+  <section class="panel" id="editor">
+    <h2 id="formTitle">Add New Programme</h2>
+
+    <form id="programmeForm">
+      <input type="hidden" id="originalSlug">
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Programme title *</label>
+          <input id="title" required maxlength="100" placeholder="Enter programme title">
+        </div>
+
+        <div class="field">
+          <label>Day *</label>
+          <select id="day" required>
+            <option value="">Select day</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+            <option>Sunday</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Start time *</label>
+          <input id="start_time" required placeholder="7:00 PM">
+        </div>
+
+        <div class="field">
+          <label>End time *</label>
+          <input id="end_time" required placeholder="9:00 PM">
+        </div>
+
+        <div class="field full">
+          <label>Presenter / Hosts</label>
+          <input id="hosts" placeholder="Enter presenter or hosts">
+        </div>
+
+        <div class="field full">
+          <label>Programme description</label>
+          <textarea id="description" rows="4" placeholder="Describe the programme"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Programme status</label>
+          <select id="is_active">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="primary" id="saveButton">Save Programme</button>
+        <button type="button" class="secondary" onclick="closeEditor()">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="topbar">
+      <h2>All Programmes</h2>
+      <button class="primary" onclick="newProgramme()">+ Add Programme</button>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" placeholder="Search programmes..." oninput="renderProgrammes()">
+      <select id="filter" onchange="renderProgrammes()" style="max-width:180px">
+        <option value="all">All programmes</option>
+        <option value="active">Active only</option>
+        <option value="inactive">Inactive only</option>
+      </select>
+      <button class="secondary" onclick="loadProgrammes()">Refresh</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>PROGRAMME</th>
+            <th>DAY</th>
+            <th>TIME</th>
+            <th>HOSTS</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody id="programmeRows">
+          <tr><td colspan="6" class="empty">Loading programmes...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<script src="config.js"></script>
+<script src="auth-guard.js"></script>
+
+<script>
+const API_URL = "/api/programmes";
+let programmes = [];
+
+function showMessage(message, type = "") {
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.className = "notice " + type;
+}
+
+async function getAuthHeaders() {
+  // Uses the Supabase client exposed by the existing admin configuration.
+  const client =
+    window.supabaseClient ||
+    window.supabase ||
+    window._supabase;
+
+  let headers = { "Content-Type": "application/json" };
+
+  if (client && client.auth && client.auth.getSession) {
+    const result = await client.auth.getSession();
+    const token = result.data?.session?.access_token;
+    if (token) headers.Authorization = "Bearer " + token;
+  }
+
+  return headers;
+}
+
+async function apiRequest(path = "", options = {}) {
+  const headers = await getAuthHeaders();
+
+  const response = await fetch(API_URL + path, {
+    ...options,
+    headers: { ...headers, ...(options.headers || {}) }
+  });
+
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
+  }
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "Request failed (" + response.status + ")");
+  }
+
+  return data;
+}
+
+function isActive(item) {
+  return item.is_active === true ||
+    item.is_active === "true" ||
+    item.active === true;
+}
+
+async function loadProgrammes() {
+  showMessage("Loading programmes...");
+
+  try {
+    const data = await apiRequest();
+
+    programmes = Array.isArray(data)
+      ? data
+      : (data.programmes || []);
+
+    document.getElementById("totalCount").textContent = programmes.length;
+    document.getElementById("activeCount").textContent =
+      programmes.filter(isActive).length;
+    document.getElementById("inactiveCount").textContent =
+      programmes.filter(p => !isActive(p)).length;
+
+    renderProgrammes();
+    showMessage("Programme list loaded successfully.", "ok");
+
+  } catch (error) {
+    showMessage(
+      "Could not load programmes: " + error.message +
+      ". The Worker API still needs to be connected.",
+      "error"
+    );
+
+    document.getElementById("programmeRows").innerHTML =
+      '<tr><td colspan="6" class="empty">Unable to load programmes.</td></tr>';
+  }
+}
+
+function renderProgrammes() {
+  const search = document.getElementById("search").value.toLowerCase();
+  const filter = document.getElementById("filter").value;
+
+  const filtered = programmes.filter(p => {
+    const active = isActive(p);
+    const text = [
+      p.title, p.day, p.hosts, p.description
+    ].join(" ").toLowerCase();
+
+    return text.includes(search) &&
+      (filter === "all" ||
+       (filter === "active" && active) ||
+       (filter === "inactive" && !active));
+  });
+
+  const rows = document.getElementById("programmeRows");
+
+  if (!filtered.length) {
+    rows.innerHTML =
+      '<tr><td colspan="6" class="empty">No matching programmes found.</td></tr>';
+    return;
+  }
+
+  rows.innerHTML = filtered.map(p => {
+    const active = isActive(p);
+    const slug = escapeHTML(p.slug || p.filename || "");
+
+    return `
+      <tr>
+        <td><strong>${escapeHTML(p.title || "Untitled")}</strong></td>
+        <td>${escapeHTML(p.day || "—")}</td>
+        <td>${escapeHTML((p.start_time || "") + " - " + (p.end_time || ""))}</td>
+        <td>${escapeHTML(p.hosts || "—")}</td>
+        <td>
+          <span class="status ${active ? "active" : "inactive"}">
+            ${active ? "ACTIVE" : "INACTIVE"}
+          </span>
+        </td>
+        <td>
+          <div class="actions">
+            <button class="secondary" onclick="editProgramme('${slug}')">Edit</button>
+            <button class="${active ? "danger" : "success"}"
+              onclick="toggleProgramme('${slug}', ${!active})">
+              ${active ? "Deactivate" : "Activate"}
+            </button>
+            <button class="danger" onclick="deleteProgramme('${slug}')">Delete</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function newProgramme() {
+  document.getElementById("programmeForm").reset();
+  document.getElementById("originalSlug").value = "";
+  document.getElementById("formTitle").textContent = "Add New Programme";
+  document.getElementById("saveButton").textContent = "Save Programme";
+  document.getElementById("editor").style.display = "block";
+  document.getElementById("editor").scrollIntoView({ behavior:"smooth" });
+}
+
+function closeEditor() {
+  document.getElementById("editor").style.display = "none";
+}
+
+function editProgramme(slug) {
+  const p = programmes.find(item =>
+    (item.slug || item.filename) === slug
+  );
+
+  if (!p) return;
+
+  document.getElementById("originalSlug").value = slug;
+  document.getElementById("title").value = p.title || "";
+  document.getElementById("day").value = p.day || "";
+  document.getElementById("start_time").value = p.start_time || "";
+  document.getElementById("end_time").value = p.end_time || "";
+  document.getElementById("hosts").value = p.hosts || "";
+  document.getElementById("description").value = p.description || "";
+  document.getElementById("is_active").value = String(isActive(p));
+
+  document.getElementById("formTitle").textContent = "Edit Programme";
+  document.getElementById("saveButton").textContent = "Update Programme";
+  document.getElementById("editor").style.display = "block";
+  document.getElementById("editor").scrollIntoView({ behavior:"smooth" });
+}
+
+document.getElementById("programmeForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const slug = document.getElementById("originalSlug").value;
+
+  const programme = {
+    title: document.getElementById("title").value.trim(),
+    day: document.getElementById("day").value,
+    start_time: document.getElementById("start_time").value.trim(),
+    end_time: document.getElementById("end_time").value.trim(),
+    hosts: document.getElementById("hosts").value.trim(),
+    description: document.getElementById("description").value.trim(),
+    is_active: document.getElementById("is_active").value === "true"
+  };
+
+  if (!programme.title || !programme.day ||
+      !programme.start_time || !programme.end_time) {
+    showMessage("Please complete all required fields.", "error");
+    return;
+  }
+
+  const button = document.getElementById("saveButton");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    await apiRequest(slug ? "/" + encodeURIComponent(slug) : "", {
+      method: slug ? "PUT" : "POST",
+      body: JSON.stringify(programme)
+    });
+
+    closeEditor();
+    showMessage("Programme saved successfully.", "ok");
+    await loadProgrammes();
+
+  } catch (error) {
+    showMessage("Could not save programme: " + error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = slug ? "Update Programme" : "Save Programme";
+  }
+});
+
+async function toggleProgramme(slug, active) {
+  if (!confirm(active ? "Activate this programme?" : "Deactivate this programme?")) return;
+
+  try {
+    await apiRequest("/" + encodeURIComponent(slug), {
+      method: "PATCH",
+      body: JSON.stringify({ is_active: active })
+    });
+
+    showMessage("Programme status updated.", "ok");
+    await loadProgrammes();
+  } catch (error) {
+    showMessage("Could not update status: " + error.message, "error");
+  }
+}
+
+async function deleteProgramme(slug) {
+  if (!confirm("Are you sure you want to permanently delete this programme?")) return;
+
+  try {
+    await apiRequest("/" + encodeURIComponent(slug), {
+      method: "DELETE"
+    });
+
+    showMessage("Programme deleted.", "ok");
+    await loadProgrammes();
+  } catch (error) {
+    showMessage("Could not delete programme: " + error.message, "error");
+  }
+}
+
+loadProgrammes();
+</script>
+</body>
+</html>
+
