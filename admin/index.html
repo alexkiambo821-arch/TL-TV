@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080e1a">
+
 <title>TL TV Digital | Admin Control</title>
 
 <style>
@@ -19,7 +20,7 @@
   --border:#26354b;
 }
 
-*{box-sizing:border-box}
+* { box-sizing:border-box; }
 
 body {
   visibility:hidden;
@@ -29,9 +30,12 @@ body {
   font-family:Arial,sans-serif;
 }
 
-.layout{display:flex;min-height:100vh}
+.layout {
+  display:flex;
+  min-height:100vh;
+}
 
-.sidebar{
+.sidebar {
   width:250px;
   background:#0c1525;
   padding:24px 16px;
@@ -39,27 +43,27 @@ body {
   flex-shrink:0;
 }
 
-.brand{
+.brand {
   font-size:21px;
   font-weight:800;
   margin-bottom:5px;
 }
 
-.brand span{color:var(--red)}
+.brand span { color:var(--red); }
 
-.sub{
+.sub {
   font-size:11px;
   color:var(--muted);
   letter-spacing:2px;
 }
 
-.nav-title{
+.nav-title {
   font-size:10px;
   color:var(--muted);
   margin:30px 10px 12px;
 }
 
-.nav a{
+.nav a {
   display:block;
   padding:12px;
   border-radius:8px;
@@ -69,20 +73,23 @@ body {
   margin:4px 0;
 }
 
-.nav a:hover,.nav a.active{
+.nav a:hover,
+.nav a.active {
   background:#1c2c44;
   color:white;
 }
 
-.nav a.active{border-left:3px solid var(--red)}
+.nav a.active {
+  border-left:3px solid var(--red);
+}
 
-.main{
+.main {
   flex:1;
   min-width:0;
   padding:28px;
 }
 
-.top{
+.top {
   display:flex;
   justify-content:space-between;
   align-items:center;
@@ -90,11 +97,17 @@ body {
   margin-bottom:30px;
 }
 
-h1{font-size:25px;margin:0 0 7px}
+h1 {
+  font-size:25px;
+  margin:0 0 7px;
+}
 
-.muted{color:var(--muted);font-size:13px}
+.muted {
+  color:var(--muted);
+  font-size:13px;
+}
 
-.status{
+.status {
   background:#123b30;
   color:#48dfa7;
   padding:9px 13px;
@@ -102,45 +115,45 @@ h1{font-size:25px;margin:0 0 7px}
   font-size:11px;
 }
 
-.cards{
+.cards {
   display:grid;
   grid-template-columns:repeat(4,1fr);
   gap:15px;
 }
 
-.card{
+.card {
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:12px;
   padding:20px;
 }
 
-.card small{color:var(--muted)}
+.card small { color:var(--muted); }
 
-.number{
+.number {
   font-size:27px;
   font-weight:700;
   margin-top:12px;
 }
 
-.red{color:#ff586b}
-.blue{color:#55a9ff}
-.green{color:#48dfa7}
+.red { color:#ff586b; }
+.blue { color:#55a9ff; }
+.green { color:#48dfa7; }
 
-.section{margin-top:25px}
+.section { margin-top:25px; }
 
-.section h2{
+.section h2 {
   font-size:16px;
   margin-bottom:14px;
 }
 
-.grid{
+.grid {
   display:grid;
   grid-template-columns:1.5fr 1fr;
   gap:16px;
 }
 
-.panel{
+.panel {
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:12px;
@@ -148,19 +161,19 @@ h1{font-size:25px;margin:0 0 7px}
   min-width:0;
 }
 
-.live-screen{
+.live-screen {
   background:linear-gradient(135deg,#101d32,#172d4b);
   border-radius:9px;
   padding:35px 15px;
   text-align:center;
 }
 
-.live-screen h2{
+.live-screen h2 {
   font-size:25px;
   letter-spacing:3px;
 }
 
-.btn{
+.btn {
   border:0;
   border-radius:7px;
   padding:11px 17px;
@@ -170,18 +183,18 @@ h1{font-size:25px;margin:0 0 7px}
   font-weight:600;
 }
 
-.btn:hover{opacity:.85}
+.btn:hover { opacity:.85; }
 
-.btn.redbtn{background:var(--red)}
+.btn.redbtn { background:var(--red); }
 
-.actions{
+.actions {
   display:flex;
   gap:9px;
   flex-wrap:wrap;
   margin-top:18px;
 }
 
-.program{
+.program {
   display:flex;
   justify-content:space-between;
   gap:10px;
@@ -190,33 +203,26 @@ h1{font-size:25px;margin:0 0 7px}
   font-size:13px;
 }
 
-.program:last-child{border:0}
-
-.footer{
-  color:var(--muted);
-  font-size:11px;
-  margin-top:35px;
-}
-
-.menu{display:none}
-
-.program-details{
+.program-details {
   padding:15px 0;
   border-bottom:1px solid var(--border);
 }
 
-.program-details:last-child{border-bottom:0}
+.program-details:last-child,
+.program:last-child {
+  border-bottom:0;
+}
 
-.program-heading{
+.program-heading {
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
 }
 
-.program-heading strong{font-size:14px}
+.program-heading strong { font-size:14px; }
 
-.program-time{
+.program-time {
   display:flex;
   justify-content:space-between;
   gap:10px;
@@ -224,30 +230,38 @@ h1{font-size:25px;margin:0 0 7px}
   font-size:12px;
 }
 
-.error-message{
+.error-message {
   color:#ff586b;
   font-size:13px;
   padding:12px 0;
 }
 
-@media(max-width:950px){
-  .cards{grid-template-columns:repeat(2,1fr)}
-  .grid{grid-template-columns:1fr}
+.footer {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:35px;
 }
 
-@media(max-width:650px){
-  .sidebar{
+.menu { display:none; }
+
+@media(max-width:950px) {
+  .cards { grid-template-columns:repeat(2,1fr); }
+  .grid { grid-template-columns:1fr; }
+}
+
+@media(max-width:650px) {
+  .sidebar {
     display:none;
     position:fixed;
     z-index:5;
     height:100vh;
   }
 
-  .sidebar.open{display:block}
+  .sidebar.open { display:block; }
 
-  .main{padding:18px}
+  .main { padding:18px; }
 
-  .menu{
+  .menu {
     display:block;
     background:var(--panel2);
     color:white;
@@ -256,15 +270,15 @@ h1{font-size:25px;margin:0 0 7px}
     border-radius:7px;
   }
 
-  .top{align-items:flex-start}
+  .top { align-items:flex-start; }
 
-  h1{font-size:20px}
+  h1 { font-size:20px; }
 
-  .cards{gap:9px}
+  .cards { gap:9px; }
 
-  .card{padding:14px}
+  .card { padding:14px; }
 
-  .number{font-size:22px}
+  .number { font-size:22px; }
 }
 </style>
 </head>
@@ -283,7 +297,7 @@ h1{font-size:25px;margin:0 0 7px}
   <nav class="nav">
     <a class="active" href="#">▦ Overview</a>
     <a href="#broadcast">◉ Live Broadcast</a>
-    <a href="#programmes">▣ Programmes</a>
+    <a href="programmes.html">▣ Programmes</a>
     <a href="#schedule">◷ Schedule Manager</a>
     <a href="#news">▤ News Management</a>
     <a href="#library">▣ Video Library</a>
@@ -360,7 +374,7 @@ h1{font-size:25px;margin:0 0 7px}
       <div class="actions" style="justify-content:center">
 
         <button class="btn"
-          onclick="alert('Broadcast control will be connected to the secure API.')">
+          onclick="alert('Broadcast control is not connected yet.')">
           Broadcast Settings
         </button>
 
@@ -384,21 +398,17 @@ h1{font-size:25px;margin:0 0 7px}
     <h2>UPCOMING PROGRAMMES</h2>
 
     <div id="upcoming-programmes-list">
-
       <div class="program">
         <span>Loading programmes...</span>
         <span class="blue">Please wait</span>
       </div>
-
     </div>
 
-  <button class="btn"
-  style="margin-top:16px"
-  onclick="window.location.href='programmes.html'">
-
-  Manage Programmes
-
-</button>
+    <button class="btn"
+      style="margin-top:16px"
+      onclick="window.location.href='programmes.html'">
+      Manage Programmes
+    </button>
 
   </div>
 
@@ -411,7 +421,7 @@ h1{font-size:25px;margin:0 0 7px}
     <h2>VIEWER ANALYTICS</h2>
 
     <p class="muted">
-      Your broadcasting statistics will appear here once
+      Broadcasting statistics will appear here once
       the analytics API is connected.
     </p>
 
@@ -447,139 +457,99 @@ h1{font-size:25px;margin:0 0 7px}
 </main>
 </div>
 
+<!-- SUPABASE LIBRARY FIRST -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- CONFIGURATION SECOND -->
+<script src="config.js"></script>
+
 <script>
 
 /* =====================================
    MOBILE MENU
 ===================================== */
 
-function toggleMenu(){
+function toggleMenu() {
   document.getElementById("sidebar").classList.toggle("open");
 }
 
-
 /* =====================================
-   GITHUB PROGRAMMES CONFIGURATION
+   HTML SECURITY
 ===================================== */
 
-const GITHUB_PROGRAMMES_API =
-  "https://api.github.com/repos/alexkiambo821-arch/TL-TV/contents/programmes";
-
-
-/* =====================================
-   PARSE PROGRAMME MARKDOWN
-===================================== */
-
-function parseProgrammeMarkdown(markdown){
-
-  const programme = {};
-
-  const match = markdown.match(
-    /^---\s*([\s\S]*?)\s*---/
-  );
-
-  if(!match) return programme;
-
-  match[1].split(/\r?\n/).forEach(line => {
-
-    const separator = line.indexOf(":");
-
-    if(separator === -1) return;
-
-    const key = line.slice(0,separator).trim();
-
-    let value = line.slice(separator + 1).trim();
-
-    value = value.replace(/^["']|["']$/g,"");
-
-    programme[key] = value;
-
-  });
-
-  programme.is_active =
-    String(programme.is_active).toLowerCase() === "true";
-
-  return programme;
-}
-
-
-/* =====================================
-   ESCAPE HTML
-===================================== */
-
-function escapeProgrammeText(value){
-
-  return String(value || "").replace(/[&<>"']/g,char => ({
-
+function escapeProgrammeText(value) {
+  return String(value || "").replace(/[&<>"']/g, char => ({
     "&":"&amp;",
     "<":"&lt;",
     ">":"&gt;",
     '"':"&quot;",
     "'":"&#39;"
-
   })[char]);
-
 }
 
-
 /* =====================================
-   CONVERT TIME TO MINUTES
+   TIME SORTING
 ===================================== */
 
-function timeToMinutes(time){
+function timeToMinutes(time) {
 
   const match = String(time || "").match(
     /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i
   );
 
-  if(!match) return 9999;
+  if (!match) return 9999;
 
   let hours = Number(match[1]);
-
   const minutes = Number(match[2]);
-
   const period = match[3].toUpperCase();
 
-  if(period === "AM" && hours === 12){
-    hours = 0;
-  }
-
-  if(period === "PM" && hours !== 12){
-    hours += 12;
-  }
+  if (period === "AM" && hours === 12) hours = 0;
+  if (period === "PM" && hours !== 12) hours += 12;
 
   return hours * 60 + minutes;
-
 }
 
-
 /* =====================================
-   LOAD UPCOMING PROGRAMMES FROM GITHUB
+   LOAD PROGRAMMES FROM WORKER
 ===================================== */
 
 async function loadUpcomingProgrammes() {
-  const container = document.getElementById("upcoming-programmes-list");
-  const countElement = document.getElementById("upcoming-count");
+
+  const container = document.getElementById(
+    "upcoming-programmes-list"
+  );
+
+  const countElement = document.getElementById(
+    "upcoming-count"
+  );
 
   if (!container) return;
 
   try {
-    container.innerHTML = "Loading programmes...";
 
-    const adminClient = window.TLTV_ADMIN?.supabase;
+    container.innerHTML = `
+      <div class="program">
+        <span>Loading programmes...</span>
+      </div>
+    `;
 
-    if (!adminClient) {
-      throw new Error("Admin authentication is not ready. Refresh the page.");
+    const client = window.TLTV_ADMIN?.supabase;
+
+    if (!client) {
+      throw new Error("Administrator authentication is not ready.");
     }
 
-    const { data, error } = await adminClient.auth.getSession();
+    const {
+      data,
+      error
+    } = await client.auth.getSession();
 
     if (error) throw error;
 
     const token = data.session?.access_token;
 
     if (!token) {
-      throw new Error("Please sign in to the admin dashboard again.");
+      throw new Error("Your login session has expired. Please log in again.");
     }
 
     const response = await fetch(
@@ -597,7 +567,10 @@ async function loadUpcomingProgrammes() {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error || "Programme API returned HTTP " + response.status);
+      throw new Error(
+        result.error ||
+        "Programme API returned HTTP " + response.status
+      );
     }
 
     const programmes = Array.isArray(result)
@@ -609,133 +582,11 @@ async function loadUpcomingProgrammes() {
     }
 
     const active = programmes.filter(p =>
-      p.title && (
+      p.title &&
+      (
         p.is_active === true ||
         String(p.is_active).toLowerCase() === "true"
       )
-    );
-
-    const days = [
-      "Monday", "Tuesday", "Wednesday", "Thursday",
-      "Friday", "Saturday", "Sunday"
-    ];
-
-    active.sort((a, b) => {
-      const dayDifference =
-        days.indexOf(a.day) - days.indexOf(b.day);
-
-      return dayDifference ||
-        timeToMinutes(a.start_time) - timeToMinutes(b.start_time);
-    });
-
-    countElement.textContent = active.length;
-
-    if (!active.length) {
-      container.innerHTML = "No active programmes found.";
-      return;
-    }
-
-    container.innerHTML = active.map(p => `
-      <div class="program-details">
-        <div class="program-heading">
-          <strong>${escapeProgrammeText(p.title)}</strong>
-          <span class="green">ACTIVE</span>
-        </div>
-        <div class="muted" style="margin-top:7px">
-          ${escapeProgrammeText(p.hosts || "Host pending")}
-        </div>
-        <div class="program-time">
-          <span>${escapeProgrammeText(p.day || "")}</span>
-          <span class="green">
-            ${escapeProgrammeText(p.start_time || "--")} –
-            ${escapeProgrammeText(p.end_time || "--")}
-          </span>
-        </div>
-      </div>
-    `).join("");
-
-  } catch (error) {
-    console.error("Programme loading error:", error);
-
-    container.innerHTML = `
-      <div class="error-message">
-        Unable to load programmes.
-      </div>
-      <div class="muted">${escapeProgrammeText(error.message)}</div>
-      <button class="btn" onclick="loadUpcomingProgrammes()">
-        Try Again
-      </button>
-    `;
-  }
-}
-    if(!response.ok){
-
-      throw new Error(
-        "GitHub API returned HTTP " + response.status
-      );
-
-    }
-
-    const files = await response.json();
-
-    if(!Array.isArray(files)){
-
-      throw new Error(
-        "GitHub programmes folder did not return a file list."
-      );
-
-    }
-
-    const markdownFiles = files.filter(file =>
-      file.type === "file" &&
-      file.name.toLowerCase().endsWith(".md") &&
-      file.download_url
-    );
-
-    if(!markdownFiles.length){
-
-      if(countElement) countElement.textContent = "0";
-
-      container.innerHTML = `
-        <div class="program">
-          No programme Markdown files found.
-        </div>
-      `;
-
-      return;
-
-    }
-
-    const results = await Promise.all(
-
-      markdownFiles.map(async file => {
-
-        const result = await fetch(
-          file.download_url,
-          {cache:"no-store"}
-        );
-
-        if(!result.ok){
-
-          throw new Error(
-            "Could not download programme: " + file.name
-          );
-
-        }
-
-        const markdown = await result.text();
-
-        return parseProgrammeMarkdown(markdown);
-
-      })
-
-    );
-
-    const programmes = results.filter(programme =>
-
-      programme.title &&
-      programme.is_active
-
     );
 
     const days = [
@@ -748,122 +599,76 @@ async function loadUpcomingProgrammes() {
       "Sunday"
     ];
 
-    programmes.sort((a,b) => {
+    active.sort((a, b) => {
 
       const dayA = days.indexOf(a.day);
-
       const dayB = days.indexOf(b.day);
 
-      const safeDayA = dayA === -1 ? 99 : dayA;
+      const difference =
+        (dayA === -1 ? 99 : dayA) -
+        (dayB === -1 ? 99 : dayB);
 
-      const safeDayB = dayB === -1 ? 99 : dayB;
-
-      if(safeDayA !== safeDayB){
-
-        return safeDayA - safeDayB;
-
-      }
-
-      return timeToMinutes(a.start_time) -
-             timeToMinutes(b.start_time);
+      return difference ||
+        timeToMinutes(a.start_time) -
+        timeToMinutes(b.start_time);
 
     });
 
-    if(countElement){
-
-      countElement.textContent = programmes.length;
-
+    if (countElement) {
+      countElement.textContent = active.length;
     }
 
-    if(!programmes.length){
-
+    if (!active.length) {
       container.innerHTML = `
         <div class="program">
-          <span>No active programmes found.</span>
+          No active programmes found.
         </div>
       `;
-
       return;
-
     }
 
-    container.innerHTML = `
+    container.innerHTML = active.map(p => `
 
-      <div style="
-        margin-bottom:15px;
-        color:#8d9bb0;
-        font-size:12px;
-      ">
-        ${programmes.length} ACTIVE PROGRAMMES
-      </div>
+      <div class="program-details">
 
-      ${programmes.map(programme => `
+        <div class="program-heading">
 
-        <div class="program-details">
+          <strong>
+            ${escapeProgrammeText(p.title)}
+          </strong>
 
-          <div class="program-heading">
-
-            <strong>
-              ${escapeProgrammeText(programme.title)}
-            </strong>
-
-            <span class="green" style="font-size:10px">
-              ACTIVE
-            </span>
-
-          </div>
-
-          <div class="muted" style="margin-top:7px">
-
-            ${escapeProgrammeText(
-              programme.hosts || "Host pending"
-            )}
-
-          </div>
-
-          <div class="program-time">
-
-            <span style="color:#8d9bb0">
-
-              ${escapeProgrammeText(
-                programme.day || "Day pending"
-              )}
-
-            </span>
-
-            <span class="green">
-
-              ${escapeProgrammeText(
-                programme.start_time || "--"
-              )}
-
-              –
-
-              ${escapeProgrammeText(
-                programme.end_time || "--"
-              )}
-
-            </span>
-
-          </div>
+          <span class="green">ACTIVE</span>
 
         </div>
 
-      `).join("")}
+        <div class="muted" style="margin-top:7px">
+          ${escapeProgrammeText(p.hosts || "Host pending")}
+        </div>
 
-    `;
+        <div class="program-time">
 
-  }catch(error){
+          <span>
+            ${escapeProgrammeText(p.day || "Day pending")}
+          </span>
 
-    console.error(
-      "GitHub programme loading error:",
-      error
-    );
+          <span class="green">
+            ${escapeProgrammeText(p.start_time || "--")}
+            –
+            ${escapeProgrammeText(p.end_time || "--")}
+          </span>
 
-    if(countElement){
+        </div>
 
+      </div>
+
+    `).join("");
+
+  } catch (error) {
+
+    console.error("Programme loading error:", error);
+
+    if (countElement) {
       countElement.textContent = "--";
-
     }
 
     container.innerHTML = `
@@ -886,9 +691,8 @@ async function loadUpcomingProgrammes() {
 
 }
 
-
 /* =====================================
-   START DASHBOARD
+   AUTHENTICATION READY
 ===================================== */
 
 function startProgrammeLoading() {
@@ -897,18 +701,14 @@ function startProgrammeLoading() {
   }
 }
 
-window.addEventListener("tltv-admin-ready", startProgrammeLoading);
-
-if (window.TLTV_ADMIN?.supabase) {
-  startProgrammeLoading();
-}
+window.addEventListener(
+  "tltv-admin-ready",
+  startProgrammeLoading
+);
 
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script src="config.js"></script>
-
+<!-- AUTHENTICATION LAST -->
 <script src="auth-guard.js"></script>
 
 </body>
