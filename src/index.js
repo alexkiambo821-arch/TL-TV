@@ -156,26 +156,45 @@ async function verifyAdmin(request, env) {
     throw new Error("Invalid administrator token.");
   }
 
-  if (
-    !env.SUPABASE_URL ||
-    !env.SUPABASE_PUBLISHABLE_KEY ||
-    !env.SUPABASE_SERVICE_ROLE_KEY
-  ) {
-    throw new Error("Supabase Worker configuration is incomplete.");
-  }
+// SUPABASE WORKER CONFIGURATION
+const missingSupabaseSettings = [
+  "SUPABASE_URL",
+  "SUPABASE_PUBLISHABLE_KEY",
+  "SUPABASE_SERVICE_ROLE_KEY"
+].filter(name => !env[name] || !String(env[name]).trim());
 
-  const baseUrl = env.SUPABASE_URL.replace(/\/+$/, "");
-
-  // Verify the actual Supabase access token.
-  const authResponse = await fetch(
-    baseUrl + "/auth/v1/user",
-    {
-      headers: {
-        "apikey": env.SUPABASE_PUBLISHABLE_KEY,
-        "Authorization": "Bearer " + token
-      }
-    }
+if (missingSupabaseSettings.length > 0) {
+  throw new Error(
+    "Missing Cloudflare Worker settings: " +
+    missingSupabaseSettings.join(", ")
   );
+}
+
+const baseUrl = env.SUPABASE_URL.trim().replace(/\/+$/, "");
+
+// Verify the actual Supabase access token.
+const authResponse = await fetch(
+  baseUrl + "/auth/v1/user",
+  {
+    method: "GET",
+    headers: {
+      "apikey": env.SUPABASE_PUBLISHABLE_KEY.trim(),
+      "Authorization": "Bearer " + token,
+      "Accept": "application/json"
+    }
+  }
+);
+
+if (!authResponse.ok) {
+  const authError = await authResponse.text();
+
+  throw new Error(
+    "Supabase authentication failed (HTTP " +
+    authResponse.status + "): " + authError
+  );
+}
+
+const user = await authResponse.json();
 
   if (!authResponse.ok) {
     throw new Error("Your administrator session is invalid or expired.");
