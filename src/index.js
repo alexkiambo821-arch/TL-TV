@@ -33,7 +33,7 @@ async function verifySignature(body, signature, secret) {
   return mismatch === 0;
 }
 
-// Verify Facebook signed deletion requests
+// FACEBOOK DATA DELETION SIGNATURE
 async function verifyDeletionRequest(signedRequest, secret) {
   if (!signedRequest || !secret) return false;
 
@@ -96,199 +96,947 @@ async function verifyDeletionRequest(signedRequest, secret) {
   }
 }
 
+// CONFIGURATION
+const GITHUB_OWNER = "alexkiambo821-arch";
+const GITHUB_REPO = "TL-TV";
+const GITHUB_BRANCH = "main";
+const PROGRAMME_FOLDER = "programmes";
+
+const ALLOWED_ROLES = [
+  "super_admin",
+  "administrator",
+  "editor",
+  "broadcast_operator"
+];
+
+const ALLOWED_ORIGINS = [
+  "https://tltvkenya.co.ke",
+  "https://www.tltvkenya.co.ke"
+];
+
+// COMMON RESPONSE
+function jsonResponse(data, status = 200, headers = {}) {
+  return Response.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      ...headers
+    }
+  });
+}
+
+function getCorsHeaders(request) {
+  const origin = request.headers.get("Origin");
+
+  const headers = {
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Max-Age": "86400"
+  };
+
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+
+  return headers;
+}
+
+// SUPABASE ADMIN AUTHENTICATION
+async function verifyAdmin(request, env) {
+  const authorization = request.headers.get("Authorization") || "";
+
+  if (!authorization.startsWith("Bearer ")) {
+    throw new Error("Administrator authentication required.");
+  }
+
+  const token = authorization.slice(7).trim();
+
+  if (!token) {
+    throw new Error("Invalid administrator token.");
+  }
+
+  if (
+    !env.SUPABASE_URL ||
+    !env.SUPABASE_PUBLISHABLE_KEY ||
+    !env.SUPABASE_SERVICE_ROLE_KEY
+  ) {
+    throw new Error("Supabase Worker configuration is incomplete.");
+  }
+
+  const baseUrl = env.SUPABASE_URL.replace(/\/+$/, "");
+
+  // Verify the actual Supabase access token.
+  const authResponse = await fetch(
+    baseUrl + "/auth/v1/user",
+    {
+      headers: {
+        "apikey": env.SUPABASE_PUBLISHABLE_KEY,
+        "Authorization": "Bearer " + token
+      }
+    }
+  );
+
+  if (!authResponse.ok) {
+    throw new Error("Your administrator session is invalid or expired.");
+  }
+
+  const user = await authResponse.json();
+
+  if (!user.id) {
+    throw new Error("Unable to identify administrator.");
+  }
+
+  // Check the user's assigned TL TV administrator role.
+  const roleUrl = new URL(
+    baseUrl + "/rest/v1/tltv_admin_roles"
+  );
+
+  roleUrl.searchParams.set("user_id", "eq." + user.id);
+  roleUrl.searchParams.set("select", "role");
+  roleUrl.searchParams.set("limit", "1");
+
+  const roleResponse = await fetch(roleUrl.toString(), {
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY
+    }
+  });
+
+  if (!roleResponse.ok) {
+    throw new Error("Could not verify administrator permissions.");
+  }
+
+  const roles = await roleResponse.json();
+  const role = roles[0]?.role;
+
+  if (!ALLOWED_ROLES.includes(role)) {
+    throw new Error("You do not have permission to manage programmes.");
+  }
+
+  return user;
+}
+
+// GITHUB API
+async function githubRequest(path, env, options = {}) {
+  if (!env.GITHUB_TOKEN) {
+    throw new Error("GITHUB_TOKEN is missing from Worker secrets.");
+  }
+
+  const response = await fetch(
+    "https://api.github.com/repos/" +
+    GITHUB_OWNER + "/" + GITHUB_REPO + path,
+    {
+      ...options,
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": "Bearer " + env.GITHUB_TOKEN,
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    }
+  );
+
+  let result = {};
+
+  try {
+    result = await response.json();
+  } catch {}
+
+  if (!response.ok) {
+    const error = new Error(
+      result.message || "GitHub request failed: " + response.status
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return result;
+}
+
+// BASE64 DECODING
+function decodeBase64(content) {
+  const binary = atob(content.replace(/\s/g, ""));
+  const bytes = Uint8Array.from(
+    binary,
+    character => character.charCodeAt(0)
+  );
+
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+// BASE64 ENCODING
+function encodeBase64(content) {
+  const bytes = new TextEncoder().encode(content);
+  let binary = "";
+
+  for (let i = 0; i < bytes.length; i += 8192) {
+    binary += String.fromCharCode(
+      ...bytes.subarray(i, i + 8192)
+    );
+  }
+
+  return btoa(binary);
+}
+
+// SLUG GENERATION
+function createSlug(title) {
+  return String(title || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function validateSlug(slug) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+}
+
+// YAML VALUE PARSING
+function parseYamlValue(value) {
+  value = String(value ?? "").trim();
+
+  if (value.startsWith('"')) {
+    try {
+      return JSON.parse(value);
+    } catch {}
+  }
+
+  if (value.startsWith("'") && value.endsWith("'")) {
+    return value.slice(1, -1).replace(/''/g, "'");
+  }
+
+  if (value === "true") return true;
+  if (value === "false") return false;
+  if (value === "null" || value === "~") return null;
+
+  return value;
+}
+
+// SPLIT MARKDOWN FRONT MATTER AND BODY
+function splitMarkdown(content) {
+  const normalized = String(content || "").replace(/^\uFEFF/, "");
+
+  const match = normalized.match(
+    /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/
+  );
+
+  if (!match) {
+    return {
+      hasFrontMatter: false,
+      yaml: "",
+      body: normalized
+    };
+  }
+
+  return {
+    hasFrontMatter: true,
+    yaml: match[1],
+    body: normalized.slice(match[0].length)
+  };
+}
+
+// READ PROGRAMME MARKDOWN
+function parseProgrammeMarkdown(content, slug) {
+  const parts = splitMarkdown(content);
+  const lines = parts.yaml.split(/\r?\n/);
+
+  const fields = {};
+
+  for (let i = 0; i < lines.length; i++) {
+    const match = lines[i].match(
+      /^([A-Za-z0-9_-]+):(?:[ \t]*(.*))?$/
+    );
+
+    if (!match) continue;
+
+    const key = match[1];
+    const rawValue = match[2] ?? "";
+
+    if (rawValue === "|" || rawValue === ">" ||
+        rawValue === "|-" || rawValue === ">-") {
+
+      const collected = [];
+
+      while (
+        i + 1 < lines.length &&
+        (/^\s+/.test(lines[i + 1]) || lines[i + 1] === "")
+      ) {
+        i++;
+        collected.push(lines[i].trim());
+      }
+
+      fields[key] = rawValue.startsWith("|")
+        ? collected.join("\n")
+        : collected.join(" ");
+
+    } else {
+      fields[key] = parseYamlValue(rawValue);
+    }
+  }
+
+  return {
+    ...fields,
+    slug,
+    title: fields.title || "",
+    day: fields.day || "",
+    start_time: fields.start_time || "",
+    end_time: fields.end_time || "",
+    hosts: fields.hosts || "",
+    description: fields.description || "",
+    is_active: fields.is_active !== false &&
+      fields.is_active !== "false",
+    markdown_body: parts.body
+  };
+}
+
+// YAML SERIALIZATION
+function yamlValue(value) {
+  if (typeof value === "boolean") return String(value);
+  if (value === null || value === undefined) return '""';
+
+  return JSON.stringify(String(value));
+}
+
+// UPDATE ONLY THE PROGRAMME FIELDS.
+// Unknown front matter fields and Markdown body remain untouched.
+function updateProgrammeMarkdown(original, updates) {
+  const parts = splitMarkdown(original);
+
+  const lines = parts.yaml
+    ? parts.yaml.split(/\r?\n/)
+    : [];
+
+  for (const [key, value] of Object.entries(updates)) {
+    const pattern = new RegExp(
+      "^" + key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
+      ":[ \\t]*(.*)$"
+    );
+
+    const index = lines.findIndex(line => pattern.test(line));
+    const replacement = key + ": " + yamlValue(value);
+
+    if (index === -1) {
+      lines.push(replacement);
+      continue;
+    }
+
+    lines[index] = replacement;
+
+    // Remove only the old multiline value belonging to this field.
+    let next = index + 1;
+
+    while (
+      next < lines.length &&
+      (/^\s+/.test(lines[next]) || lines[next] === "")
+    ) {
+      lines.splice(next, 1);
+    }
+  }
+
+  return (
+    "---\n" +
+    lines.join("\n") +
+    "\n---\n" +
+    parts.body
+  );
+}
+
+// PROGRAMME FILE PATH
+function programmePath(slug) {
+  if (!validateSlug(slug)) {
+    throw new Error("Invalid programme filename.");
+  }
+
+  return "/" + PROGRAMME_FOLDER + "/" + slug + ".md";
+}
+
+// GET ONE PROGRAMME FILE
+async function getProgrammeFile(slug, env) {
+  const path = programmePath(slug);
+
+  const file = await githubRequest(
+    "/contents" + path + "?ref=" + GITHUB_BRANCH,
+    env
+  );
+
+  if (!file.content) {
+    throw new Error("Programme file has no readable content.");
+  }
+
+  return {
+    sha: file.sha,
+    content: decodeBase64(file.content),
+    path: file.path
+  };
+}
+
+// SAVE PROGRAMME FILE
+async function saveProgrammeFile(slug, content, env, sha = null) {
+  const body = {
+    message: "Update TL TV programme: " + slug,
+    content: encodeBase64(content),
+    branch: GITHUB_BRANCH
+  };
+
+  if (sha) {
+    body.sha = sha;
+  }
+
+  return githubRequest(
+    "/contents" + programmePath(slug),
+    env,
+    {
+      method: "PUT",
+      body: JSON.stringify(body)
+    }
+  );
+}
+
+// LIST ALL PROGRAMMES
+async function getAllProgrammes(env) {
+  const files = await githubRequest(
+    "/contents/" + PROGRAMME_FOLDER +
+    "?ref=" + GITHUB_BRANCH,
+    env
+  );
+
+  const markdownFiles = files.filter(file =>
+    file.type === "file" &&
+    file.name.toLowerCase().endsWith(".md")
+  );
+
+  const results = await Promise.all(
+    markdownFiles.map(async file => {
+      const response = await fetch(file.download_url, {
+        headers: {
+          "Cache-Control": "no-cache"
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          "Could not read programme: " + file.name
+        );
+      }
+
+      const content = await response.text();
+      const slug = file.name.replace(/\.md$/i, "");
+
+      return parseProgrammeMarkdown(content, slug);
+    })
+  );
+
+  return results;
+}
+
+// VALIDATE PROGRAMME INPUT
+function validateProgramme(data) {
+  const days = [
+    "Monday", "Tuesday", "Wednesday",
+    "Thursday", "Friday", "Saturday", "Sunday"
+  ];
+
+  if (
+    !data ||
+    typeof data.title !== "string" ||
+    !data.title.trim() ||
+    data.title.length > 100
+  ) {
+    throw new Error("A valid programme title is required.");
+  }
+
+  if (!days.includes(data.day)) {
+    throw new Error("Invalid programme broadcast day.");
+  }
+
+  if (
+    typeof data.start_time !== "string" ||
+    !data.start_time.trim() ||
+    typeof data.end_time !== "string" ||
+    !data.end_time.trim()
+  ) {
+    throw new Error("Programme start and end times are required.");
+  }
+
+  if (
+    String(data.hosts || "").length > 200 ||
+    String(data.description || "").length > 2000
+  ) {
+    throw new Error("Programme information exceeds the allowed length.");
+  }
+
+  return {
+    title: data.title.trim(),
+    day: data.day,
+    start_time: data.start_time.trim(),
+    end_time: data.end_time.trim(),
+    hosts: String(data.hosts || "").trim(),
+    description: String(data.description || "").trim(),
+    is_active: data.is_active !== false
+  };
+}
+
+// PROGRAMME API
+async function handleProgrammes(request, env, pathname) {
+  await verifyAdmin(request, env);
+
+  const method = request.method;
+
+  // GET ALL PROGRAMMES
+  if (pathname === "/api/programmes" && method === "GET") {
+    return jsonResponse(await getAllProgrammes(env));
+  }
+
+  // ADD PROGRAMME
+  if (pathname === "/api/programmes" && method === "POST") {
+    const input = validateProgramme(await request.json());
+    const slug = createSlug(input.title);
+
+    if (!slug) {
+      return jsonResponse(
+        { error: "Could not generate programme filename." },
+        400
+      );
+    }
+
+    try {
+      await getProgrammeFile(slug, env);
+
+      return jsonResponse(
+        { error: "A programme with this filename already exists." },
+        409
+      );
+
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+
+    const content = updateProgrammeMarkdown("", input);
+
+    await saveProgrammeFile(slug, content, env);
+
+    return jsonResponse({
+      success: true,
+      message: "Programme created successfully.",
+      slug
+    }, 201);
+  }
+
+  // INDIVIDUAL PROGRAMME
+  const match = pathname.match(
+    /^\/api\/programmes\/([a-z0-9-]+)$/
+  );
+
+  if (!match) {
+    return jsonResponse(
+      { error: "Programme endpoint not found." },
+      404
+    );
+  }
+
+  const slug = decodeURIComponent(match[1]);
+
+  if (!validateSlug(slug)) {
+    return jsonResponse(
+      { error: "Invalid programme filename." },
+      400
+    );
+  }
+
+  const existing = await getProgrammeFile(slug, env);
+
+  // UPDATE PROGRAMME
+  if (method === "PUT") {
+    const input = validateProgramme(await request.json());
+
+    const updated = updateProgrammeMarkdown(
+      existing.content,
+      input
+    );
+
+    await saveProgrammeFile(
+      slug,
+      updated,
+      env,
+      existing.sha
+    );
+
+    return jsonResponse({
+      success: true,
+      message: "Programme updated successfully.",
+      slug
+    });
+  }
+
+  // ACTIVATE / DEACTIVATE
+  if (method === "PATCH") {
+    const input = await request.json();
+
+    if (typeof input.is_active !== "boolean") {
+      return jsonResponse(
+        { error: "A valid programme status is required." },
+        400
+      );
+    }
+
+    const updated = updateProgrammeMarkdown(
+      existing.content,
+      { is_active: input.is_active }
+    );
+
+    await saveProgrammeFile(
+      slug,
+      updated,
+      env,
+      existing.sha
+    );
+
+    return jsonResponse({
+      success: true,
+      message: "Programme status updated.",
+      slug,
+      is_active: input.is_active
+    });
+  }
+
+  // DELETE PROGRAMME
+  if (method === "DELETE") {
+    await githubRequest(
+      "/contents" + programmePath(slug),
+      env,
+      {
+        method: "DELETE",
+        body: JSON.stringify({
+          message: "Delete TL TV programme: " + slug,
+          sha: existing.sha,
+          branch: GITHUB_BRANCH
+        })
+      }
+    );
+
+    return jsonResponse({
+      success: true,
+      message: "Programme deleted successfully.",
+      slug
+    });
+  }
+
+  return jsonResponse(
+    { error: "Method not allowed." },
+    405,
+    { "Allow": "GET, PUT, PATCH, DELETE" }
+  );
+}
+
+// MAIN CLOUDFLARE WORKER
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const pathname = url.pathname;
+    const cors = getCorsHeaders(request);
 
-    // FACEBOOK DATA DELETION STATUS
-    if (url.pathname === "/api/data-deletion-status") {
-      if (request.method !== "GET") {
-        return new Response("Method not allowed", { status: 405 });
-      }
-
-      const code = url.searchParams.get("code");
-
-      if (!code || !/^[A-F0-9]{32}$/.test(code)) {
-        return Response.json(
-          { error: "Invalid confirmation code" },
-          { status: 400 }
-        );
-      }
-
-      const saved = await env.LIVE_STATUS.get("deletion:" + code);
-
-      if (!saved) {
-        return Response.json(
-          { error: "Request not found" },
-          { status: 404 }
-        );
-      }
-
-      return Response.json(JSON.parse(saved), {
-        headers: { "Cache-Control": "no-store" }
-      });
-    }
-
-    // FACEBOOK DATA DELETION CALLBACK
-    if (url.pathname === "/api/data-deletion") {
-      if (request.method !== "POST") {
-        return new Response("Method not allowed. Use POST.", {
-          status: 405,
-          headers: { "Allow": "POST" }
-        });
-      }
-
-      let form;
-
-      try {
-        form = await request.formData();
-      } catch {
-        return Response.json(
-          { error: "Invalid request format" },
-          { status: 400 }
-        );
-      }
-
-      const signedRequest = form.get("signed_request");
-
-      const payload = await verifyDeletionRequest(
-        signedRequest,
-        env.META_APP_SECRET
-      );
-
-      if (!payload) {
-        return Response.json(
-          { error: "Invalid signed request" },
-          { status: 400 }
-        );
-      }
-
-      // This Worker stores broadcast status, not Facebook
-      // user profiles or Facebook user IDs.
-
-      const code = crypto.randomUUID()
-        .replace(/-/g, "")
-        .toUpperCase();
-
-      await env.LIVE_STATUS.put(
-        "deletion:" + code,
-        JSON.stringify({
-          status: "completed",
-          message: "No Facebook user profile data is stored by this Worker.",
-          confirmation_code: code,
-          completed_at: new Date().toISOString()
-        }),
-        { expirationTtl: 7776000 }
-      );
-
-      return Response.json({
-        url: url.origin +
-          "/api/data-deletion-status?code=" + code,
-        confirmation_code: code
-      });
-    }
-
-    // PUBLIC LIVE STATUS
-    if (url.pathname === "/api/live-status") {
-      const saved = await env.LIVE_STATUS.get("broadcast");
-
-      return Response.json(
-        saved ? JSON.parse(saved) : {
-          live: false,
-          status: "OFF_AIR",
-          videoId: null
-        },
-        {
-          headers: { "Cache-Control": "no-store" }
-        }
-      );
-    }
-
-    // META WEBHOOK VERIFICATION
-    if (
-      url.pathname === "/api/meta-webhook" &&
-      request.method === "GET"
-    ) {
-      const mode = url.searchParams.get("hub.mode");
-      const token = url.searchParams.get("hub.verify_token");
-      const challenge = url.searchParams.get("hub.challenge");
-
+    try {
+      // API PREFLIGHT
       if (
-        mode === "subscribe" &&
-        token === env.WEBHOOK_VERIFY_TOKEN &&
-        challenge
+        pathname.startsWith("/api/") &&
+        request.method === "OPTIONS"
       ) {
-        return new Response(challenge, {
-          headers: { "Content-Type": "text/plain" }
+        return new Response(null, {
+          status: 204,
+          headers: cors
         });
       }
 
-      return new Response("Verification failed", {
-        status: 403
-      });
-    }
+      // FACEBOOK DATA DELETION STATUS
+      if (pathname === "/api/data-deletion-status") {
+        if (request.method !== "GET") {
+          return jsonResponse(
+            { error: "Method not allowed." },
+            405,
+            cors
+          );
+        }
 
-    // META WEBHOOK EVENTS
-    if (
-      url.pathname === "/api/meta-webhook" &&
-      request.method === "POST"
-    ) {
-      const body = await request.text();
+        const code = url.searchParams.get("code");
 
-      const valid = await verifySignature(
-        body,
-        request.headers.get("x-hub-signature-256"),
-        env.META_APP_SECRET
-      );
+        if (!code || !/^[A-F0-9]{32}$/.test(code)) {
+          return jsonResponse(
+            { error: "Invalid confirmation code." },
+            400,
+            cors
+          );
+        }
 
-      if (!valid) {
-        return new Response("Invalid signature", {
-          status: 401
+        const saved = await env.LIVE_STATUS.get(
+          "deletion:" + code
+        );
+
+        if (!saved) {
+          return jsonResponse(
+            { error: "Request not found." },
+            404,
+            cors
+          );
+        }
+
+        return jsonResponse(JSON.parse(saved), 200, cors);
+      }
+
+      // FACEBOOK DATA DELETION CALLBACK
+      if (pathname === "/api/data-deletion") {
+        if (request.method !== "POST") {
+          return jsonResponse(
+            { error: "Method not allowed. Use POST." },
+            405,
+            { ...cors, "Allow": "POST" }
+          );
+        }
+
+        let form;
+
+        try {
+          form = await request.formData();
+        } catch {
+          return jsonResponse(
+            { error: "Invalid request format." },
+            400,
+            cors
+          );
+        }
+
+        const signedRequest = form.get("signed_request");
+
+        const payload = await verifyDeletionRequest(
+          signedRequest,
+          env.META_APP_SECRET
+        );
+
+        if (!payload) {
+          return jsonResponse(
+            { error: "Invalid signed request." },
+            400,
+            cors
+          );
+        }
+
+        const code = crypto.randomUUID()
+          .replace(/-/g, "")
+          .toUpperCase();
+
+        await env.LIVE_STATUS.put(
+          "deletion:" + code,
+          JSON.stringify({
+            status: "completed",
+            message: "No Facebook user profile data is stored by this Worker.",
+            confirmation_code: code,
+            completed_at: new Date().toISOString()
+          }),
+          { expirationTtl: 7776000 }
+        );
+
+        return jsonResponse({
+          url: url.origin +
+            "/api/data-deletion-status?code=" + code,
+          confirmation_code: code
+        }, 200, cors);
+      }
+
+      // PUBLIC FACEBOOK LIVE STATUS
+      if (pathname === "/api/live-status") {
+        if (request.method !== "GET") {
+          return jsonResponse(
+            { error: "Method not allowed." },
+            405,
+            cors
+          );
+        }
+
+        const saved = await env.LIVE_STATUS.get("broadcast");
+
+        return jsonResponse(
+          saved ? JSON.parse(saved) : {
+            live: false,
+            status: "OFF_AIR",
+            videoId: null
+          },
+          200,
+          cors
+        );
+      }
+
+      // META WEBHOOK VERIFICATION
+      if (
+        pathname === "/api/meta-webhook" &&
+        request.method === "GET"
+      ) {
+        const mode = url.searchParams.get("hub.mode");
+        const token = url.searchParams.get("hub.verify_token");
+        const challenge = url.searchParams.get("hub.challenge");
+
+        if (
+          mode === "subscribe" &&
+          token === env.WEBHOOK_VERIFY_TOKEN &&
+          challenge
+        ) {
+          return new Response(challenge, {
+            status: 200,
+            headers: {
+              "Content-Type": "text/plain",
+              ...cors
+            }
+          });
+        }
+
+        return new Response("Verification failed", {
+          status: 403,
+          headers: cors
         });
       }
 
-      let payload;
+      // META WEBHOOK EVENTS
+      if (
+        pathname === "/api/meta-webhook" &&
+        request.method === "POST"
+      ) {
+        const body = await request.text();
 
-      try {
-        payload = JSON.parse(body);
-      } catch {
-        return new Response("Invalid JSON", { status: 400 });
-      }
+        const valid = await verifySignature(
+          body,
+          request.headers.get("x-hub-signature-256"),
+          env.META_APP_SECRET
+        );
 
-      if (payload.object === "page") {
-        for (const entry of payload.entry || []) {
-          for (const change of entry.changes || []) {
-            if (change.field !== "live_videos") continue;
+        if (!valid) {
+          return new Response("Invalid signature", {
+            status: 401,
+            headers: cors
+          });
+        }
 
-            const video = change.value || {};
-            const status = String(video.status || "").toUpperCase();
-            const live = status === "LIVE_NOW";
+        let payload;
 
-            await env.LIVE_STATUS.put(
-              "broadcast",
-              JSON.stringify({
-                live,
-                status: live ? "LIVE" : "OFF_AIR",
-                videoId: video.id || null,
-                updatedAt: new Date().toISOString()
-              })
-            );
+        try {
+          payload = JSON.parse(body);
+        } catch {
+          return new Response("Invalid JSON", {
+            status: 400,
+            headers: cors
+          });
+        }
+
+        if (payload.object === "page") {
+          for (const entry of payload.entry || []) {
+            for (const change of entry.changes || []) {
+              if (change.field !== "live_videos") continue;
+
+              const video = change.value || {};
+              const status = String(
+                video.status || ""
+              ).toUpperCase();
+
+              const live = status === "LIVE_NOW";
+
+              await env.LIVE_STATUS.put(
+                "broadcast",
+                JSON.stringify({
+                  live,
+                  status: live ? "LIVE" : "OFF_AIR",
+                  videoId: video.id || null,
+                  updatedAt: new Date().toISOString()
+                })
+              );
+            }
           }
         }
+
+        return new Response("EVENT_RECEIVED", {
+          status: 200,
+          headers: cors
+        });
       }
 
-      return new Response("EVENT_RECEIVED", {
+      // PROGRAMME MANAGEMENT API
+      if (pathname === "/api/programmes" ||
+          pathname.startsWith("/api/programmes/")) {
+
+        try {
+          return await handleProgrammes(
+            request,
+            env,
+            pathname
+          );
+
+        } catch (error) {
+          console.error("Programme API error:", error);
+
+          if (
+            error.message.includes("authentication") ||
+            error.message.includes("session is invalid") ||
+            error.message.includes("identify administrator")
+          ) {
+            return jsonResponse(
+              { error: error.message },
+              401,
+              cors
+            );
+          }
+
+          if (
+            error.message.includes("permission") ||
+            error.message.includes("administrator role")
+          ) {
+            return jsonResponse(
+              { error: error.message },
+              403,
+              cors
+            );
+          }
+
+          if (error.status === 404) {
+            return jsonResponse(
+              { error: "Programme not found." },
+              404,
+              cors
+            );
+          }
+
+          if (error.status === 409 || error.status === 422) {
+            return jsonResponse(
+              { error: error.message },
+              error.status,
+              cors
+            );
+          }
+
+          return jsonResponse(
+            { error: error.message || "Programme operation failed." },
+            500,
+            cors
+          );
+        }
+      }
+
+      // WEBSITE FILES
+      if (env.ASSETS) {
+        return env.ASSETS.fetch(request);
+      }
+
+      return new Response("TL TV Live Worker is running", {
         status: 200
       });
-    }
 
-    // WEBSITE FILES
-    if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
-    }
+    } catch (error) {
+      console.error("Worker error:", error);
 
-    return new Response("TL TV Live Worker is running", {
-      status: 200
-    });
+      return jsonResponse(
+        { error: "Internal Worker error." },
+        500,
+        cors
+      );
+    }
   }
 };
