@@ -223,7 +223,7 @@ async function githubRequest(path, env, options = {}) {
     throw new Error("GITHUB_TOKEN is missing from Worker secrets.");
   }
 
- const response = await fetch(
+const response = await fetch(
   "https://api.github.com/repos/" +
   GITHUB_OWNER + "/" + GITHUB_REPO + path,
   {
@@ -232,11 +232,22 @@ async function githubRequest(path, env, options = {}) {
       "Accept": "application/vnd.github+json",
       "Authorization": "Bearer " + env.GITHUB_TOKEN,
       "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "TL-TV-Digital",
       "Content-Type": "application/json",
       ...(options.headers || {})
     }
   }
 );
+
+if (!response.ok) {
+  const details = await response.text();
+
+  throw new Error(
+    "GitHub API HTTP " + response.status + ": " + details
+  );
+}
+
+return response;
 
 if (!response.ok) {
   const details = await response.text();
