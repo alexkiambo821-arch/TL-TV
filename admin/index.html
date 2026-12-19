@@ -552,8 +552,8 @@ async function loadUpcomingProgrammes() {
       throw new Error("Your login session has expired. Please log in again.");
     }
 
-   const response = await fetch(
-  window.TLTV_CONFIG.API_BASE_URL,
+const response = await fetch(
+  window.TLTV_CONFIG.API_BASE_URL + "/api/programmes",
   {
     method: "GET",
     headers: {
