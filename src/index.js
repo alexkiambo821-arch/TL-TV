@@ -219,6 +219,12 @@ async function verifyAdmin(request, env) {
 
 // GITHUB API
 async function githubRequest(path, env, options = {}) {
+  if (!Array.isArray(files)) {
+  throw new Error(
+    "GitHub programmes response is not an array: " +
+    JSON.stringify(files)
+  );
+}
   if (!env.GITHUB_TOKEN) {
     throw new Error("GITHUB_TOKEN is missing from Worker secrets.");
   }
