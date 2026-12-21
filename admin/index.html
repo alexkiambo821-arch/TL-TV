@@ -427,6 +427,54 @@ h1 {
     Manage Programmes
   </a>
 </div>
+  <!-- TL TV LIVE BROADCAST CONTROL CENTRE -->
+<section class="section" id="broadcast">
+
+  <h2>LIVE BROADCAST CONTROL CENTRE</h2>
+
+  <div class="panel">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap">
+
+      <div>
+        <h2>TL TV LIVE STATUS</h2>
+        <p class="muted">
+          Automatic broadcast monitoring through Cloudflare.
+        </p>
+      </div>
+
+      <div class="number red" id="broadcast-control-status">
+        CHECKING...
+      </div>
+
+    </div>
+
+    <div class="program">
+      <span>Broadcast connection</span>
+      <strong id="broadcast-control-connection">Checking...</strong>
+    </div>
+
+    <div class="program">
+      <span>Last status update</span>
+      <strong id="broadcast-control-updated">Waiting...</strong>
+    </div>
+
+    <div class="actions" style="margin-top:18px">
+
+      <button class="btn" onclick="loadTLTVBroadcastStatus()">
+        Refresh Broadcast Status
+      </button>
+
+      <a href="../live.html" class="btn">
+        Open Public Live Player
+      </a>
+
+    </div>
+
+  </div>
+
+</section>
+<!-- END LIVE BROADCAST CONTROL CENTRE -->
 <!-- TL TV DIGITAL ANALYTICS -->
 <section class="section" id="analytics">
 
@@ -1119,6 +1167,22 @@ async function loadTLTVBroadcastStatus() {
       String(data.status || "").toUpperCase() === "LIVE";
 
     const status = isLive ? "LIVE" : "OFFLINE";
+    const controlStatus = document.getElementById("broadcast-control-status");
+const controlConnection = document.getElementById("broadcast-control-connection");
+const controlUpdated = document.getElementById("broadcast-control-updated");
+
+if (controlStatus) {
+  controlStatus.textContent = status;
+  controlStatus.className = isLive ? "number green" : "number red";
+}
+
+if (controlConnection) {
+  controlConnection.textContent = "Connected to Cloudflare Worker";
+}
+
+if (controlUpdated) {
+  controlUpdated.textContent = new Date().toLocaleTimeString();
+}
 const overviewStatus = document.getElementById("overview-broadcast");
 
 if (overviewStatus) {
@@ -1150,6 +1214,22 @@ if (overviewStatus) {
     const dashboardTime = document.getElementById("analytics-broadcast-time");
 
     if (dashboardStatus) dashboardStatus.textContent = "UNKNOWN";
+    const controlStatus = document.getElementById("broadcast-control-status");
+const controlConnection = document.getElementById("broadcast-control-connection");
+const controlUpdated = document.getElementById("broadcast-control-updated");
+
+if (controlStatus) {
+  controlStatus.textContent = "UNKNOWN";
+  controlStatus.className = "number red";
+}
+
+if (controlConnection) {
+  controlConnection.textContent = "Connection failed";
+}
+
+if (controlUpdated) {
+  controlUpdated.textContent = "Unable to check status";
+}
     if (dashboardTime) dashboardTime.textContent = "Connection error";
 
     addSystemActivity("Broadcast status connection failed", "red");
