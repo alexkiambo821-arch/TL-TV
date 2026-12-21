@@ -1139,6 +1139,64 @@ window.addEventListener(
   "tltv-admin-ready",
   initializeTLTVAnalytics
 );
+  /* =====================================
+   TL TV AUTOMATIC BROADCAST STATUS
+===================================== */
+
+async function loadTLTVBroadcastStatus() {
+  try {
+    const response = await fetch(
+      `${window.TLTV_CONFIG.API_BASE_URL}/api/live-status`,
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    const isLive =
+      data.live === true ||
+      String(data.status || "").toUpperCase() === "LIVE";
+
+    const status = isLive ? "LIVE" : "OFFLINE";
+
+    const dashboardStatus = document.getElementById("analytics-broadcast");
+    const dashboardTime = document.getElementById("analytics-broadcast-time");
+
+    if (dashboardStatus) {
+      dashboardStatus.textContent = status;
+      dashboardStatus.className = isLive ? "number green" : "number red";
+    }
+
+    if (dashboardTime) {
+      dashboardTime.textContent =
+        "Last checked: " + new Date().toLocaleTimeString();
+    }
+
+    addSystemActivity(
+      "Broadcast status: " + status,
+      isLive ? "green" : "red"
+    );
+
+  } catch (error) {
+    console.error("Broadcast status error:", error);
+
+    const dashboardStatus = document.getElementById("analytics-broadcast");
+    const dashboardTime = document.getElementById("analytics-broadcast-time");
+
+    if (dashboardStatus) dashboardStatus.textContent = "UNKNOWN";
+    if (dashboardTime) dashboardTime.textContent = "Connection error";
+
+    addSystemActivity("Broadcast status connection failed", "red");
+  }
+}
+
+window.addEventListener("tltv-admin-ready", () => {
+  loadTLTVBroadcastStatus();
+  setInterval(loadTLTVBroadcastStatus, 15000);
+});
 </script>
 
 <!-- AUTHENTICATION LAST -->
