@@ -1004,30 +1004,9 @@ async function deleteNews(encodedSlug) {
 ===================================== */
 
 function startNewsLoading() {
-  if (window.TLTV_ADMIN?.supabase) {
-    loadNews();
-  }
+  // News is managed on the separate news.html page.
+  // No News loading is required on the main dashboard.
 }
-
-window.addEventListener(
-  "tltv-admin-ready",
-  startNewsLoading
-);
-
-function startProgrammeLoading() {
-  addSystemActivity("Starting programme loading...", "green");
-
-  if (window.TLTV_ADMIN?.supabase) {
-    loadUpcomingProgrammes();
-  } else {
-    addSystemActivity("Programme loading: Supabase not ready", "red");
-  }
-}
-
-window.addEventListener(
-  "tltv-admin-ready",
-  startProgrammeLoading
-);
 /* =====================================
    TL TV DIGITAL ANALYTICS
 ===================================== */
