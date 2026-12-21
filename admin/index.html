@@ -1014,13 +1014,13 @@ window.addEventListener(
   startNewsLoading
 );
 
-/* =====================================
-   AUTHENTICATION READY
-===================================== */
-
 function startProgrammeLoading() {
+  addSystemActivity("Starting programme loading...", "green");
+
   if (window.TLTV_ADMIN?.supabase) {
     loadUpcomingProgrammes();
+  } else {
+    addSystemActivity("Programme loading: Supabase not ready", "red");
   }
 }
 
