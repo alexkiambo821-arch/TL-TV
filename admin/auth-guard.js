@@ -90,7 +90,19 @@
       user: session.user,
       role: roleData.role
     };
-
+client.from("tltv_activity_logs").insert({
+  user_id: session.user.id,
+  actor_email: session.user.email,
+  action: "Administrator login",
+  module: "Authentication",
+  details: {
+    role: roleData.role
+  }
+}).then(({ error }) => {
+  if (error) {
+    console.error("Activity log error:", error);
+  }
+});
     document.body.style.visibility = "visible";
 
     window.dispatchEvent(
