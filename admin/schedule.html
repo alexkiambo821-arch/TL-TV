@@ -376,8 +376,9 @@ function escapeHTML(value) {
 }
 
 function formatTime(value) {
-  if (!value) return "Time not set";
-
+  console.log("Stored programme time:", value);
+  return String(value || "Time not set");
+}
   const parts = String(value).split(":");
   if (parts.length < 2) return escapeHTML(value);
 
