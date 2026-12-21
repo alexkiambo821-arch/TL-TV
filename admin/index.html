@@ -1160,6 +1160,24 @@ window.addEventListener("tltv-admin-ready", () => {
   loadTLTVBroadcastStatus();
   setInterval(loadTLTVBroadcastStatus, 15000);
 });
+  /* =====================================
+   PROGRAMME LOADING STARTUP
+===================================== */
+
+function startProgrammeLoading() {
+  addSystemActivity("Starting programme loading...", "green");
+
+  if (window.TLTV_ADMIN?.supabase) {
+    loadUpcomingProgrammes();
+  } else {
+    addSystemActivity("Supabase not ready for programmes", "red");
+  }
+}
+
+window.addEventListener(
+  "tltv-admin-ready",
+  startProgrammeLoading
+);
 </script>
 
 <!-- AUTHENTICATION LAST -->
