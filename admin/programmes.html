@@ -399,6 +399,7 @@ if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
     })
     .then(({ error }) => {
       if (error) console.error("Programme activity log error:", error);
+else console.log("Programme activity recorded:", action);
     });
 }
   return result;
