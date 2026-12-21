@@ -545,15 +545,28 @@ async function loadSchedule() {
   }
 }
 
+let scheduleStarted = false;
+
 function startScheduleManager() {
-  loadSchedule();
+  if (scheduleStarted) return;
+
+  if (window.TLTV_ADMIN?.supabase) {
+    scheduleStarted = true;
+    loadSchedule();
+  }
 }
 
 window.addEventListener("tltv-admin-ready", startScheduleManager);
 
-if (window.TLTV_ADMIN?.supabase) {
-  loadSchedule();
-}
+// Keep checking until admin authentication is ready.
+const adminCheck = setInterval(() => {
+  if (window.TLTV_ADMIN?.supabase) {
+    clearInterval(adminCheck);
+    startScheduleManager();
+  }
+}, 500);
+
+startScheduleManager();
 </script>
 
 </body>
