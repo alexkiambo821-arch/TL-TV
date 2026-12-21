@@ -355,29 +355,52 @@ async function apiRequest(path = "", options = {}) {
     window.location.replace("login.htm");
     throw new Error("Your login session has expired.");
   }
-
-  const response = await fetch(API_URL + path, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + token,
-      ...(options.headers || {})
-    }
-  });
-
-  let result = {};
-
-  try {
-    result = await response.json();
-  } catch {}
-
-  if (!response.ok) {
-    throw new Error(
-      result.error || result.message ||
-      "Server request failed: " + response.status
-    );
+const response = await fetch(API_URL + path, {
+  ...options,
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + token,
+    ...(options.headers || {})
   }
+});
 
+let result = {};
+
+try {
+  result = await response.json();
+} catch {}
+
+if (!response.ok) {
+  throw new Error(
+    result.error || result.message ||
+    "Server request failed: " + response.status
+  );
+}
+
+// Record programme activity
+const method = (options.method || "GET").toUpperCase();
+
+if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+  const action = {
+    POST: "Programme added",
+    PUT: "Programme updated",
+    PATCH: "Programme updated",
+    DELETE: "Programme deleted"
+  }[method];
+
+  window.TLTV_ADMIN.supabase
+    .from("tltv_activity_logs")
+    .insert({
+      user_id: window.TLTV_ADMIN.user.id,
+      actor_email: window.TLTV_ADMIN.user.email,
+      action,
+      module: "Programmes",
+      details: { endpoint: path }
+    })
+    .then(({ error }) => {
+      if (error) console.error("Programme activity log error:", error);
+    });
+}
   return result;
 }
 
