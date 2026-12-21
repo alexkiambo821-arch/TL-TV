@@ -399,17 +399,17 @@ h1 {
 
   <div class="card">
     <small>Broadcast Status</small>
-    <div class="number red">OFFLINE</div>
+    <div class="number red" id="overview-broadcast">CHECKING...</div>
   </div>
 
   <div class="card">
     <small>Current Viewers</small>
-    <div class="number blue">--</div>
+    <div class="number blue" id="overview-viewers">--</div>
   </div>
 
   <div class="card">
     <small>Total Visitors</small>
-    <div class="number">--</div>
+    <div class="number" id="overview-visitors">--</div>
   </div>
 
   <div class="card">
@@ -418,7 +418,6 @@ h1 {
   </div>
 
 </div>
-
 <!-- TL TV DIGITAL ANALYTICS -->
 <section class="section" id="analytics">
 
@@ -1108,7 +1107,8 @@ async function loadTLTVAnalytics() {
     const live = Number(data.watching_now ?? 0);
     const visitors = Number(data.total_visitors ?? 0);
     const peak = Number(data.peak_viewers ?? 0);
-
+document.getElementById("overview-viewers").textContent = live;
+document.getElementById("overview-visitors").textContent = visitors;
     document.getElementById("analytics-live").textContent = live;
     document.getElementById("analytics-visitors").textContent = visitors;
     document.getElementById("analytics-peak").textContent = peak;
@@ -1161,7 +1161,12 @@ async function loadTLTVBroadcastStatus() {
       String(data.status || "").toUpperCase() === "LIVE";
 
     const status = isLive ? "LIVE" : "OFFLINE";
+const overviewStatus = document.getElementById("overview-broadcast");
 
+if (overviewStatus) {
+  overviewStatus.textContent = status;
+  overviewStatus.className = isLive ? "number green" : "number red";
+}
     const dashboardStatus = document.getElementById("analytics-broadcast");
     const dashboardTime = document.getElementById("analytics-broadcast-time");
 
