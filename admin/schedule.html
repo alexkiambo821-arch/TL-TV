@@ -4,355 +4,231 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
 <title>TL TV DIGITAL | Weekly Schedule</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script src="auth-guard.js"></script>
+<script src="./config.js"></script>
+<script src="./auth-guard.js"></script>
+
 <style>
 :root {
-  --bg: #080d18;
-  --panel: #111a2b;
-  --panel2: #172238;
-  --red: #e32636;
-  --blue: #173d70;
-  --gold: #d8ad55;
-  --text: #f4f6fb;
-  --muted: #9aa8bd;
-  --border: rgba(255,255,255,.09);
+  --bg:#080d18;
+  --panel:#111a2b;
+  --panel2:#172238;
+  --red:#e32636;
+  --gold:#d8ad55;
+  --text:#f4f6fb;
+  --muted:#9aa8bd;
+  --border:rgba(255,255,255,.09);
 }
-
-* {
-  box-sizing: border-box;
-}
-
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  padding: 25px;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
+  margin:0;
+  padding:25px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
 }
-
-.container {
-  max-width: 1450px;
-  margin: auto;
-}
-
+.container { max-width:1450px; margin:auto; }
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
-  margin-bottom: 25px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-bottom:25px;
 }
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
+.brand { display:flex; align-items:center; gap:13px; }
 .logo {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #a91020, #173d70);
-  display: grid;
-  place-items: center;
-  font-size: 23px;
-  font-weight: 900;
+  width:52px;
+  height:52px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#a91020,#173d70);
+  display:grid;
+  place-items:center;
+  font-size:23px;
+  font-weight:900;
 }
-
-h1 {
-  margin: 0;
-  font-size: 25px;
-  letter-spacing: 1px;
-}
-
-.subtitle {
-  color: var(--muted);
-  margin-top: 6px;
-  font-size: 13px;
-}
-
-.actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
+h1 { margin:0; font-size:25px; letter-spacing:1px; }
+.subtitle { color:var(--muted); margin-top:6px; font-size:13px; }
+.actions { display:flex; gap:10px; flex-wrap:wrap; }
 .btn {
-  display: inline-block;
-  border: 0;
-  border-radius: 7px;
-  padding: 12px 17px;
-  background: var(--red);
-  color: white;
-  text-decoration: none;
-  font-weight: bold;
-  cursor: pointer;
-  font-size: 13px;
+  display:inline-block;
+  border:0;
+  border-radius:7px;
+  padding:12px 17px;
+  background:var(--red);
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:13px;
 }
-
 .btn.secondary {
-  background: var(--panel2);
-  border: 1px solid var(--border);
+  background:var(--panel2);
+  border:1px solid var(--border);
 }
-
 .stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
-  margin-bottom: 22px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:22px;
 }
-
 .stat {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:20px;
 }
-
 .stat-label {
-  color: var(--muted);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  color:var(--muted);
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:1px;
 }
-
-.stat-number {
-  font-size: 30px;
-  font-weight: bold;
-  margin-top: 9px;
-}
-
+.stat-number { font-size:30px; font-weight:bold; margin-top:9px; }
 .schedule-panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 20px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:20px;
 }
-
 .panel-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:18px;
 }
-
-.panel-heading h2 {
-  font-size: 17px;
-  margin: 0;
-}
-
-#status {
-  color: var(--muted);
-  font-size: 12px;
-}
-
+.panel-heading h2 { font-size:17px; margin:0; }
+#status { color:var(--muted); font-size:12px; }
 .schedule-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(170px, 1fr));
-  gap: 12px;
-  overflow-x: auto;
-  padding-bottom: 10px;
+  display:grid;
+  grid-template-columns:repeat(7,minmax(170px,1fr));
+  gap:12px;
+  overflow-x:auto;
+  padding-bottom:10px;
 }
-
 .day-column {
-  min-width: 170px;
-  background: #0b1322;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
+  min-width:170px;
+  background:#0b1322;
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow:hidden;
 }
-
 .day-heading {
-  padding: 15px 12px;
-  text-align: center;
-  font-weight: bold;
-  background: linear-gradient(120deg, #182e50, #192238);
-  border-bottom: 2px solid var(--red);
-  letter-spacing: .5px;
+  padding:15px 12px;
+  text-align:center;
+  font-weight:bold;
+  background:linear-gradient(120deg,#182e50,#192238);
+  border-bottom:2px solid var(--red);
+  letter-spacing:.5px;
 }
-
-.day-programmes {
-  padding: 10px;
-  min-height: 180px;
-}
-
+.day-programmes { padding:10px; min-height:180px; }
 .programme-card {
-  background: var(--panel2);
-  border-left: 3px solid var(--red);
-  padding: 12px 10px;
-  border-radius: 7px;
-  margin-bottom: 10px;
+  background:var(--panel2);
+  border-left:3px solid var(--red);
+  padding:12px 10px;
+  border-radius:7px;
+  margin-bottom:10px;
 }
-
 .programme-title {
-  font-size: 13px;
-  font-weight: bold;
-  line-height: 1.4;
-  margin-bottom: 9px;
+  font-size:13px;
+  font-weight:bold;
+  line-height:1.4;
+  margin-bottom:9px;
 }
-
 .programme-time {
-  color: var(--gold);
-  font-size: 11px;
-  font-weight: bold;
-  margin-bottom: 7px;
+  color:var(--gold);
+  font-size:11px;
+  font-weight:bold;
+  margin-bottom:7px;
 }
-
-.programme-host {
-  color: var(--muted);
-  font-size: 11px;
-}
-
+.programme-host { color:var(--muted); font-size:11px; }
 .empty {
-  color: #718096;
-  text-align: center;
-  padding: 25px 5px;
-  font-size: 12px;
+  color:#718096;
+  text-align:center;
+  padding:25px 5px;
+  font-size:12px;
 }
-
 .footer-note {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 18px;
-  line-height: 1.6;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:18px;
+  line-height:1.6;
 }
-
-.error {
-  color: #ff7474 !important;
-}
-
-@media (max-width: 700px) {
-  body {
-    padding: 15px;
-  }
-
-  h1 {
-    font-size: 20px;
-  }
-
-  .stats {
-    grid-template-columns: 1fr;
-  }
-
-  .schedule-panel {
-    padding: 13px;
-  }
+.error { color:#ff7474 !important; }
+@media(max-width:700px) {
+  body { padding:15px; }
+  h1 { font-size:20px; }
+  .stats { grid-template-columns:1fr; }
+  .schedule-panel { padding:13px; }
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
-  <header class="header">
-    <div class="brand">
-      <div class="logo">TL</div>
-      <div>
-        <h1>WEEKLY SCHEDULE</h1>
-        <div class="subtitle">
-          TL TV DIGITAL · PROGRAMME BROADCAST TIMETABLE
-        </div>
+<header class="header">
+  <div class="brand">
+    <div class="logo">TL</div>
+    <div>
+      <h1>WEEKLY SCHEDULE</h1>
+      <div class="subtitle">
+        TL TV DIGITAL · PROGRAMME BROADCAST TIMETABLE
       </div>
     </div>
+  </div>
 
-    <div class="actions">
-      <button class="btn secondary" onclick="loadSchedule()">
-        Refresh Schedule
-      </button>
+  <div class="actions">
+    <button class="btn secondary" onclick="loadSchedule()">
+      Refresh Schedule
+    </button>
+    <a class="btn" href="./programmes.html">Manage Programmes</a>
+    <a class="btn secondary" href="./index.html">Dashboard</a>
+  </div>
+</header>
 
-      <a class="btn" href="./programmes.html">
-        Manage Programmes
-      </a>
+<section class="stats">
+  <div class="stat">
+    <div class="stat-label">Total Programmes</div>
+    <div class="stat-number" id="total-programmes">--</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Active Programmes</div>
+    <div class="stat-number" id="active-programmes">--</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Scheduled Days</div>
+    <div class="stat-number" id="scheduled-days">--</div>
+  </div>
+</section>
 
-      <a class="btn secondary" href="./index.html">
-        Dashboard
-      </a>
-    </div>
-  </header>
+<section class="schedule-panel">
+  <div class="panel-heading">
+    <h2>7-DAY BROADCAST TIMETABLE</h2>
+    <span id="status">Connecting to programme database...</span>
+  </div>
 
-  <section class="stats">
-    <div class="stat">
-      <div class="stat-label">Total Programmes</div>
-      <div class="stat-number" id="total-programmes">--</div>
-    </div>
+  <div class="schedule-grid" id="schedule-grid">
+    <div class="empty">Loading schedule...</div>
+  </div>
 
-    <div class="stat">
-      <div class="stat-label">Active Programmes</div>
-      <div class="stat-number" id="active-programmes">--</div>
-    </div>
-
-    <div class="stat">
-      <div class="stat-label">Scheduled Days</div>
-      <div class="stat-number" id="scheduled-days">--</div>
-    </div>
-  </section>
-
-  <section class="schedule-panel">
-
-    <div class="panel-heading">
-      <h2>7-DAY BROADCAST TIMETABLE</h2>
-      <span id="status">Connecting to programme database...</span>
-    </div>
-
-    <div class="schedule-grid" id="schedule-grid">
-
-      <div class="day-column">
-        <div class="day-heading">MONDAY</div>
-        <div class="day-programmes"><div class="empty">Loading...</div></div>
-      </div>
-
-      <div class="day-column">
-        <div class="day-heading">TUESDAY</div>
-        <div class="day-programmes"><div class="empty">Loading...</div></div>
-      </div>
-
-      <div class="day-column">
-        <div class="day-heading">WEDNESDAY</div>
-        <div class="day-programmes"><div class="empty">Loading...</div></div>
-      </div>
-
-      <div class="day-column">
-        <div class="day-heading">THURSDAY</div>
-        <div class="day-programmes"><div class="empty">Loading...</div></div>
-      </div>
-
-      <div class="day-column">
-        <div class="day-heading">FRIDAY</div>
-        <div class="day-programmes"><div class="empty">Loading...</div></div>
-      </div>
-
-      <div class="day-column">
-        <div class="day-heading">SATURDAY</div>
-        <div class="day-programmes"><div class="empty">Loading...</div></div>
-      </div>
-
-      <div class="day-column">
-        <div class="day-heading">SUNDAY</div>
-        <div class="day-programmes"><div class="empty">Loading...</div></div>
-      </div>
-
-    </div>
-
-    <div class="footer-note">
-      This timetable automatically reads programme information from the
-      existing TL TV Digital Programme Manager. To add, edit or deactivate
-      a programme, use Manage Programmes.
-    </div>
-
-  </section>
+  <div class="footer-note">
+    This timetable automatically reads programme information from the
+    existing TL TV Digital Programme Manager. To add, edit or deactivate
+    a programme, use Manage Programmes.
+  </div>
+</section>
 
 </div>
 
 <script>
+"use strict";
+
 const DAYS = [
   "Monday",
   "Tuesday",
@@ -364,21 +240,138 @@ const DAYS = [
 ];
 
 let scheduleLoading = false;
+let scheduleStarted = false;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
   })[char]);
 }
 
-function formatTime(value) {
-  console.log("Stored programme time:", value);
-  return String(value || "Time not set");
+/*
+  Accepts both:
+  14:30:00  (24-hour database format)
+  2:30 PM   (12-hour format)
+  02:30 AM  (12-hour format)
+*/
+
+function parseTime(value) {
+  if (!value) return null;
+
+  const raw = String(value).trim();
+
+  const match = raw.match(
+    /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i
+  );
+
+  if (!match) return null;
+
+  let hour = Number(match[1]);
+  const minute = Number(match[2]);
+  const period = match[4]?.toUpperCase();
+
+  if (
+    !Number.isFinite(hour) ||
+    !Number.isFinite(minute) ||
+    minute > 59
+  ) return null;
+
+  if (period) {
+    if (hour < 1 || hour > 12) return null;
+
+    hour = hour % 12;
+
+    if (period === "PM") hour += 12;
+  } else {
+    if (hour < 0 || hour > 23) return null;
+  }
+
+  return {
+    hour,
+    minute,
+    total: hour * 60 + minute
+  };
 }
+
+function formatTime(value) {
+  if (!value) return "Time not set";
+
+  const parsed = parseTime(value);
+
+  if (!parsed) return escapeHTML(value);
+
+  const hour = parsed.hour % 12 || 12;
+  const minute = String(parsed.minute).padStart(2, "0");
+  const period = parsed.hour >= 12 ? "PM" : "AM";
+
+  return `${hour}:${minute} ${period}`;
+}
+
+function getDay(programme) {
+  const value = String(programme.day || "")
+    .trim()
+    .toLowerCase();
+
+  return DAYS.find(day => day.toLowerCase() === value);
+}
+
+function timeValue(value) {
+  const parsed = parseTime(value);
+  return parsed ? parsed.total : 9999;
+}
+
+function renderSchedule(programmes) {
+  const grid = document.getElementById("schedule-grid");
+
+  const active = programmes.filter(programme =>
+    programme.is_active === true ||
+    String(programme.is_active).toLowerCase() === "true"
+  );
+
+  document.getElementById("total-programmes").textContent =
+    programmes.length;
+
+  document.getElementById("active-programmes").textContent =
+    active.length;
+
+  const scheduledDays = new Set(
+    active.map(getDay).filter(Boolean)
+  );
+
+  document.getElementById("scheduled-days").textContent =
+    scheduledDays.size;
+
+  grid.innerHTML = DAYS.map(day => {
+
+    const dayProgrammes = active
+      .filter(programme => getDay(programme) === day)
+      .sort((a, b) =>
+        timeValue(a.start_time) - timeValue(b.start_time)
+      );
+
+    const programmeHTML = dayProgrammes.length
+      ? dayProgrammes.map(programme => `
+          <div class="programme-card">
+
+            <div class="programme-title">
+              ${escapeHTML(programme.title || "Untitled Programme")}
+            </div>
+
+            <div class="programme-time">
+              ${formatTime(programme.start_time)}
+              –
+              ${formatTime(programme.end_time)}
+            </div>
+
+            <div class="programme-host">
+              Host: ${escapeHTML(programme.hosts || "Not specified")}
+            </div>
+
+          </div>
         `).join("")
       : `<div class="empty">No programmes scheduled</div>`;
 
@@ -395,20 +388,22 @@ function formatTime(value) {
 }
 
 async function loadSchedule() {
-
   if (scheduleLoading) return;
+
   scheduleLoading = true;
 
   const status = document.getElementById("status");
+
   status.textContent = "Loading weekly schedule...";
   status.classList.remove("error");
 
   try {
-
     const supabase = window.TLTV_ADMIN?.supabase;
 
     if (!supabase) {
-      throw new Error("Admin authentication is not ready. Please refresh the page.");
+      throw new Error(
+        "Admin authentication is not ready. Please refresh the page."
+      );
     }
 
     const { data: sessionData, error: sessionError } =
@@ -419,7 +414,9 @@ async function loadSchedule() {
     const token = sessionData?.session?.access_token;
 
     if (!token) {
-      throw new Error("Administrator session not found. Please sign in again.");
+      throw new Error(
+        "Administrator session not found. Please sign in again."
+      );
     }
 
     const apiURL =
@@ -434,7 +431,9 @@ async function loadSchedule() {
     });
 
     if (!response.ok) {
-      throw new Error(`Programme API returned HTTP ${response.status}`);
+      throw new Error(
+        `Programme API returned HTTP ${response.status}`
+      );
     }
 
     const result = await response.json();
@@ -453,10 +452,11 @@ async function loadSchedule() {
       `Schedule updated successfully · ${new Date().toLocaleTimeString()}`;
 
   } catch (error) {
-
     console.error("TL TV Schedule Error:", error);
 
-    status.textContent = error.message || "Unable to load schedule.";
+    status.textContent =
+      error.message || "Unable to load schedule.";
+
     status.classList.add("error");
 
     document.getElementById("schedule-grid").innerHTML = `
@@ -471,8 +471,6 @@ async function loadSchedule() {
   }
 }
 
-let scheduleStarted = false;
-
 function startScheduleManager() {
   if (scheduleStarted) return;
 
@@ -482,9 +480,11 @@ function startScheduleManager() {
   }
 }
 
-window.addEventListener("tltv-admin-ready", startScheduleManager);
+window.addEventListener(
+  "tltv-admin-ready",
+  startScheduleManager
+);
 
-// Keep checking until admin authentication is ready.
 const adminCheck = setInterval(() => {
   if (window.TLTV_ADMIN?.supabase) {
     clearInterval(adminCheck);
@@ -493,7 +493,7 @@ const adminCheck = setInterval(() => {
 }, 500);
 
 startScheduleManager();
-</script>
 
+</script>
 </body>
 </html>
