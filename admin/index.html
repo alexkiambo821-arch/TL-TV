@@ -432,22 +432,26 @@ h1 {
 
   <h2>LIVE BROADCAST CONTROL CENTRE</h2>
 
-  <div class="panel">
+ <div class="panel">
 
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap">
+  <h2>SYSTEM ACTIVITY</h2>
 
-      <div>
-        <h2>TL TV LIVE STATUS</h2>
-        <p class="muted">
-          Automatic broadcast monitoring through Cloudflare.
-        </p>
-      </div>
+  <p class="muted">
+    Recent administrator actions across TL TV Digital.
+  </p>
 
-      <div class="number red" id="broadcast-control-status">
-        CHECKING...
-      </div>
-
+  <div id="system-activity">
+    <div class="program">
+      <span>Loading activity records...</span>
+      <span class="blue">WAIT</span>
     </div>
+  </div>
+
+  <button class="btn" onclick="loadSystemActivity()" style="margin-top:15px">
+    Refresh Activity
+  </button>
+
+</div>
 
     <div class="program">
       <span>Broadcast connection</span>
