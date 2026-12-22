@@ -16,6 +16,7 @@
   --red:#e63946;
   --green:#20c997;
   --border:#263750;
+  --blue:#168cff;
 }
 
 * { box-sizing:border-box; }
@@ -43,6 +44,10 @@ header {
 header h1 { margin:0; font-size:21px; }
 header p { margin:6px 0 0; color:var(--muted); font-size:13px; }
 
+button, input, select {
+  font:inherit;
+}
+
 button {
   border:0;
   padding:11px 16px;
@@ -56,6 +61,8 @@ button {
 button:disabled { opacity:.5; cursor:not-allowed; }
 
 .primary { background:var(--red); }
+.export { background:#087e68; }
+.blue { background:#1769aa; }
 
 .container {
   max-width:1200px;
@@ -74,7 +81,7 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 .stats {
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
   gap:15px;
   margin-bottom:25px;
 }
@@ -107,6 +114,41 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 }
 
 .notice.error { background:#401d28; color:#ffdce1; }
+
+.filters {
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:12px;
+  margin:20px 0;
+}
+
+.filters input,
+.filters select {
+  width:100%;
+  min-width:0;
+  padding:12px;
+  color:white;
+  background:#0b1424;
+  border:1px solid var(--border);
+  border-radius:7px;
+  outline:none;
+}
+
+.filters input:focus,
+.filters select:focus {
+  border-color:var(--blue);
+}
+
+.filters select option {
+  background:#0b1424;
+}
+
+.filter-actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
 
 .activity {
   display:flex;
@@ -171,6 +213,20 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   font-size:12px;
 }
 
+.pagination {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding-top:22px;
+}
+
+.pagination span {
+  color:var(--muted);
+  font-size:13px;
+}
+
 .footer {
   text-align:center;
   color:#71839e;
@@ -178,7 +234,12 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   padding:25px 0;
 }
 
-@media(max-width:700px) {
+@media(max-width:800px) {
+  .filters { grid-template-columns:1fr 1fr; }
+}
+
+@media(max-width:500px) {
+  .filters { grid-template-columns:1fr; }
   .container { padding:20px 4%; }
   header { padding:18px 4%; }
 }
@@ -220,8 +281,13 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   <section class="stats">
 
     <div class="stat">
-      <small>ACTIVITY RECORDS</small>
+      <small>RECORDS LOADED</small>
       <strong id="totalRecords">—</strong>
+    </div>
+
+    <div class="stat">
+      <small>MATCHING RECORDS</small>
+      <strong id="matchingRecords">—</strong>
     </div>
 
     <div class="stat">
@@ -245,8 +311,63 @@ button:disabled { opacity:.5; cursor:not-allowed; }
       <span class="status">● Monitoring</span>
     </div>
 
+    <div class="filters">
+
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search administrator, action or title..."
+      >
+
+      <select id="moduleFilter">
+        <option value="">All Modules</option>
+        <option value="Authentication">Authentication</option>
+        <option value="News">News</option>
+        <option value="Programmes">Programmes</option>
+        <option value="Schedule">Schedule</option>
+        <option value="Analytics">Analytics</option>
+        <option value="Broadcast">Broadcast</option>
+        <option value="Video Library">Video Library</option>
+      </select>
+
+      <input type="date" id="startDate" title="Start date">
+
+      <input type="date" id="endDate" title="End date">
+
+    </div>
+
+    <div class="filter-actions">
+
+      <button class="blue" id="clearFilters">
+        Clear Filters
+      </button>
+
+      <button class="export" id="exportButton">
+        ↓ Export CSV
+      </button>
+
+    </div>
+
+    <div id="resultInfo" style="
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:12px;
+    ">
+      Loading records...
+    </div>
+
     <div id="activityList">
       <div class="empty">Loading activity...</div>
+    </div>
+
+    <div class="pagination">
+
+      <button id="previousPage">← Previous</button>
+
+      <span id="pageInfo">Page 1</span>
+
+      <button id="nextPage">Next →</button>
+
     </div>
 
   </section>
@@ -257,7 +378,6 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 </main>
 
-<!-- IMPORTANT: Load Supabase before authentication -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="auth-guard.js"></script>
@@ -265,6 +385,13 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 <script>
 let adminClient = null;
 let refreshTimer = null;
+
+let allActivities = [];
+let filteredActivities = [];
+let currentPage = 1;
+
+const PAGE_SIZE = 20;
+const MAX_RECORDS = 500;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -307,7 +434,8 @@ function getIcon(module) {
     News:"📰",
     Schedule:"🗓️",
     Analytics:"📊",
-    Broadcast:"🔴"
+    Broadcast:"🔴",
+    "Video Library":"🎬"
   };
 
   return icons[module] || "⚙️";
@@ -336,7 +464,6 @@ function waitForAdmin() {
 }
 
 async function loadSystemActivity() {
-  const list = document.getElementById("activityList");
   const button = document.getElementById("refreshButton");
 
   if (!adminClient) return;
@@ -349,25 +476,123 @@ async function loadSystemActivity() {
       .from("tltv_activity_logs")
       .select("actor_email, action, module, details, created_at")
       .order("created_at", { ascending:false })
-      .limit(50);
+      .limit(MAX_RECORDS);
 
     if (error) throw error;
 
+    allActivities = data || [];
+
     document.getElementById("connectionStatus").textContent = "Connected";
-    document.getElementById("totalRecords").textContent = data.length;
+    document.getElementById("totalRecords").textContent = allActivities.length;
+
+    document.getElementById("latestActivity").textContent =
+      allActivities.length
+        ? formatDate(allActivities[0].created_at)
+        : "None";
 
     showMessage("System activity loaded successfully.");
 
-    if (!data.length) {
-      document.getElementById("latestActivity").textContent = "None";
-      list.innerHTML = '<div class="empty">No activity records found.</div>';
-      return;
+    applyFilters();
+
+  } catch (error) {
+    console.error("Activity loading error:", error);
+
+    document.getElementById("connectionStatus").textContent = "Error";
+
+    showMessage(
+      "Could not load system activity: " + error.message,
+      "error"
+    );
+
+    document.getElementById("activityList").innerHTML = `
+      <div class="error">${escapeHTML(error.message)}</div>
+    `;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "↻ Refresh Activity";
+  }
+}
+
+function applyFilters() {
+  const search = document.getElementById("searchInput")
+    .value.trim().toLowerCase();
+
+  const module = document.getElementById("moduleFilter").value;
+  const start = document.getElementById("startDate").value;
+  const end = document.getElementById("endDate").value;
+
+  if (start && end && start > end) {
+    showMessage("Start date cannot be later than end date.", "error");
+    return;
+  }
+
+  filteredActivities = allActivities.filter(item => {
+    const details = item.details || {};
+
+    const searchable = [
+      item.actor_email,
+      item.action,
+      item.module,
+      details.title,
+      details.role
+    ].join(" ").toLowerCase();
+
+    if (search && !searchable.includes(search)) return false;
+
+    if (module && item.module !== module) return false;
+
+    const date = new Date(item.created_at);
+
+    if (start) {
+      const startTime = new Date(start + "T00:00:00");
+      if (date < startTime) return false;
     }
 
-    document.getElementById("latestActivity").textContent =
-      formatDate(data[0].created_at);
+    if (end) {
+      const endTime = new Date(end + "T23:59:59.999");
+      if (date > endTime) return false;
+    }
 
-    list.innerHTML = data.map(item => {
+    return true;
+  });
+
+  currentPage = 1;
+
+  document.getElementById("matchingRecords").textContent =
+    filteredActivities.length;
+
+  document.getElementById("resultInfo").textContent =
+    `Showing ${filteredActivities.length} matching records from the latest ${allActivities.length} loaded records.`;
+
+  renderActivities();
+}
+
+function renderActivities() {
+  const list = document.getElementById("activityList");
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredActivities.length / PAGE_SIZE)
+  );
+
+  if (currentPage > totalPages) currentPage = totalPages;
+
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+
+  const pageItems = filteredActivities.slice(
+    startIndex,
+    startIndex + PAGE_SIZE
+  );
+
+  if (!pageItems.length) {
+    list.innerHTML = `
+      <div class="empty">
+        No matching activity records found.
+      </div>
+    `;
+  } else {
+    list.innerHTML = pageItems.map(item => {
       const details = item.details || {};
 
       return `
@@ -399,28 +624,120 @@ async function loadSystemActivity() {
         </div>
       `;
     }).join("");
-
-  } catch (error) {
-    console.error("Activity loading error:", error);
-
-    document.getElementById("connectionStatus").textContent = "Error";
-
-    showMessage("Could not load system activity: " + error.message, "error");
-
-    list.innerHTML = `
-      <div class="error">
-        ${escapeHTML(error.message)}
-      </div>
-    `;
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "↻ Refresh Activity";
   }
+
+  document.getElementById("pageInfo").textContent =
+    `Page ${currentPage} of ${totalPages}`;
+
+  document.getElementById("previousPage").disabled =
+    currentPage <= 1;
+
+  document.getElementById("nextPage").disabled =
+    currentPage >= totalPages;
+}
+
+function exportCSV() {
+  if (!filteredActivities.length) {
+    alert("There are no matching records to export.");
+    return;
+  }
+
+  const headers = [
+    "Administrator",
+    "Action",
+    "Module",
+    "Title",
+    "Role",
+    "Date"
+  ];
+
+  const rows = filteredActivities.map(item => {
+    const details = item.details || {};
+
+    return [
+      item.actor_email || "Unknown",
+      item.action || "",
+      item.module || "",
+      details.title || "",
+      details.role || "",
+      formatDate(item.created_at)
+    ];
+  });
+
+  const csvCell = value =>
+    '"' + String(value ?? "").replace(/"/g, '""') + '"';
+
+  const csv = [
+    headers.map(csvCell).join(","),
+    ...rows.map(row => row.map(csvCell).join(","))
+  ].join("\r\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + csv],
+    { type:"text/csv;charset=utf-8;" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "TL-TV-Activity-History.csv";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
 }
 
 document.getElementById("refreshButton")
   .addEventListener("click", loadSystemActivity);
+
+document.getElementById("searchInput")
+  .addEventListener("input", applyFilters);
+
+document.getElementById("moduleFilter")
+  .addEventListener("change", applyFilters);
+
+document.getElementById("startDate")
+  .addEventListener("change", applyFilters);
+
+document.getElementById("endDate")
+  .addEventListener("change", applyFilters);
+
+document.getElementById("clearFilters")
+  .addEventListener("click", () => {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("moduleFilter").value = "";
+    document.getElementById("startDate").value = "";
+    document.getElementById("endDate").value = "";
+
+    applyFilters();
+    showMessage("Filters cleared.");
+  });
+
+document.getElementById("exportButton")
+  .addEventListener("click", exportCSV);
+
+document.getElementById("previousPage")
+  .addEventListener("click", () => {
+    if (currentPage > 1) {
+      currentPage--;
+      renderActivities();
+    }
+  });
+
+document.getElementById("nextPage")
+  .addEventListener("click", () => {
+    const totalPages = Math.ceil(
+      filteredActivities.length / PAGE_SIZE
+    );
+
+    if (currentPage < totalPages) {
+      currentPage++;
+      renderActivities();
+    }
+  });
 
 (async function initialise() {
   try {
@@ -441,7 +758,8 @@ document.getElementById("refreshButton")
 
     showMessage(error.message, "error");
 
-    document.getElementById("connectionStatus").textContent = "Unavailable";
+    document.getElementById("connectionStatus").textContent =
+      "Unavailable";
   }
 })();
 </script>
