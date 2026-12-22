@@ -19,8 +19,11 @@
         <div>
           <h2>TL TV DIGITAL</h2>
           <p>${String(message).replace(/[&<>"']/g, c => ({
-            "&":"&amp;","<":"&lt;",">":"&gt;",
-            '"':"&quot;","'":"&#39;"
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#39;"
           })[c])}</p>
           <a href="login.html" style="color:#55a9ff">
             Return to Login
@@ -90,19 +93,42 @@
       user: session.user,
       role: roleData.role
     };
-client.from("tltv_activity_logs").insert({
-  user_id: session.user.id,
-  actor_email: session.user.email,
-  action: "Administrator login",
-  module: "Authentication",
-  details: {
-    role: roleData.role
-  }
-}).then(({ error }) => {
-  if (error) {
-    console.error("Activity log error:", error);
-  }
-});
+
+    // Prevent repeated login records during the same
+    // authenticated browser-tab session.
+    const loginKey =
+      "tltv_login_logged_" +
+      session.user.id +
+      "_" +
+      session.expires_at;
+
+    try {
+      if (!sessionStorage.getItem(loginKey)) {
+        const { error: logError } = await client
+          .from("tltv_activity_logs")
+          .insert({
+            user_id: session.user.id,
+            actor_email: session.user.email,
+            action: "Administrator login",
+            module: "Authentication",
+            details: {
+              role: roleData.role
+            }
+          });
+
+        if (logError) {
+          console.error("Activity log error:", logError);
+        } else {
+          sessionStorage.setItem(loginKey, "true");
+        }
+      }
+    } catch (logError) {
+      console.error(
+        "Login tracking error:",
+        logError
+      );
+    }
+
     document.body.style.visibility = "visible";
 
     window.dispatchEvent(
@@ -110,7 +136,6 @@ client.from("tltv_activity_logs").insert({
     );
 
   } catch (error) {
-
     console.error(
       "TL TV authentication error:",
       error
