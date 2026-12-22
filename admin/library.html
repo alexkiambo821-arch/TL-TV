@@ -1,0 +1,972 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1a">
+<title>TL TV Digital | Video Library</title>
+
+<style>
+:root {
+  --bg:#080e1a;
+  --panel:#111b2c;
+  --panel2:#17243a;
+  --text:#f3f6fc;
+  --muted:#9aa9bf;
+  --red:#e63946;
+  --green:#20c997;
+  --blue:#2878db;
+  --border:#263750;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+body:not(.ready) { visibility:hidden; }
+
+header {
+  padding:22px 5%;
+  background:#0d1728;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+header h1 { margin:0; font-size:21px; }
+header p { margin:6px 0 0; color:var(--muted); font-size:13px; }
+
+button {
+  border:0;
+  padding:11px 15px;
+  border-radius:7px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+  background:#263750;
+}
+
+button:disabled { opacity:.5; cursor:not-allowed; }
+
+.primary { background:var(--red); }
+.blue { background:var(--blue); }
+.green { background:#087f5b; }
+.danger { background:#9f2631; }
+
+.container {
+  max-width:1400px;
+  margin:auto;
+  padding:28px 5%;
+}
+
+.notice {
+  padding:13px 15px;
+  border-radius:8px;
+  margin-bottom:20px;
+  background:#17243a;
+  color:#dbe7fa;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+
+.notice.error { background:#401d28; color:#ffdce1; }
+.notice.ok { background:#12372f; color:#c6ffed; }
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  margin-bottom:25px;
+}
+
+.stat,.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:19px;
+}
+
+.stat small { color:var(--muted); }
+
+.stat strong {
+  display:block;
+  font-size:27px;
+  margin-top:9px;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+
+.panel h2 { margin:0 0 17px; font-size:18px; }
+
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.field label {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:7px;
+}
+
+.field.full { grid-column:1/-1; }
+
+input,select,textarea {
+  width:100%;
+  background:#0a1424;
+  border:1px solid var(--border);
+  color:white;
+  padding:12px;
+  border-radius:7px;
+  outline:none;
+  font:inherit;
+}
+
+input:focus,select:focus,textarea:focus {
+  border-color:var(--blue);
+}
+
+textarea { resize:vertical; }
+
+.form-actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+
+#editor { display:none; margin-bottom:25px; }
+
+.toolbar {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+
+.toolbar input { flex:1; min-width:180px; }
+
+.toolbar select { max-width:200px; }
+
+.video-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:18px;
+}
+
+.video-card {
+  background:#0c1728;
+  border:1px solid var(--border);
+  border-radius:11px;
+  overflow:hidden;
+  min-width:0;
+}
+
+.thumbnail {
+  width:100%;
+  aspect-ratio:16/9;
+  background:#17243a;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  color:var(--muted);
+}
+
+.thumbnail img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.video-info { padding:15px; }
+
+.video-info h3 {
+  font-size:15px;
+  margin:0 0 9px;
+  overflow-wrap:anywhere;
+}
+
+.video-description {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin-bottom:12px;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+
+.video-meta {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.8;
+}
+
+.tag {
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:5px;
+  font-size:10px;
+  font-weight:bold;
+  background:#1b2c46;
+  color:#a9caff;
+  margin:3px 3px 3px 0;
+}
+
+.tag.published {
+  background:#123d32;
+  color:#62e6b9;
+}
+
+.tag.unpublished {
+  background:#402b25;
+  color:#ffc08a;
+}
+
+.card-actions {
+  display:flex;
+  gap:7px;
+  padding:0 15px 15px;
+  flex-wrap:wrap;
+}
+
+.card-actions button {
+  flex:1;
+  padding:9px;
+  font-size:11px;
+}
+
+.watch-link {
+  display:block;
+  text-align:center;
+  color:#8dbdff;
+  font-size:12px;
+  text-decoration:none;
+  padding:10px;
+  border-top:1px solid var(--border);
+}
+
+.watch-link:hover { background:#17243a; }
+
+.empty {
+  text-align:center;
+  padding:40px 15px;
+  color:var(--muted);
+  grid-column:1/-1;
+}
+
+.footer {
+  color:#71839e;
+  font-size:12px;
+  text-align:center;
+  padding:25px 0;
+}
+
+@media(max-width:700px) {
+  .container { padding:20px 4%; }
+  .form-grid { grid-template-columns:1fr; }
+  .field.full { grid-column:auto; }
+  header { padding:18px 4%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>TL TV DIGITAL | VIDEO LIBRARY</h1>
+    <p>Manage your television network's video collection.</p>
+  </div>
+
+  <button onclick="location.href='index.html'">
+    Back to Dashboard
+  </button>
+</header>
+
+<main class="container">
+
+  <div id="message" class="notice">
+    Checking administrator access...
+  </div>
+
+  <section class="stats">
+
+    <div class="stat">
+      <small>TOTAL VIDEOS</small>
+      <strong id="totalCount">—</strong>
+    </div>
+
+    <div class="stat">
+      <small>PUBLISHED</small>
+      <strong id="publishedCount">—</strong>
+    </div>
+
+    <div class="stat">
+      <small>UNPUBLISHED</small>
+      <strong id="unpublishedCount">—</strong>
+    </div>
+
+  </section>
+
+  <section class="panel" id="editor">
+
+    <h2 id="formTitle">Add New Video</h2>
+
+    <form id="videoForm">
+
+      <input type="hidden" id="videoId">
+
+      <div class="form-grid">
+
+        <div class="field full">
+          <label>Video title *</label>
+          <input id="title" maxlength="150" required
+            placeholder="Enter video title">
+        </div>
+
+        <div class="field full">
+          <label>Video description</label>
+          <textarea id="description" rows="4"
+            maxlength="3000"
+            placeholder="Describe this video..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Video platform *</label>
+          <select id="platform" required>
+            <option value="YouTube">YouTube</option>
+            <option value="Facebook">Facebook</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Category</label>
+          <select id="category">
+            <option>General</option>
+            <option>News</option>
+            <option>Church Services</option>
+            <option>Events</option>
+            <option>Interviews</option>
+            <option>Entertainment</option>
+            <option>Music</option>
+            <option>Documentaries</option>
+            <option>Programmes</option>
+            <option>Special Coverage</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label>Video URL *</label>
+          <input id="videoUrl" type="url" required
+            placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+
+        <div class="field full">
+          <label>Thumbnail image URL</label>
+          <input id="thumbnailUrl" type="url"
+            placeholder="https://example.com/thumbnail.jpg">
+        </div>
+
+        <div class="field">
+          <label>Publication status</label>
+          <select id="isPublished">
+            <option value="false">Unpublished</option>
+            <option value="true">Published</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="primary" id="saveButton">
+          Save Video
+        </button>
+
+        <button type="button" id="cancelButton">
+          Cancel
+        </button>
+      </div>
+
+    </form>
+
+  </section>
+
+  <section class="panel">
+
+    <div class="topbar">
+      <h2>Video Collection</h2>
+
+      <button class="primary" id="addButton">
+        + Add New Video
+      </button>
+    </div>
+
+    <div class="toolbar">
+
+      <input id="search" placeholder="Search videos...">
+
+      <select id="filter">
+        <option value="all">All videos</option>
+        <option value="published">Published</option>
+        <option value="unpublished">Unpublished</option>
+      </select>
+
+      <button id="refreshButton">Refresh</button>
+
+    </div>
+
+    <div class="video-grid" id="videoGrid">
+      <div class="empty">Loading video library...</div>
+    </div>
+
+  </section>
+
+  <div class="footer">
+    TL TV DIGITAL · MEDIA MANAGEMENT · © 2026
+  </div>
+
+</main>
+
+<!-- Load Supabase before administrator authentication -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="auth-guard.js"></script>
+
+<script>
+let adminClient = null;
+let videos = [];
+
+const TABLE = "tltv_video_library";
+
+function showMessage(message, type = "") {
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.className = "notice " + type;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function waitForAdmin() {
+  return new Promise((resolve, reject) => {
+    const started = Date.now();
+
+    const check = () => {
+      if (window.TLTV_ADMIN?.supabase) {
+        resolve(window.TLTV_ADMIN.supabase);
+        return;
+      }
+
+      if (Date.now() - started > 30000) {
+        reject(new Error("Administrator authentication timed out. Please log in again."));
+        return;
+      }
+
+      setTimeout(check, 200);
+    };
+
+    check();
+  });
+}
+
+function validVideoUrl(value, platform) {
+  try {
+    const url = new URL(value);
+
+    if (url.protocol !== "https:") return false;
+
+    const host = url.hostname.toLowerCase();
+
+    if (platform === "YouTube") {
+      return [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtu.be",
+        "www.youtu.be"
+      ].includes(host);
+    }
+
+    if (platform === "Facebook") {
+      return [
+        "facebook.com",
+        "www.facebook.com",
+        "m.facebook.com",
+        "fb.watch",
+        "www.fb.watch"
+      ].includes(host);
+    }
+
+    return false;
+
+  } catch {
+    return false;
+  }
+}
+
+function validImageUrl(value) {
+  if (!value) return true;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function logActivity(action, details = {}) {
+  if (!adminClient || !window.TLTV_ADMIN?.user) return;
+
+  adminClient
+    .from("tltv_activity_logs")
+    .insert({
+      user_id: window.TLTV_ADMIN.user.id,
+      actor_email: window.TLTV_ADMIN.user.email,
+      action,
+      module:"Video Library",
+      details
+    })
+    .then(({ error }) => {
+      if (error) {
+        console.error("Video library activity log error:", error);
+      }
+    });
+}
+
+async function loadVideos() {
+  const grid = document.getElementById("videoGrid");
+
+  try {
+    const { data, error } = await adminClient
+      .from(TABLE)
+      .select("*")
+      .order("created_at", { ascending:false });
+
+    if (error) throw error;
+
+    videos = data || [];
+
+    document.getElementById("totalCount").textContent =
+      videos.length;
+
+    document.getElementById("publishedCount").textContent =
+      videos.filter(v => v.is_published).length;
+
+    document.getElementById("unpublishedCount").textContent =
+      videos.filter(v => !v.is_published).length;
+
+    renderVideos();
+
+    showMessage("Video library loaded successfully.", "ok");
+
+  } catch (error) {
+    console.error("Video library error:", error);
+
+    grid.innerHTML = `
+      <div class="empty">
+        Unable to load videos: ${escapeHTML(error.message)}
+      </div>
+    `;
+
+    showMessage("Could not load video library: " + error.message, "error");
+  }
+}
+
+function renderVideos() {
+  const grid = document.getElementById("videoGrid");
+
+  const search = document.getElementById("search")
+    .value.toLowerCase();
+
+  const filter = document.getElementById("filter").value;
+
+  const filtered = videos.filter(video => {
+    const text = [
+      video.title,
+      video.description,
+      video.category,
+      video.platform
+    ].join(" ").toLowerCase();
+
+    return text.includes(search) &&
+      (
+        filter === "all" ||
+        (filter === "published" && video.is_published) ||
+        (filter === "unpublished" && !video.is_published)
+      );
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <div class="empty">
+        No matching videos found. Add your first video to get started.
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(video => {
+
+    const thumbnail = video.thumbnail_url
+      ? `<img src="${escapeHTML(video.thumbnail_url)}"
+          alt="${escapeHTML(video.title)}"
+          loading="lazy"
+          onerror="this.style.display='none';this.parentElement.textContent='NO THUMBNAIL';">`
+      : "NO THUMBNAIL";
+
+    return `
+      <article class="video-card">
+
+        <div class="thumbnail">
+          ${thumbnail}
+        </div>
+
+        <div class="video-info">
+
+          <h3>${escapeHTML(video.title)}</h3>
+
+          <div class="video-description">
+            ${escapeHTML(video.description || "No description provided.")}
+          </div>
+
+          <div class="video-meta">
+            Platform: ${escapeHTML(video.platform)}
+            <br>
+            Category: ${escapeHTML(video.category || "General")}
+            <br>
+            Added: ${escapeHTML(
+              new Date(video.created_at).toLocaleDateString("en-KE")
+            )}
+          </div>
+
+          <div style="margin-top:10px">
+            <span class="tag">
+              ${escapeHTML(video.platform)}
+            </span>
+
+            <span class="tag ${video.is_published ? "published" : "unpublished"}">
+              ${video.is_published ? "PUBLISHED" : "UNPUBLISHED"}
+            </span>
+          </div>
+
+        </div>
+
+        <div class="card-actions">
+
+          <button class="blue"
+            data-action="edit"
+            data-id="${escapeHTML(video.id)}">
+            Edit
+          </button>
+
+          <button class="green"
+            data-action="toggle"
+            data-id="${escapeHTML(video.id)}">
+            ${video.is_published ? "Unpublish" : "Publish"}
+          </button>
+
+          <button class="danger"
+            data-action="delete"
+            data-id="${escapeHTML(video.id)}">
+            Delete
+          </button>
+
+        </div>
+
+        <a class="watch-link"
+          href="${escapeHTML(video.video_url)}"
+          target="_blank"
+          rel="noopener noreferrer">
+          Open Original Video ↗
+        </a>
+
+      </article>
+    `;
+  }).join("");
+}
+
+function openEditor() {
+  document.getElementById("editor").style.display = "block";
+
+  document.getElementById("editor").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+function closeEditor() {
+  document.getElementById("videoForm").reset();
+  document.getElementById("videoId").value = "";
+  document.getElementById("formTitle").textContent = "Add New Video";
+  document.getElementById("saveButton").textContent = "Save Video";
+  document.getElementById("editor").style.display = "none";
+}
+
+function newVideo() {
+  closeEditor();
+  openEditor();
+}
+
+function editVideo(id) {
+  const video = videos.find(v => v.id === id);
+
+  if (!video) return;
+
+  document.getElementById("videoId").value = video.id;
+  document.getElementById("title").value = video.title || "";
+  document.getElementById("description").value = video.description || "";
+  document.getElementById("platform").value = video.platform;
+  document.getElementById("category").value =
+    video.category || "General";
+  document.getElementById("videoUrl").value = video.video_url || "";
+  document.getElementById("thumbnailUrl").value =
+    video.thumbnail_url || "";
+  document.getElementById("isPublished").value =
+    String(video.is_published);
+
+  document.getElementById("formTitle").textContent = "Edit Video";
+  document.getElementById("saveButton").textContent = "Update Video";
+
+  openEditor();
+}
+
+document.getElementById("videoForm")
+  .addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const id = document.getElementById("videoId").value;
+
+    const title = document.getElementById("title").value.trim();
+    const description = document.getElementById("description").value.trim();
+    const platform = document.getElementById("platform").value;
+    const category = document.getElementById("category").value;
+    const videoUrl = document.getElementById("videoUrl").value.trim();
+    const thumbnailUrl = document.getElementById("thumbnailUrl").value.trim();
+    const isPublished =
+      document.getElementById("isPublished").value === "true";
+
+    if (!validVideoUrl(videoUrl, platform)) {
+      showMessage(
+        "Please enter a valid HTTPS " + platform + " video URL.",
+        "error"
+      );
+      return;
+    }
+
+    if (!validImageUrl(thumbnailUrl)) {
+      showMessage("Thumbnail must be a valid HTTPS image URL.", "error");
+      return;
+    }
+
+    const payload = {
+      title,
+      description,
+      platform,
+      category,
+      video_url:videoUrl,
+      thumbnail_url:thumbnailUrl,
+      is_published:isPublished,
+      updated_at:new Date().toISOString()
+    };
+
+    const button = document.getElementById("saveButton");
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+      let result;
+
+      if (id) {
+        result = await adminClient
+          .from(TABLE)
+          .update(payload)
+          .eq("id", id)
+          .select()
+          .single();
+      } else {
+        payload.created_by = window.TLTV_ADMIN.user.id;
+
+        result = await adminClient
+          .from(TABLE)
+          .insert(payload)
+          .select()
+          .single();
+      }
+
+      if (result.error) throw result.error;
+
+      logActivity(
+        id ? "Video updated" : "Video added",
+        { title, platform, category }
+      );
+
+      closeEditor();
+
+      showMessage(
+        id ? "Video updated successfully." : "Video added successfully.",
+        "ok"
+      );
+
+      await loadVideos();
+
+    } catch (error) {
+      console.error(error);
+      showMessage("Could not save video: " + error.message, "error");
+
+    } finally {
+      button.disabled = false;
+      button.textContent = id ? "Update Video" : "Save Video";
+    }
+});
+
+async function toggleVideo(id) {
+  const video = videos.find(v => v.id === id);
+
+  if (!video) return;
+
+  const newStatus = !video.is_published;
+
+  if (!confirm(
+    newStatus
+      ? "Publish this video?"
+      : "Unpublish this video?"
+  )) return;
+
+  try {
+    const { error } = await adminClient
+      .from(TABLE)
+      .update({
+        is_published:newStatus,
+        updated_at:new Date().toISOString()
+      })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    logActivity(
+      newStatus ? "Video published" : "Video unpublished",
+      { title:video.title }
+    );
+
+    showMessage("Video publication status updated.", "ok");
+
+    await loadVideos();
+
+  } catch (error) {
+    showMessage("Could not update video: " + error.message, "error");
+  }
+}
+
+async function deleteVideo(id) {
+  const video = videos.find(v => v.id === id);
+
+  if (!video) return;
+
+  if (!confirm(
+    "Permanently delete '" + video.title + "'?"
+  )) return;
+
+  try {
+    const { error } = await adminClient
+      .from(TABLE)
+      .delete()
+      .eq("id", id);
+
+    if (error) throw error;
+
+    logActivity("Video deleted", { title:video.title });
+
+    showMessage("Video deleted successfully.", "ok");
+
+    await loadVideos();
+
+  } catch (error) {
+    showMessage("Could not delete video: " + error.message, "error");
+  }
+}
+
+document.getElementById("videoGrid")
+  .addEventListener("click", event => {
+
+    const button = event.target.closest("button[data-action]");
+
+    if (!button) return;
+
+    const id = button.dataset.id;
+
+    if (button.dataset.action === "edit") {
+      editVideo(id);
+    }
+
+    if (button.dataset.action === "toggle") {
+      toggleVideo(id);
+    }
+
+    if (button.dataset.action === "delete") {
+      deleteVideo(id);
+    }
+});
+
+document.getElementById("addButton")
+  .addEventListener("click", newVideo);
+
+document.getElementById("cancelButton")
+  .addEventListener("click", closeEditor);
+
+document.getElementById("refreshButton")
+  .addEventListener("click", loadVideos);
+
+document.getElementById("search")
+  .addEventListener("input", renderVideos);
+
+document.getElementById("filter")
+  .addEventListener("change", renderVideos);
+
+(async function initialise() {
+  try {
+    adminClient = await waitForAdmin();
+
+    document.body.classList.add("ready");
+
+    await loadVideos();
+
+  } catch (error) {
+    console.error("Video library initialisation error:", error);
+
+    document.body.classList.add("ready");
+
+    showMessage(error.message, "error");
+  }
+})();
+</script>
+
+</body>
+</html>
