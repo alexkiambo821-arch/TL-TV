@@ -10,14 +10,12 @@
 <style>
 :root {
   --bg:#080e1a;
-  --panel:#101a2b;
-  --panel2:#142137;
-  --border:#22334d;
-  --text:#edf3ff;
-  --muted:#91a2bb;
-  --red:#d9283e;
-  --blue:#2878db;
-  --green:#24c78a;
+  --panel:#111b2c;
+  --text:#f3f6fc;
+  --muted:#9aa9bf;
+  --red:#e63946;
+  --green:#20c997;
+  --border:#263750;
 }
 
 * { box-sizing:border-box; }
@@ -29,181 +27,120 @@ body {
   font-family:Arial,sans-serif;
 }
 
-.sidebar {
-  width:245px;
-  position:fixed;
-  inset:0 auto 0 0;
-  background:#0b1423;
-  border-right:1px solid var(--border);
-  padding:25px 16px;
-  z-index:10;
-}
+body:not(.ready) { visibility:hidden; }
 
-.brand {
-  font-size:21px;
-  font-weight:800;
-  letter-spacing:1px;
-  padding:5px 10px 30px;
-}
-
-.brand span { color:var(--red); }
-
-.nav-title {
-  color:#71839e;
-  font-size:11px;
-  font-weight:bold;
-  letter-spacing:1.5px;
-  padding:12px 10px;
-}
-
-.nav a {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:13px 12px;
-  margin:5px 0;
-  border-radius:8px;
-  color:#a9b8ce;
-  text-decoration:none;
-  font-size:14px;
-  transition:.2s;
-}
-
-.nav a:hover,
-.nav a.active {
-  background:#182943;
-  color:white;
-}
-
-.nav a.active {
-  border-left:3px solid var(--red);
-}
-
-.main {
-  margin-left:245px;
-  padding:30px;
-  max-width:1600px;
-}
-
-.header {
+header {
+  padding:22px 5%;
+  background:#0d1728;
+  border-bottom:1px solid var(--border);
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:15px;
   flex-wrap:wrap;
-  margin-bottom:25px;
 }
 
-h1 {
-  margin:0 0 8px;
-  font-size:27px;
-}
-
-.subtitle {
-  color:var(--muted);
-  font-size:14px;
-}
+header h1 { margin:0; font-size:21px; }
+header p { margin:6px 0 0; color:var(--muted); font-size:13px; }
 
 button {
   border:0;
+  padding:11px 16px;
   border-radius:7px;
-  padding:11px 17px;
-  background:var(--blue);
-  color:white;
   font-weight:bold;
   cursor:pointer;
+  color:white;
+  background:#263750;
 }
 
-button:hover { opacity:.85; }
+button:disabled { opacity:.5; cursor:not-allowed; }
 
-.stats {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:16px;
-  margin-bottom:22px;
+.primary { background:var(--red); }
+
+.container {
+  max-width:1200px;
+  margin:auto;
+  padding:28px 5%;
 }
 
-.stat {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:20px;
-}
-
-.stat-label {
-  color:var(--muted);
-  font-size:13px;
-  margin-bottom:12px;
-}
-
-.stat-value {
-  font-size:25px;
-  font-weight:bold;
-}
-
-.panel {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-  overflow:hidden;
-}
-
-.panel-header {
-  padding:20px;
-  border-bottom:1px solid var(--border);
+.topbar {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:10px;
+  gap:15px;
   flex-wrap:wrap;
+  margin-bottom:20px;
 }
 
-.panel-header h2 {
-  font-size:17px;
-  margin:0;
+.stats {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+  margin-bottom:25px;
 }
 
-.status {
-  color:var(--green);
-  font-size:12px;
+.stat,.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:19px;
 }
 
-.activity-list { padding:0 20px; }
+.stat small { color:var(--muted); }
+
+.stat strong {
+  display:block;
+  font-size:23px;
+  margin-top:10px;
+  overflow-wrap:anywhere;
+}
+
+.panel h2 { margin:0; font-size:18px; }
+
+.notice {
+  padding:13px 15px;
+  border-radius:8px;
+  margin-bottom:18px;
+  background:#17243a;
+  color:#dbe7fa;
+  font-size:14px;
+}
+
+.notice.error { background:#401d28; color:#ffdce1; }
 
 .activity {
+  display:flex;
+  gap:14px;
   padding:19px 0;
   border-bottom:1px solid var(--border);
-  display:flex;
-  gap:15px;
-  align-items:flex-start;
 }
 
 .activity:last-child { border-bottom:0; }
 
 .activity-icon {
-  width:38px;
-  height:38px;
-  min-width:38px;
+  width:40px;
+  height:40px;
+  min-width:40px;
   border-radius:9px;
   background:#1a2b43;
   display:flex;
   align-items:center;
   justify-content:center;
-  font-size:17px;
+  font-size:18px;
 }
 
 .activity-content { flex:1; min-width:0; }
 
 .activity-action {
-  font-size:14px;
   font-weight:bold;
+  font-size:14px;
   margin-bottom:7px;
 }
 
 .activity-meta {
   color:var(--muted);
   font-size:12px;
-  line-height:1.7;
+  line-height:1.8;
   overflow-wrap:anywhere;
 }
 
@@ -212,94 +149,70 @@ button:hover { opacity:.85; }
   background:#1b2c46;
   color:#a9caff;
   border-radius:5px;
-  padding:4px 8px;
+  padding:5px 9px;
   font-size:11px;
-  margin-top:7px;
+  margin-top:8px;
 }
 
 .empty {
-  padding:45px 20px;
   text-align:center;
   color:var(--muted);
+  padding:35px 10px;
 }
 
 .error {
   color:#ff8794;
-  padding:20px;
+  padding:20px 0;
   font-size:13px;
 }
 
+.status {
+  color:var(--green);
+  font-size:12px;
+}
+
 .footer {
+  text-align:center;
   color:#71839e;
   font-size:12px;
-  text-align:center;
   padding:25px 0;
 }
 
-@media(max-width:800px) {
-  .sidebar {
-    width:100%;
-    height:auto;
-    position:relative;
-    padding:12px;
-    border-right:0;
-    border-bottom:1px solid var(--border);
-  }
-
-  .brand { padding:8px 10px 15px; }
-
-  .nav {
-    display:flex;
-    overflow-x:auto;
-    gap:5px;
-  }
-
-  .nav-title { display:none; }
-
-  .nav a {
-    white-space:nowrap;
-    margin:0;
-    padding:10px;
-  }
-
-  .main {
-    margin-left:0;
-    padding:20px 14px;
-  }
-
-  .stats { grid-template-columns:1fr; }
-  h1 { font-size:23px; }
+@media(max-width:700px) {
+  .container { padding:20px 4%; }
+  header { padding:18px 4%; }
 }
 </style>
 </head>
 
 <body>
 
-<aside class="sidebar">
-  <div class="brand">TL TV <span>DIGITAL</span></div>
+<header>
+  <div>
+    <h1>TL TV DIGITAL | SYSTEM ACTIVITY</h1>
+    <p>Administrator actions and system history.</p>
+  </div>
 
-  <div class="nav-title">MAIN MENU</div>
+  <button onclick="location.href='index.html'">
+    Back to Dashboard
+  </button>
+</header>
 
-  <nav class="nav">
-    <a href="index.html">▦ Dashboard</a>
-    <a href="programmes.html">▤ Programmes</a>
-    <a href="schedule.html">◷ Schedule</a>
-    <a href="news.html">▣ News Management</a>
-    <a href="activity.html" class="active">◉ System Activity</a>
-  </nav>
-</aside>
+<main class="container">
 
-<main class="main">
+  <div id="message" class="notice">
+    Checking administrator access...
+  </div>
 
-  <div class="header">
+  <div class="topbar">
     <div>
-      <h1>System Activity</h1>
-      <div class="subtitle">
-        Monitor administrator actions across TL TV Digital.
-      </div>
+      <h2>Activity Overview</h2>
+      <p style="color:var(--muted);font-size:13px">
+        Monitor activity across your administration system.
+      </p>
     </div>
 
-    <button id="refreshBtn" onclick="loadSystemActivity()">
+    <button class="primary" id="refreshButton">
       ↻ Refresh Activity
     </button>
   </div>
@@ -307,36 +220,33 @@ button:hover { opacity:.85; }
   <section class="stats">
 
     <div class="stat">
-      <div class="stat-label">ACTIVITY RECORDS LOADED</div>
-      <div class="stat-value" id="totalRecords">0</div>
+      <small>ACTIVITY RECORDS</small>
+      <strong id="totalRecords">—</strong>
     </div>
 
     <div class="stat">
-      <div class="stat-label">LATEST ACTIVITY</div>
-      <div class="stat-value" id="latestActivity" style="font-size:16px">
-        Waiting...
-      </div>
+      <small>LATEST ACTIVITY</small>
+      <strong id="latestActivity" style="font-size:15px">—</strong>
     </div>
 
     <div class="stat">
-      <div class="stat-label">SYSTEM CONNECTION</div>
-      <div class="stat-value" id="connectionStatus"
-           style="font-size:16px;color:#24c78a">
-        Connecting...
-      </div>
+      <small>DATABASE CONNECTION</small>
+      <strong id="connectionStatus" style="font-size:17px;color:var(--green)">
+        Checking...
+      </strong>
     </div>
 
   </section>
 
   <section class="panel">
 
-    <div class="panel-header">
+    <div class="topbar">
       <h2>Administrator Activity History</h2>
-      <span class="status">● Live monitoring</span>
+      <span class="status">● Monitoring</span>
     </div>
 
-    <div class="activity-list" id="activityList">
-      <div class="empty">Loading system activity...</div>
+    <div id="activityList">
+      <div class="empty">Loading activity...</div>
     </div>
 
   </section>
@@ -347,10 +257,14 @@ button:hover { opacity:.85; }
 
 </main>
 
+<!-- IMPORTANT: Load Supabase before authentication -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="auth-guard.js"></script>
 
 <script>
-let activityRefreshTimer = null;
+let adminClient = null;
+let refreshTimer = null;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -362,12 +276,18 @@ function escapeHTML(value) {
   })[char]);
 }
 
+function showMessage(message, type = "") {
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.className = "notice " + type;
+}
+
 function formatDate(value) {
   if (!value) return "Unknown date";
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "Unknown date";
+  if (isNaN(date.getTime())) return "Unknown date";
 
   return date.toLocaleString("en-KE", {
     timeZone:"Africa/Nairobi",
@@ -376,12 +296,11 @@ function formatDate(value) {
     year:"numeric",
     hour:"2-digit",
     minute:"2-digit",
-    second:"2-digit",
     hour12:true
   });
 }
 
-function getActivityIcon(module) {
+function getIcon(module) {
   const icons = {
     Authentication:"🔐",
     Programmes:"📺",
@@ -394,22 +313,39 @@ function getActivityIcon(module) {
   return icons[module] || "⚙️";
 }
 
+function waitForAdmin() {
+  return new Promise((resolve, reject) => {
+    const started = Date.now();
+
+    const check = () => {
+      if (window.TLTV_ADMIN?.supabase) {
+        resolve(window.TLTV_ADMIN.supabase);
+        return;
+      }
+
+      if (Date.now() - started > 30000) {
+        reject(new Error("Administrator authentication timed out. Please log in again."));
+        return;
+      }
+
+      setTimeout(check, 200);
+    };
+
+    check();
+  });
+}
+
 async function loadSystemActivity() {
   const list = document.getElementById("activityList");
-  const button = document.getElementById("refreshBtn");
-  const admin = window.TLTV_ADMIN;
+  const button = document.getElementById("refreshButton");
 
-  if (!admin || !admin.supabase) {
-    document.getElementById("connectionStatus").textContent =
-      "Waiting for login";
-    return;
-  }
+  if (!adminClient) return;
 
   button.disabled = true;
   button.textContent = "Loading...";
 
   try {
-    const { data, error } = await admin.supabase
+    const { data, error } = await adminClient
       .from("tltv_activity_logs")
       .select("actor_email, action, module, details, created_at")
       .order("created_at", { ascending:false })
@@ -417,16 +353,14 @@ async function loadSystemActivity() {
 
     if (error) throw error;
 
-    document.getElementById("connectionStatus").textContent =
-      "Connected";
+    document.getElementById("connectionStatus").textContent = "Connected";
+    document.getElementById("totalRecords").textContent = data.length;
 
-    document.getElementById("totalRecords").textContent =
-      data.length;
+    showMessage("System activity loaded successfully.");
 
     if (!data.length) {
-      document.getElementById("latestActivity").textContent = "None yet";
-      list.innerHTML =
-        '<div class="empty">No activity records have been recorded yet.</div>';
+      document.getElementById("latestActivity").textContent = "None";
+      list.innerHTML = '<div class="empty">No activity records found.</div>';
       return;
     }
 
@@ -435,15 +369,12 @@ async function loadSystemActivity() {
 
     list.innerHTML = data.map(item => {
       const details = item.details || {};
-      const extra = details.title
-        ? " · " + escapeHTML(details.title)
-        : "";
 
       return `
         <div class="activity">
 
           <div class="activity-icon">
-            ${getActivityIcon(item.module)}
+            ${getIcon(item.module)}
           </div>
 
           <div class="activity-content">
@@ -456,7 +387,7 @@ async function loadSystemActivity() {
               Administrator: ${escapeHTML(item.actor_email || "Unknown")}
               <br>
               Date: ${escapeHTML(formatDate(item.created_at))}
-              ${extra}
+              ${details.title ? `<br>Title: ${escapeHTML(details.title)}` : ""}
             </div>
 
             <span class="module">
@@ -472,15 +403,13 @@ async function loadSystemActivity() {
   } catch (error) {
     console.error("Activity loading error:", error);
 
-    document.getElementById("connectionStatus").textContent =
-      "Connection error";
+    document.getElementById("connectionStatus").textContent = "Error";
+
+    showMessage("Could not load system activity: " + error.message, "error");
 
     list.innerHTML = `
       <div class="error">
-        Unable to load system activity.
-        Please refresh or check your administrator permissions.
-        <br><br>
-        ${escapeHTML(error.message || "Unknown error")}
+        ${escapeHTML(error.message)}
       </div>
     `;
 
@@ -490,18 +419,32 @@ async function loadSystemActivity() {
   }
 }
 
-window.addEventListener("tltv-admin-ready", () => {
-  loadSystemActivity();
+document.getElementById("refreshButton")
+  .addEventListener("click", loadSystemActivity);
 
-  if (activityRefreshTimer) {
-    clearInterval(activityRefreshTimer);
+(async function initialise() {
+  try {
+    adminClient = await waitForAdmin();
+
+    document.body.classList.add("ready");
+
+    await loadSystemActivity();
+
+    if (refreshTimer) clearInterval(refreshTimer);
+
+    refreshTimer = setInterval(loadSystemActivity, 30000);
+
+  } catch (error) {
+    console.error("Activity page initialisation error:", error);
+
+    document.body.classList.add("ready");
+
+    showMessage(error.message, "error");
+
+    document.getElementById("connectionStatus").textContent = "Unavailable";
   }
-
-  activityRefreshTimer = setInterval(loadSystemActivity, 30000);
-});
+})();
 </script>
-
-<script src="auth-guard.js"></script>
 
 </body>
 </html>
