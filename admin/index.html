@@ -479,6 +479,97 @@ h1 {
 
 </section>
 <!-- END LIVE BROADCAST CONTROL CENTRE -->
+  /* =====================================
+   DATABASE SYSTEM ACTIVITY LOG
+===================================== */
+
+async function loadSystemActivity() {
+
+  const container = document.getElementById("system-activity");
+
+  if (!container) return;
+
+  const client = window.TLTV_ADMIN?.supabase;
+
+  if (!client) {
+    container.innerHTML = `
+      <div class="program">
+        <span>Administrator connection unavailable</span>
+        <span class="red">ERROR</span>
+      </div>
+    `;
+    return;
+  }
+
+  try {
+
+    const { data, error } = await client
+      .from("tltv_activity_logs")
+      .select("actor_email, action, module, details, created_at")
+      .order("created_at", { ascending: false })
+      .limit(10);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      container.innerHTML = `
+        <div class="program">
+          <span>No activity records found.</span>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = "";
+
+    data.forEach(record => {
+
+      const item = document.createElement("div");
+      item.className = "program-details";
+
+      const heading = document.createElement("div");
+      heading.className = "program-heading";
+
+      const action = document.createElement("strong");
+      action.textContent = record.action || "System activity";
+
+      const module = document.createElement("span");
+      module.className = "blue";
+      module.textContent = record.module || "System";
+
+      heading.append(action, module);
+
+      const actor = document.createElement("div");
+      actor.className = "muted";
+      actor.style.marginTop = "7px";
+      actor.textContent = record.actor_email || "Unknown administrator";
+
+      const timestamp = document.createElement("div");
+      timestamp.className = "muted";
+      timestamp.style.marginTop = "5px";
+
+      timestamp.textContent = new Date(
+        record.created_at
+      ).toLocaleString();
+
+      item.append(heading, actor, timestamp);
+
+      container.appendChild(item);
+
+    });
+
+  } catch (error) {
+
+    console.error("System activity loading error:", error);
+
+    container.innerHTML = `
+      <div class="error-message">
+        Unable to load system activity: ${escapeProgrammeText(error.message)}
+      </div>
+    `;
+
+  }
+}
 <!-- TL TV DIGITAL ANALYTICS -->
 <section class="section" id="analytics">
 
@@ -1149,6 +1240,9 @@ window.addEventListener(
   "tltv-admin-ready",
   initializeTLTVAnalytics
 );
+  window.addEventListener("tltv-admin-ready", () => {
+  loadSystemActivity();
+});
   /* =====================================
    TL TV AUTOMATIC BROADCAST STATUS
 ===================================== */
