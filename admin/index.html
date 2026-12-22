@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080e1a">
-
 <title>TL TV Digital | Admin Control</title>
 
 <style>
@@ -30,10 +29,7 @@ body {
   font-family:Arial,sans-serif;
 }
 
-.layout {
-  display:flex;
-  min-height:100vh;
-}
+.layout { display:flex; min-height:100vh; }
 
 .sidebar {
   width:250px;
@@ -43,12 +39,7 @@ body {
   flex-shrink:0;
 }
 
-.brand {
-  font-size:21px;
-  font-weight:800;
-  margin-bottom:5px;
-}
-
+.brand { font-size:21px; font-weight:800; margin-bottom:5px; }
 .brand span { color:var(--red); }
 
 .sub {
@@ -79,15 +70,9 @@ body {
   color:white;
 }
 
-.nav a.active {
-  border-left:3px solid var(--red);
-}
+.nav a.active { border-left:3px solid var(--red); }
 
-.main {
-  flex:1;
-  min-width:0;
-  padding:28px;
-}
+.main { flex:1; min-width:0; padding:28px; }
 
 .top {
   display:flex;
@@ -97,15 +82,9 @@ body {
   margin-bottom:30px;
 }
 
-h1 {
-  font-size:25px;
-  margin:0 0 7px;
-}
+h1 { font-size:25px; margin:0 0 7px; }
 
-.muted {
-  color:var(--muted);
-  font-size:13px;
-}
+.muted { color:var(--muted); font-size:13px; }
 
 .status {
   background:#123b30;
@@ -142,10 +121,7 @@ h1 {
 
 .section { margin-top:25px; }
 
-.section h2 {
-  font-size:16px;
-  margin-bottom:14px;
-}
+.section h2 { font-size:16px; margin-bottom:14px; }
 
 .grid {
   display:grid;
@@ -161,19 +137,8 @@ h1 {
   min-width:0;
 }
 
-.live-screen {
-  background:linear-gradient(135deg,#101d32,#172d4b);
-  border-radius:9px;
-  padding:35px 15px;
-  text-align:center;
-}
-
-.live-screen h2 {
-  font-size:25px;
-  letter-spacing:3px;
-}
-
 .btn {
+  display:inline-block;
   border:0;
   border-radius:7px;
   padding:11px 17px;
@@ -181,18 +146,11 @@ h1 {
   color:white;
   cursor:pointer;
   font-weight:600;
+  text-decoration:none;
+  font-size:13px;
 }
 
 .btn:hover { opacity:.85; }
-
-.btn.redbtn { background:var(--red); }
-
-.actions {
-  display:flex;
-  gap:9px;
-  flex-wrap:wrap;
-  margin-top:18px;
-}
 
 .program {
   display:flex;
@@ -209,9 +167,7 @@ h1 {
 }
 
 .program-details:last-child,
-.program:last-child {
-  border-bottom:0;
-}
+.program:last-child { border-bottom:0; }
 
 .program-heading {
   display:flex;
@@ -229,69 +185,7 @@ h1 {
   margin-top:10px;
   font-size:12px;
 }
-/* NEWS MANAGEMENT */
 
-#news label {
-  display:block;
-  color:var(--muted);
-  font-size:12px;
-  margin:16px 0 7px;
-}
-
-#news input,
-#news select,
-#news textarea {
-  display:block;
-  width:100%;
-  padding:12px;
-  background:#0c1525;
-  border:1px solid var(--border);
-  border-radius:7px;
-  color:white;
-  font-family:Arial,sans-serif;
-  font-size:13px;
-  outline:none;
-}
-
-#news input:focus,
-#news select:focus,
-#news textarea:focus {
-  border-color:var(--blue);
-}
-
-#news textarea {
-  resize:vertical;
-  line-height:1.6;
-}
-
-.news-item {
-  padding:16px 0;
-  border-bottom:1px solid var(--border);
-}
-
-.news-item:last-child {
-  border-bottom:0;
-}
-
-.news-item h3 {
-  font-size:14px;
-  margin:0 0 7px;
-}
-
-.news-actions {
-  display:flex;
-  gap:8px;
-  margin-top:12px;
-}
-
-.news-actions button {
-  padding:8px 12px;
-  font-size:12px;
-}
-
-.btn.delete-btn {
-  background:#9d2637;
-}
 .error-message {
   color:#ff586b;
   font-size:13px;
@@ -320,7 +214,6 @@ h1 {
   }
 
   .sidebar.open { display:block; }
-
   .main { padding:18px; }
 
   .menu {
@@ -333,13 +226,9 @@ h1 {
   }
 
   .top { align-items:flex-start; }
-
   h1 { font-size:20px; }
-
   .cards { gap:9px; }
-
   .card { padding:14px; }
-
   .number { font-size:22px; }
 }
 </style>
@@ -380,20 +269,16 @@ h1 {
 <main class="main">
 
 <header class="top">
-
   <div>
     <button class="menu" onclick="toggleMenu()">☰</button>
-
     <h1>Control Centre</h1>
-
-    <div class="muted">
-      Welcome to TL TV Digital administration.
-    </div>
+    <div class="muted">Welcome to TL TV Digital administration.</div>
   </div>
 
   <div class="status">● SYSTEM ONLINE</div>
-
 </header>
+
+<!-- OVERVIEW CARDS -->
 
 <div class="cards">
 
@@ -418,40 +303,41 @@ h1 {
   </div>
 
 </div>
-  <div class="panel" style="margin-top:20px">
-  <h2>UPCOMING PROGRAMMES</h2>
-  <div id="upcoming-programmes-list">
-    <div class="program">Loading programmes...</div>
+
+<!-- UPCOMING PROGRAMMES -->
+
+<section class="section">
+  <div class="panel">
+    <h2>UPCOMING PROGRAMMES</h2>
+
+    <div id="upcoming-programmes-list">
+      <div class="program">Loading programmes...</div>
+    </div>
+
+    <a href="programmes.html" class="btn">Manage Programmes</a>
   </div>
-  <a href="programmes.html" class="btn">
-    Manage Programmes
-  </a>
-</div>
-  <!-- TL TV LIVE BROADCAST CONTROL CENTRE -->
+</section>
+
+<!-- LIVE BROADCAST CONTROL CENTRE -->
+
 <section class="section" id="broadcast">
 
   <h2>LIVE BROADCAST CONTROL CENTRE</h2>
 
- <div class="panel">
+  <div class="panel">
 
-  <h2>SYSTEM ACTIVITY</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap">
 
-  <p class="muted">
-    Recent administrator actions across TL TV Digital.
-  </p>
+      <div>
+        <h2>TL TV LIVE STATUS</h2>
+        <p class="muted">Automatic broadcast monitoring through Cloudflare.</p>
+      </div>
 
-  <div id="system-activity">
-    <div class="program">
-      <span>Loading activity records...</span>
-      <span class="blue">WAIT</span>
+      <div class="number red" id="broadcast-control-status">
+        CHECKING...
+      </div>
+
     </div>
-  </div>
-
-  <button class="btn" onclick="loadSystemActivity()" style="margin-top:15px">
-    Refresh Activity
-  </button>
-
-</div>
 
     <div class="program">
       <span>Broadcast connection</span>
@@ -463,7 +349,7 @@ h1 {
       <strong id="broadcast-control-updated">Waiting...</strong>
     </div>
 
-    <div class="actions" style="margin-top:18px">
+    <div class="actions" style="margin-top:18px;display:flex;gap:9px;flex-wrap:wrap">
 
       <button class="btn" onclick="loadTLTVBroadcastStatus()">
         Refresh Broadcast Status
@@ -478,9 +364,9 @@ h1 {
   </div>
 
 </section>
-<!-- END LIVE BROADCAST CONTROL CENTRE -->
- 
-<!-- TL TV DIGITAL ANALYTICS -->
+
+<!-- ANALYTICS -->
+
 <section class="section" id="analytics">
 
   <h2>ANALYTICS & DASHBOARD STATISTICS</h2>
@@ -515,6 +401,8 @@ h1 {
 
   <div class="section grid">
 
+    <!-- VIEWER STATISTICS -->
+
     <div class="panel">
 
       <h2>VIEWER STATISTICS</h2>
@@ -545,32 +433,32 @@ h1 {
 
     </div>
 
+    <!-- DATABASE SYSTEM ACTIVITY -->
+
     <div class="panel">
 
       <h2>SYSTEM ACTIVITY</h2>
 
+      <p class="muted">
+        Recent administrator actions across TL TV Digital.
+      </p>
+
       <div id="system-activity">
-
         <div class="program">
-          <span>Analytics module</span>
-          <span class="blue">Initializing</span>
+          <span>Loading activity records...</span>
+          <span class="blue">WAIT</span>
         </div>
-
       </div>
+
+      <button class="btn" onclick="loadSystemActivity()" style="margin-top:15px">
+        Refresh Activity
+      </button>
 
     </div>
 
   </div>
 
 </section>
-<!-- END TL TV DIGITAL ANALYTICS -->
-<!-- NEWS MANAGEMENT -->
-
-<section class="section grid">
-
-  <div class="panel" id="analytics">
-
-   
 
 <div class="footer">
   TL TV DIGITAL · ADMINISTRATION · © 2026
@@ -579,25 +467,20 @@ h1 {
 </main>
 </div>
 
-<!-- SUPABASE LIBRARY FIRST -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- SUPABASE LIBRARY -->
 
-<!-- CONFIGURATION SECOND -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 
 <script>
 
-/* =====================================
-   MOBILE MENU
-===================================== */
+/* MOBILE MENU */
 
 function toggleMenu() {
   document.getElementById("sidebar").classList.toggle("open");
 }
 
-/* =====================================
-   HTML SECURITY
-===================================== */
+/* HTML SECURITY */
 
 function escapeProgrammeText(value) {
   return String(value || "").replace(/[&<>"']/g, char => ({
@@ -609,9 +492,7 @@ function escapeProgrammeText(value) {
   })[char]);
 }
 
-/* =====================================
-   TIME SORTING
-===================================== */
+/* TIME SORTING */
 
 function timeToMinutes(time) {
 
@@ -631,29 +512,16 @@ function timeToMinutes(time) {
   return hours * 60 + minutes;
 }
 
-/* =====================================
-   LOAD PROGRAMMES FROM WORKER
-===================================== */
+/* LOAD UPCOMING PROGRAMMES */
 
 async function loadUpcomingProgrammes() {
 
-  const container = document.getElementById(
-    "upcoming-programmes-list"
-  );
-
-  const countElement = document.getElementById(
-    "upcoming-count"
-  );
+  const container = document.getElementById("upcoming-programmes-list");
+  const countElement = document.getElementById("upcoming-count");
 
   if (!container) return;
 
   try {
-
-    container.innerHTML = `
-      <div class="program">
-        <span>Loading programmes...</span>
-      </div>
-    `;
 
     const client = window.TLTV_ADMIN?.supabase;
 
@@ -661,10 +529,7 @@ async function loadUpcomingProgrammes() {
       throw new Error("Administrator authentication is not ready.");
     }
 
-    const {
-      data,
-      error
-    } = await client.auth.getSession();
+    const { data, error } = await client.auth.getSession();
 
     if (error) throw error;
 
@@ -674,25 +539,22 @@ async function loadUpcomingProgrammes() {
       throw new Error("Your login session has expired. Please log in again.");
     }
 
-const response = await fetch(
-  window.TLTV_CONFIG.API_BASE_URL + "/api/programmes",
-  {
-    method: "GET",
-    headers: {
-      "Authorization": "Bearer " + token,
-      "Accept": "application/json"
-    },
-    cache: "no-store"
-  }
-);
+    const response = await fetch(
+      window.TLTV_CONFIG.API_BASE_URL + "/api/programmes",
+      {
+        method:"GET",
+        headers:{
+          "Authorization":"Bearer " + token,
+          "Accept":"application/json"
+        },
+        cache:"no-store"
+      }
+    );
 
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        result.error ||
-        "Programme API returned HTTP " + response.status
-      );
+      throw new Error(result.error || "Programme API returned HTTP " + response.status);
     }
 
     const programmes = Array.isArray(result)
@@ -712,16 +574,11 @@ const response = await fetch(
     );
 
     const days = [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-      "Sunday"
+      "Monday","Tuesday","Wednesday","Thursday",
+      "Friday","Saturday","Sunday"
     ];
 
-    active.sort((a, b) => {
+    active.sort((a,b) => {
 
       const dayA = days.indexOf(a.day);
       const dayB = days.indexOf(b.day);
@@ -741,11 +598,7 @@ const response = await fetch(
     }
 
     if (!active.length) {
-      container.innerHTML = `
-        <div class="program">
-          No active programmes found.
-        </div>
-      `;
+      container.innerHTML = '<div class="program">No active programmes found.</div>';
       return;
     }
 
@@ -754,13 +607,8 @@ const response = await fetch(
       <div class="program-details">
 
         <div class="program-heading">
-
-          <strong>
-            ${escapeProgrammeText(p.title)}
-          </strong>
-
+          <strong>${escapeProgrammeText(p.title)}</strong>
           <span class="green">ACTIVE</span>
-
         </div>
 
         <div class="muted" style="margin-top:7px">
@@ -768,17 +616,13 @@ const response = await fetch(
         </div>
 
         <div class="program-time">
-
-          <span>
-            ${escapeProgrammeText(p.day || "Day pending")}
-          </span>
+          <span>${escapeProgrammeText(p.day || "Day pending")}</span>
 
           <span class="green">
             ${escapeProgrammeText(p.start_time || "--")}
             –
             ${escapeProgrammeText(p.end_time || "--")}
           </span>
-
         </div>
 
       </div>
@@ -789,325 +633,127 @@ const response = await fetch(
 
     console.error("Programme loading error:", error);
 
-    if (countElement) {
-      countElement.textContent = "--";
-    }
+    if (countElement) countElement.textContent = "--";
 
     container.innerHTML = `
-
       <div class="error-message">
-        Unable to load programmes.
+        Unable to load programmes: ${escapeProgrammeText(error.message)}
       </div>
-
-      <div class="muted" style="margin-bottom:12px">
-        ${escapeProgrammeText(error.message)}
-      </div>
-
-      <button class="btn" onclick="loadUpcomingProgrammes()">
-        Try Again
-      </button>
-
+      <button class="btn" onclick="loadUpcomingProgrammes()">Try Again</button>
     `;
 
   }
-
 }
 
-/* =====================================
-   TL TV NEWS API CONNECTION
-===================================== */
+/* DATABASE SYSTEM ACTIVITY LOG */
 
-async function getNewsToken() {
+async function loadSystemActivity() {
+
+  const container = document.getElementById("system-activity");
+
+  if (!container) return;
+
   const client = window.TLTV_ADMIN?.supabase;
 
   if (!client) {
-    throw new Error("Administrator authentication is not ready.");
+    container.innerHTML = `
+      <div class="error-message">
+        Administrator connection unavailable.
+      </div>
+    `;
+    return;
   }
-
-  const { data, error } = await client.auth.getSession();
-
-  if (error) throw error;
-
-  const token = data.session?.access_token;
-
-  if (!token) {
-    throw new Error("Your login session has expired. Please log in again.");
-  }
-
-  return token;
-}
-
-async function newsRequest(endpoint, method = "GET", payload = null) {
-  const token = await getNewsToken();
-
-  const options = {
-    method,
-    headers: {
-      "Authorization": "Bearer " + token,
-      "Accept": "application/json"
-    },
-    cache: "no-store"
-  };
-
-  if (payload !== null) {
-    options.headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(payload);
-  }
-
-  const response = await fetch(
-    window.TLTV_CONFIG.API_BASE_URL + endpoint,
-    options
-  );
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.error || "News API error: " + response.status);
-  }
-
-  return result;
-}
-
-function showNewsMessage(message, isError = false) {
-  const element = document.getElementById("news-message");
-
-  element.textContent = message;
-  element.style.color = isError ? "#ff586b" : "#48dfa7";
-}
-
-async function loadNews() {
-  const container = document.getElementById("news-list");
 
   try {
-    container.innerHTML = '<div class="program">Loading news...</div>';
 
-    const articles = await newsRequest("/api/news");
+    container.innerHTML = `
+      <div class="program">
+        <span>Loading activity records...</span>
+        <span class="blue">WAIT</span>
+      </div>
+    `;
 
-    if (!Array.isArray(articles)) {
-      throw new Error("Invalid news data received.");
-    }
+    const { data, error } = await client
+      .from("tltv_activity_logs")
+      .select("actor_email, action, module, details, created_at")
+      .order("created_at", { ascending:false })
+      .limit(10);
 
-    if (!articles.length) {
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
       container.innerHTML = `
         <div class="program">
-          No news articles found. Create your first article.
+          No activity records found.
         </div>
       `;
       return;
     }
 
-    container.innerHTML = articles.map(article => `
-      <div class="news-item">
+    container.innerHTML = "";
 
-        <h3>${escapeProgrammeText(article.title)}</h3>
+    data.forEach(record => {
 
-        <div class="muted">
-          ${escapeProgrammeText(article.category)}
-          ·
-          ${escapeProgrammeText(article.date)}
-        </div>
+      const item = document.createElement("div");
+      item.className = "program-details";
 
-        <p class="muted">
-          ${escapeProgrammeText(article.summary)}
-        </p>
+      const heading = document.createElement("div");
+      heading.className = "program-heading";
 
-        <div class="news-actions">
+      const action = document.createElement("strong");
+      action.textContent = record.action || "System activity";
 
-          <button class="btn"
-            onclick="editNews('${encodeURIComponent(article.slug)}')">
-            Edit
-          </button>
+      const module = document.createElement("span");
+      module.className = "blue";
+      module.textContent = record.module || "System";
 
-          <button class="btn delete-btn"
-            onclick="deleteNews('${encodeURIComponent(article.slug)}')">
-            Delete
-          </button>
+      heading.append(action, module);
 
-        </div>
+      const actor = document.createElement("div");
+      actor.className = "muted";
+      actor.style.marginTop = "7px";
+      actor.textContent = record.actor_email || "Unknown administrator";
 
-      </div>
-    `).join("");
+      const timestamp = document.createElement("div");
+      timestamp.className = "muted";
+      timestamp.style.marginTop = "5px";
+
+      timestamp.textContent = new Date(
+        record.created_at
+      ).toLocaleString();
+
+      item.append(heading, actor, timestamp);
+      container.appendChild(item);
+
+    });
 
   } catch (error) {
-    console.error("News loading error:", error);
+
+    console.error("System activity loading error:", error);
 
     container.innerHTML = `
       <div class="error-message">
-        Unable to load news articles.
+        Unable to load activity: ${escapeProgrammeText(error.message)}
       </div>
     `;
 
-    showNewsMessage(error.message, true);
   }
 }
 
-function showNewsEditor() {
-  document.getElementById("news-editor").style.display = "block";
-  document.getElementById("news-editor-title").textContent =
-    "CREATE NEWS ARTICLE";
-
-  document.getElementById("news-slug").value = "";
-  document.getElementById("news-title").value = "";
-  document.getElementById("news-category").value = "Kenya";
-  document.getElementById("news-date").value = "";
-  document.getElementById("news-image").value = "";
-  document.getElementById("news-summary").value = "";
-  document.getElementById("news-body").value = "";
-
-  document.getElementById("news-editor").scrollIntoView({
-    behavior: "smooth"
-  });
-}
-
-function hideNewsEditor() {
-  document.getElementById("news-editor").style.display = "none";
-}
-
-async function editNews(encodedSlug) {
-  try {
-    const slug = decodeURIComponent(encodedSlug);
-
-    showNewsMessage("Loading article...");
-
-    const article = await newsRequest(
-      "/api/news/" + encodeURIComponent(slug)
-    );
-
-    document.getElementById("news-editor-title").textContent =
-      "EDIT NEWS ARTICLE";
-
-    document.getElementById("news-slug").value = article.slug;
-    document.getElementById("news-title").value = article.title || "";
-    document.getElementById("news-category").value =
-      article.category || "Kenya";
-    document.getElementById("news-date").value = article.date || "";
-    document.getElementById("news-image").value = article.image || "";
-    document.getElementById("news-summary").value = article.summary || "";
-    document.getElementById("news-body").value = article.body || "";
-
-    document.getElementById("news-editor").style.display = "block";
-
-    document.getElementById("news-editor").scrollIntoView({
-      behavior: "smooth"
-    });
-
-    showNewsMessage("Article loaded successfully.");
-
-  } catch (error) {
-    showNewsMessage(error.message, true);
-  }
-}
-
-async function saveNews() {
-  const slug = document.getElementById("news-slug").value;
-
-  const article = {
-    title: document.getElementById("news-title").value.trim(),
-    category: document.getElementById("news-category").value,
-    date: document.getElementById("news-date").value,
-    image: document.getElementById("news-image").value.trim(),
-    summary: document.getElementById("news-summary").value.trim(),
-    body: document.getElementById("news-body").value
-  };
-
-  if (!article.title) {
-    showNewsMessage("Please enter a headline.", true);
-    return;
-  }
-
-  try {
-    showNewsMessage("Saving article...");
-
-    const result = await newsRequest(
-      slug
-        ? "/api/news/" + encodeURIComponent(slug)
-        : "/api/news",
-      slug ? "PUT" : "POST",
-      article
-    );
-
-    showNewsMessage(result.message || "Article saved successfully.");
-
-    hideNewsEditor();
-
-    await loadNews();
-
-  } catch (error) {
-    showNewsMessage(error.message, true);
-  }
-}
-
-async function deleteNews(encodedSlug) {
-  const slug = decodeURIComponent(encodedSlug);
-
-  if (!confirm("Are you sure you want to permanently delete this article?")) {
-    return;
-  }
-
-  try {
-    showNewsMessage("Deleting article...");
-
-    const result = await newsRequest(
-      "/api/news/" + encodeURIComponent(slug),
-      "DELETE"
-    );
-
-    showNewsMessage(result.message || "Article deleted successfully.");
-
-    await loadNews();
-
-  } catch (error) {
-    showNewsMessage(error.message, true);
-  }
-}
-
-/* =====================================
-   NEWS AUTHENTICATION READY
-===================================== */
-
-function startNewsLoading() {
-  // News is managed on the separate news.html page.
-  // No News loading is required on the main dashboard.
-}
-/* =====================================
-   TL TV DIGITAL ANALYTICS
-===================================== */
-
-function addSystemActivity(message, status = "green") {
-  const container = document.getElementById("system-activity");
-
-  if (!container) return;
-
-  const item = document.createElement("div");
-  item.className = "program";
-
-  const label = document.createElement("span");
-  label.textContent = message;
-
-  const result = document.createElement("span");
-  result.className = status;
-  result.textContent = new Date().toLocaleTimeString();
-
-  item.append(label, result);
-  container.prepend(item);
-
-  while (container.children.length > 8) {
-    container.lastElementChild.remove();
-  }
-}
+/* TL TV DIGITAL ANALYTICS */
 
 async function loadTLTVAnalytics() {
+
   const client = window.TLTV_ADMIN?.supabase;
 
   if (!client) {
-    addSystemActivity("Supabase connection unavailable", "red");
+    console.error("Analytics: administrator connection unavailable.");
     return;
   }
 
   try {
-    const { data, error } = await client.rpc(
-      "tltv_get_analytics"
-    );
+
+    const { data, error } = await client.rpc("tltv_get_analytics");
 
     if (error) throw error;
 
@@ -1118,8 +764,10 @@ async function loadTLTVAnalytics() {
     const live = Number(data.watching_now ?? 0);
     const visitors = Number(data.total_visitors ?? 0);
     const peak = Number(data.peak_viewers ?? 0);
-document.getElementById("overview-viewers").textContent = live;
-document.getElementById("overview-visitors").textContent = visitors;
+
+    document.getElementById("overview-viewers").textContent = live;
+    document.getElementById("overview-visitors").textContent = visitors;
+
     document.getElementById("analytics-live").textContent = live;
     document.getElementById("analytics-visitors").textContent = visitors;
     document.getElementById("analytics-peak").textContent = peak;
@@ -1131,37 +779,22 @@ document.getElementById("overview-visitors").textContent = visitors;
     document.getElementById("analytics-updated").textContent =
       new Date().toLocaleTimeString();
 
-    addSystemActivity("Analytics updated successfully", "green");
-
   } catch (error) {
+
     console.error("TL TV Analytics Error:", error);
 
-    addSystemActivity("Analytics error: " + error.message, "red");
   }
 }
 
-function initializeTLTVAnalytics() {
-  loadTLTVAnalytics();
-
-  setInterval(loadTLTVAnalytics, 15000);
-}
-
-window.addEventListener(
-  "tltv-admin-ready",
-  initializeTLTVAnalytics
-);
-  window.addEventListener("tltv-admin-ready", () => {
-  loadSystemActivity();
-});
-  /* =====================================
-   TL TV AUTOMATIC BROADCAST STATUS
-===================================== */
+/* AUTOMATIC BROADCAST STATUS */
 
 async function loadTLTVBroadcastStatus() {
+
   try {
+
     const response = await fetch(
       `${window.TLTV_CONFIG.API_BASE_URL}/api/live-status`,
-      { cache: "no-store" }
+      { cache:"no-store" }
     );
 
     if (!response.ok) {
@@ -1175,97 +808,105 @@ async function loadTLTVBroadcastStatus() {
       String(data.status || "").toUpperCase() === "LIVE";
 
     const status = isLive ? "LIVE" : "OFFLINE";
+    const color = isLive ? "green" : "red";
+    const currentTime = new Date().toLocaleTimeString();
+
     const controlStatus = document.getElementById("broadcast-control-status");
-const controlConnection = document.getElementById("broadcast-control-connection");
-const controlUpdated = document.getElementById("broadcast-control-updated");
+    const controlConnection = document.getElementById("broadcast-control-connection");
+    const controlUpdated = document.getElementById("broadcast-control-updated");
 
-if (controlStatus) {
-  controlStatus.textContent = status;
-  controlStatus.className = isLive ? "number green" : "number red";
-}
+    if (controlStatus) {
+      controlStatus.textContent = status;
+      controlStatus.className = "number " + color;
+    }
 
-if (controlConnection) {
-  controlConnection.textContent = "Connected to Cloudflare Worker";
-}
+    if (controlConnection) {
+      controlConnection.textContent = "Connected to Cloudflare Worker";
+    }
 
-if (controlUpdated) {
-  controlUpdated.textContent = new Date().toLocaleTimeString();
-}
-const overviewStatus = document.getElementById("overview-broadcast");
+    if (controlUpdated) {
+      controlUpdated.textContent = currentTime;
+    }
 
-if (overviewStatus) {
-  overviewStatus.textContent = status;
-  overviewStatus.className = isLive ? "number green" : "number red";
-}
+    const overviewStatus = document.getElementById("overview-broadcast");
+
+    if (overviewStatus) {
+      overviewStatus.textContent = status;
+      overviewStatus.className = "number " + color;
+    }
+
     const dashboardStatus = document.getElementById("analytics-broadcast");
     const dashboardTime = document.getElementById("analytics-broadcast-time");
 
     if (dashboardStatus) {
       dashboardStatus.textContent = status;
-      dashboardStatus.className = isLive ? "number green" : "number red";
+      dashboardStatus.className = "number " + color;
     }
 
     if (dashboardTime) {
-      dashboardTime.textContent =
-        "Last checked: " + new Date().toLocaleTimeString();
+      dashboardTime.textContent = "Last checked: " + currentTime;
     }
 
-    addSystemActivity(
-      "Broadcast status: " + status,
-      isLive ? "green" : "red"
-    );
-
   } catch (error) {
+
     console.error("Broadcast status error:", error);
 
+    const controlStatus = document.getElementById("broadcast-control-status");
+    const controlConnection = document.getElementById("broadcast-control-connection");
+    const controlUpdated = document.getElementById("broadcast-control-updated");
+
+    if (controlStatus) {
+      controlStatus.textContent = "UNKNOWN";
+      controlStatus.className = "number red";
+    }
+
+    if (controlConnection) {
+      controlConnection.textContent = "Connection failed";
+    }
+
+    if (controlUpdated) {
+      controlUpdated.textContent = "Unable to check status";
+    }
+
+    const overviewStatus = document.getElementById("overview-broadcast");
     const dashboardStatus = document.getElementById("analytics-broadcast");
     const dashboardTime = document.getElementById("analytics-broadcast-time");
 
-    if (dashboardStatus) dashboardStatus.textContent = "UNKNOWN";
-    const controlStatus = document.getElementById("broadcast-control-status");
-const controlConnection = document.getElementById("broadcast-control-connection");
-const controlUpdated = document.getElementById("broadcast-control-updated");
+    if (overviewStatus) {
+      overviewStatus.textContent = "UNKNOWN";
+      overviewStatus.className = "number red";
+    }
 
-if (controlStatus) {
-  controlStatus.textContent = "UNKNOWN";
-  controlStatus.className = "number red";
-}
+    if (dashboardStatus) {
+      dashboardStatus.textContent = "UNKNOWN";
+      dashboardStatus.className = "number red";
+    }
 
-if (controlConnection) {
-  controlConnection.textContent = "Connection failed";
-}
+    if (dashboardTime) {
+      dashboardTime.textContent = "Connection error";
+    }
 
-if (controlUpdated) {
-  controlUpdated.textContent = "Unable to check status";
-}
-    if (dashboardTime) dashboardTime.textContent = "Connection error";
-
-    addSystemActivity("Broadcast status connection failed", "red");
   }
 }
+
+/* AUTHENTICATION READY */
 
 window.addEventListener("tltv-admin-ready", () => {
+
+  loadUpcomingProgrammes();
+  loadTLTVAnalytics();
   loadTLTVBroadcastStatus();
+  loadSystemActivity();
+
+  // Refresh statistics and broadcast status every 15 seconds.
+  setInterval(loadTLTVAnalytics, 15000);
   setInterval(loadTLTVBroadcastStatus, 15000);
+
+  // Refresh database activity every 30 seconds.
+  setInterval(loadSystemActivity, 30000);
+
 });
-  /* =====================================
-   PROGRAMME LOADING STARTUP
-===================================== */
 
-function startProgrammeLoading() {
-  addSystemActivity("Starting programme loading...", "green");
-
-  if (window.TLTV_ADMIN?.supabase) {
-    loadUpcomingProgrammes();
-  } else {
-    addSystemActivity("Supabase not ready for programmes", "red");
-  }
-}
-
-window.addEventListener(
-  "tltv-admin-ready",
-  startProgrammeLoading
-);
 </script>
 
 <!-- AUTHENTICATION LAST -->
