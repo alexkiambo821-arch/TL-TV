@@ -786,42 +786,69 @@ chatForm.addEventListener("submit", async (event) => {
 
   <!-- YOUTUBE BROADCAST -->
 
-<section class="broadcast-section">
+
+<!-- TL TV YOUTUBE LIVE BROADCAST -->
+
+<section class="broadcast-section" id="youtube-broadcast">
 
   <div class="section-heading">
     <h2>YouTube Broadcasting</h2>
+
     <span class="status">
       <span class="status-dot"></span>
-      OFF AIR
+      YOUTUBE LIVE
     </span>
   </div>
 
   <div class="broadcast-player">
 
-    <div class="standby-screen">
-      <div class="standby-content">
-        <div class="standby-logo">TL <span>TV</span></div>
-        <span class="off-air">BROADCAST STANDBY</span>
-        <h3>YOUR SCREEN. YOUR STORIES.</h3>
-        <p>Our next broadcast will appear here.</p>
-      </div>
+    <div class="youtube-live-container">
+      <iframe
+        src="https://www.youtube.com/embed/fyW1YXhroIU"
+        title="TL TV YouTube Live Broadcast"
+        loading="lazy"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
     </div>
 
     <div class="player-info">
       <div>
-        <strong>TL TV | YouTube Live</strong>
-        <p>News, documentaries, interviews and special events.</p>
+        <strong>THE LIGHT TV NAKURU | YOUTUBE LIVE</strong>
+        <p>Watch TL TV broadcasts, news, interviews and special events.</p>
       </div>
 
       <a class="channel-button"
-         href="https://www.youtube.com/@TLTELEVISIONNAKURU"
-         target="_blank" rel="noopener noreferrer">
-        VISIT YOUTUBE ↗
+         href="https://www.youtube.com/@TLTELEVISIONNAKURU/live"
+         target="_blank"
+         rel="noopener noreferrer">
+        WATCH ON YOUTUBE ↗
       </a>
     </div>
 
   </div>
+
 </section>
+
+<style>
+.youtube-live-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #05070d;
+  overflow: hidden;
+}
+
+.youtube-live-container iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+</style>
+
 
 <!-- TL TV WEEKLY PROGRAMME SCHEDULE -->
 
