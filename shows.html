@@ -2,555 +2,317 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080c18">
-  <meta name="description" content="Explore TL TV shows — entertainment, music, conversations and stories.">
-  <title>Shows | TL TV — TWANGAA</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080c18">
+<meta name="description" content="Explore TL TV shows, programmes, videos and broadcasts.">
+<title>Shows | TL TV — TWANGAA</title>
+<link rel="stylesheet" href="style.css">
 
-  <style>
-    .shows-page {
-      color: #f5f7ff;
-      padding-bottom: 40px;
-    }
+<style>
+.shows-page{color:#f5f7ff;padding-bottom:40px}
+.shows-hero{position:relative;overflow:hidden;padding:clamp(40px,8vw,90px) 24px;text-align:left;background:radial-gradient(ellipse at 90% 10%,#1748a766,transparent 45%),radial-gradient(ellipse at 5% 100%,#e8294d44,transparent 45%),linear-gradient(135deg,#10152b,#090d1a 65%,#171026);border:1px solid #ffffff12;border-radius:22px;margin:28px 0 40px}
+.shows-hero::after{content:"TL";position:absolute;right:-10px;bottom:-65px;font-size:clamp(180px,30vw,360px);font-weight:900;line-height:1;color:#ffffff06;pointer-events:none}
+.shows-eyebrow{color:#ff526b;font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+.shows-hero h1{position:relative;z-index:1;max-width:750px;margin:16px 0;font-size:clamp(38px,7vw,76px);line-height:1.04;letter-spacing:-2px}
+.shows-hero h1 span{display:block;color:#ff405c}
+.shows-hero>p:not(.shows-eyebrow){position:relative;z-index:1;max-width:520px;color:#b9c3dc;line-height:1.8}
+.shows-section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:35px 0 20px}
+.shows-section-heading h2{margin:0;font-size:clamp(24px,4vw,34px)}
+.shows-section-heading p{margin:7px 0 0;color:#9da9c4;font-size:14px}
+.shows-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:20px 0 45px}
+.show-card{min-width:0;overflow:hidden;background:linear-gradient(160deg,#111a30,#0c1120);border:1px solid #ffffff13;border-radius:18px;transition:transform .2s ease,border-color .2s ease}
+.show-card:hover{transform:translateY(-4px);border-color:#4266a8}
+.show-art{position:relative;min-height:190px;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
+.show-art::before,.show-art::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(2px)}
+.show-art::before{width:190px;height:190px;top:-85px;right:-45px;background:#ffffff15}
+.show-art::after{width:150px;height:150px;bottom:-100px;left:-30px;background:#ffffff12}
+.show-symbol{font-size:clamp(58px,8vw,86px);filter:drop-shadow(0 8px 25px #0008)}
+.show-number{position:absolute;right:16px;bottom:10px;color:#ffffff70;font-size:11px;font-weight:800;letter-spacing:2px}
+.art-unplugged{background:radial-gradient(circle at 50% 40%,#713043,transparent 55%),linear-gradient(135deg,#220e20,#101a36)}
+.art-screentime{background:radial-gradient(circle at 50% 40%,#174f9b,transparent 55%),linear-gradient(135deg,#10172e,#25103c)}
+.art-vibe{background:radial-gradient(circle at 50% 40%,#7135a3,transparent 55%),linear-gradient(135deg,#170e32,#102849)}
+.art-street{background:radial-gradient(circle at 50% 40%,#a94c30,transparent 55%),linear-gradient(135deg,#241526,#11283a)}
+.show-content{padding:22px}
+.show-tag{display:inline-block;padding:6px 10px;border:1px solid #5478bc55;border-radius:30px;background:#182745;color:#a9caff;font-size:11px;font-weight:700;letter-spacing:.5px}
+.show-content h3{margin:14px 0 9px;font-size:clamp(20px,3vw,26px)}
+.show-content p{margin:0;color:#aeb9d0;font-size:14px;line-height:1.8}
+.show-status{display:flex;align-items:center;gap:8px;margin-top:20px;color:#8f9bb7;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.show-status span{width:7px;height:7px;border-radius:50%;background:#ff405c;box-shadow:0 0 10px #ff405c88}
+.shows-cta{position:relative;overflow:hidden;padding:clamp(28px,6vw,55px);border:1px solid #ffffff15;border-radius:20px;background:linear-gradient(110deg,#15182b,#111c35 65%,#241126)}
+.shows-cta h2{margin-top:0;font-size:clamp(25px,4vw,38px)}
+.shows-cta p{max-width:520px;color:#b9c3d8;line-height:1.8}
+.shows-contact-link{display:inline-block;margin-top:12px;padding:13px 20px;border-radius:8px;background:#ff334f;color:white;font-weight:800;text-decoration:none;transition:background .2s ease}
+.shows-contact-link:hover{background:#d91e3a}
+.youtube-section{margin:35px 0 45px}
+.youtube-player{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #ffffff20;border-radius:18px;background:#05070d;box-shadow:0 15px 45px #0005}
+.youtube-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.youtube-gallery{margin-top:32px}
+.youtube-gallery h3{margin-bottom:8px;font-size:24px}
+.youtube-gallery>p{color:#aeb9d0;margin-bottom:18px}
+.youtube-video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.youtube-video-card{position:relative;display:block;overflow:hidden;border:1px solid #ffffff18;border-radius:14px;background:#111a30;color:#f5f7ff;text-decoration:none;transition:transform .2s ease,border-color .2s ease}
+.youtube-video-card:hover{transform:translateY(-4px);border-color:#4266a8}
+.youtube-video-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#080c18}
+.youtube-play{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:48px;height:34px;border-radius:10px;background:#ff334f;color:white}
+.youtube-video-title{display:block;padding:13px;font-weight:700;font-size:14px}
 
-    .shows-hero {
-      position: relative;
-      overflow: hidden;
-      padding: clamp(40px, 8vw, 90px) 24px;
-      text-align: left;
-      background:
-        radial-gradient(ellipse at 90% 10%, #1748a766, transparent 45%),
-        radial-gradient(ellipse at 5% 100%, #e8294d44, transparent 45%),
-        linear-gradient(135deg, #10152b, #090d1a 65%, #171026);
-      border: 1px solid #ffffff12;
-      border-radius: 22px;
-      margin: 28px 0 40px;
-    }
-
-    .shows-hero::after {
-      content: "TL";
-      position: absolute;
-      right: -10px;
-      bottom: -65px;
-      font-size: clamp(180px, 30vw, 360px);
-      font-weight: 900;
-      line-height: 1;
-      color: #ffffff06;
-      pointer-events: none;
-    }
-
-    .shows-eyebrow {
-      color: #ff526b;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-    }
-
-    .shows-hero h1 {
-      position: relative;
-      z-index: 1;
-      max-width: 750px;
-      margin: 16px 0;
-      font-size: clamp(38px, 7vw, 76px);
-      line-height: 1.04;
-      letter-spacing: -2px;
-    }
-
-    .shows-hero h1 span {
-      display: block;
-      color: #ff405c;
-    }
-
-    .shows-hero > p:not(.shows-eyebrow) {
-      position: relative;
-      z-index: 1;
-      max-width: 520px;
-      color: #b9c3dc;
-      line-height: 1.8;
-    }
-
-    .shows-section-heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 16px;
-      margin: 35px 0 20px;
-    }
-
-    .shows-section-heading h2 {
-      margin: 0;
-      font-size: clamp(24px, 4vw, 34px);
-    }
-
-    .shows-section-heading p {
-      margin: 7px 0 0;
-      color: #9da9c4;
-      font-size: 14px;
-    }
-
-    .shows-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px;
-      margin: 20px 0 45px;
-    }
-
-    .show-card {
-      min-width: 0;
-      overflow: hidden;
-      background: linear-gradient(160deg, #111a30, #0c1120);
-      border: 1px solid #ffffff13;
-      border-radius: 18px;
-      transition: transform .2s ease, border-color .2s ease;
-    }
-
-    .show-card:hover {
-      transform: translateY(-4px);
-      border-color: #4266a8;
-    }
-
-    .show-art {
-      position: relative;
-      min-height: 190px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      isolation: isolate;
-    }
-
-    .show-art::before,
-    .show-art::after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      border-radius: 50%;
-      filter: blur(2px);
-    }
-
-    .show-art::before {
-      width: 190px;
-      height: 190px;
-      top: -85px;
-      right: -45px;
-      background: #ffffff15;
-    }
-
-    .show-art::after {
-      width: 150px;
-      height: 150px;
-      bottom: -100px;
-      left: -30px;
-      background: #ffffff12;
-    }
-
-    .show-art .show-symbol {
-      font-size: clamp(58px, 8vw, 86px);
-      filter: drop-shadow(0 8px 25px #0008);
-    }
-
-    .show-art .show-number {
-      position: absolute;
-      right: 16px;
-      bottom: 10px;
-      color: #ffffff70;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 2px;
-    }
-
-    .art-unplugged {
-      background: radial-gradient(circle at 50% 40%, #713043, transparent 55%),
-                  linear-gradient(135deg, #220e20, #101a36);
-    }
-
-    .art-screentime {
-      background: radial-gradient(circle at 50% 40%, #174f9b, transparent 55%),
-                  linear-gradient(135deg, #10172e, #25103c);
-    }
-
-    .art-vibe {
-      background: radial-gradient(circle at 50% 40%, #7135a3, transparent 55%),
-                  linear-gradient(135deg, #170e32, #102849);
-    }
-
-    .art-street {
-      background: radial-gradient(circle at 50% 40%, #a94c30, transparent 55%),
-                  linear-gradient(135deg, #241526, #11283a);
-    }
-
-    .show-content {
-      padding: 22px;
-    }
-
-    .show-tag {
-      display: inline-block;
-      padding: 6px 10px;
-      border: 1px solid #5478bc55;
-      border-radius: 30px;
-      background: #182745;
-      color: #a9caff;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .5px;
-    }
-
-    .show-content h3 {
-      margin: 14px 0 9px;
-      font-size: clamp(20px, 3vw, 26px);
-    }
-
-    .show-content p {
-      margin: 0;
-      color: #aeb9d0;
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    .show-status {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 20px;
-      color: #8f9bb7;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .show-status span {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #ff405c;
-      box-shadow: 0 0 10px #ff405c88;
-    }
-
-    .shows-cta {
-      position: relative;
-      overflow: hidden;
-      padding: clamp(28px, 6vw, 55px);
-      border: 1px solid #ffffff15;
-      border-radius: 20px;
-      background: linear-gradient(110deg, #15182b, #111c35 65%, #241126);
-    }
-
-    .shows-cta h2 {
-      margin-top: 0;
-      font-size: clamp(25px, 4vw, 38px);
-    }
-
-    .shows-cta p {
-      max-width: 520px;
-      color: #b9c3d8;
-      line-height: 1.8;
-    }
-
-    .shows-contact-link {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 13px 20px;
-      border-radius: 8px;
-      background: #ff334f;
-      color: white;
-      font-weight: 800;
-      text-decoration: none;
-      transition: background .2s ease;
-    }
-
-    .shows-contact-link:hover {
-      background: #d91e3a;
-    }
-
-    .youtube-section {
-      margin: 35px 0 45px;
-    }
-
-    .youtube-player {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      overflow: hidden;
-      border: 1px solid #ffffff20;
-      border-radius: 18px;
-      background: #05070d;
-      box-shadow: 0 15px 45px #0005;
-    }
-
-    .youtube-player iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .youtube-gallery {
-      margin-top: 32px;
-    }
-
-    .youtube-gallery h3 {
-      margin-bottom: 8px;
-      font-size: 24px;
-    }
-
-    .youtube-gallery > p {
-      color: #aeb9d0;
-      margin-bottom: 18px;
-    }
-
-    .youtube-video-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .youtube-video-card {
-      position: relative;
-      display: block;
-      overflow: hidden;
-      border: 1px solid #ffffff18;
-      border-radius: 14px;
-      background: #111a30;
-      color: #f5f7ff;
-      text-decoration: none;
-      transition: transform .2s ease, border-color .2s ease;
-    }
-
-    .youtube-video-card:hover {
-      transform: translateY(-4px);
-      border-color: #4266a8;
-    }
-
-    .youtube-video-card img {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      background: #080c18;
-    }
-
-    .youtube-play {
-      position: absolute;
-      top: 28%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      display: grid;
-      place-items: center;
-      width: 48px;
-      height: 34px;
-      border-radius: 10px;
-      background: #ff334f;
-      color: white;
-    }
-
-    .youtube-video-title {
-      display: block;
-      padding: 13px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    @media (max-width: 600px) {
-      .youtube-video-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 600px) {
-      .shows-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-
-      .shows-hero {
-        border-radius: 16px;
-        margin-top: 18px;
-      }
-
-      .shows-hero h1 {
-        letter-spacing: -1px;
-      }
-
-      .show-art {
-        min-height: 175px;
-      }
-
-      .show-content {
-        padding: 19px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .show-card,
-      .shows-contact-link {
-        transition: none;
-      }
-    }
-  </style>
+/* Dynamic video collection */
+.library-section{margin:55px 0}
+.library-heading{margin-bottom:22px}
+.library-heading h2{font-size:clamp(25px,4vw,36px);margin:0}
+.library-heading p{color:#aeb9d0;line-height:1.7}
+.library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.library-card{overflow:hidden;border:1px solid #ffffff18;border-radius:15px;background:linear-gradient(160deg,#111a30,#0c1120);transition:transform .2s,border-color .2s}
+.library-card:hover{transform:translateY(-4px);border-color:#4266a8}
+.library-thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#080c18}
+.library-info{padding:17px}
+.library-category{display:inline-block;background:#182745;border:1px solid #5478bc55;color:#a9caff;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800}
+.library-info h3{font-size:17px;margin:13px 0 8px;overflow-wrap:anywhere}
+.library-info p{font-size:13px;color:#aeb9d0;line-height:1.7;white-space:pre-wrap}
+.library-platform{font-size:11px;color:#8f9bb7;margin-top:12px}
+.library-watch{display:block;margin-top:14px;text-align:center;padding:11px;background:#ff334f;color:white;border-radius:7px;text-decoration:none;font-size:12px;font-weight:800}
+.library-watch:hover{background:#d91e3a}
+.library-message{grid-column:1/-1;padding:30px;text-align:center;border:1px solid #ffffff15;border-radius:12px;background:#111a30;color:#aeb9d0;line-height:1.7}
+.library-message.error{color:#ff9aa8}
+@media(max-width:800px){.library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+.youtube-video-grid,.shows-grid,.library-grid{grid-template-columns:1fr;gap:16px}
+.shows-hero{border-radius:16px;margin-top:18px}
+.shows-hero h1{letter-spacing:-1px}
+.show-art{min-height:175px}
+.show-content{padding:19px}
+}
+@media(prefers-reduced-motion:reduce){.show-card,.shows-contact-link,.library-card,.youtube-video-card{transition:none}}
+</style>
 </head>
 
 <body>
 <header class="topbar">
-  <a class="brand" href="index.html" aria-label="TL TV homepage">
-    <img src="tltv-logo.png" alt="TL TV - Twangaa">
-  </a>
+<a class="brand" href="index.html" aria-label="TL TV homepage">
+<img src="tltv-logo.png" alt="TL TV - Twangaa">
+</a>
 </header>
- <nav class="nav">
-  <a href="index.html">Home</a>
-  <a href="about.html">About</a>
-  <a href="news.html">News</a>
-  <a href="shows.html">Shows</a>
-  <a href="live.html">Live TV</a>
-  <a href="production.html">Production</a>
-  <a href="contact.html">Contact</a>
+
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="about.html">About</a>
+<a href="news.html">News</a>
+<a href="shows.html">Shows</a>
+<a href="live.html">Live TV</a>
+<a href="production.html">Production</a>
+<a href="contact.html">Contact</a>
 </nav>
 
-  <main class="container shows-page">
-    <section class="shows-hero">
-      <p class="shows-eyebrow">TL TV ORIGINALS</p>
-      <h1>Your stories.<span>Your screen.</span></h1>
-      <p>
-        From real conversations to music, culture and life on the streets,
-        discover the programmes bringing fresh perspectives to your screen.
-      </p>
-    </section>
+<main class="container shows-page">
 
-    <div class="shows-section-heading">
-      <div>
-        <h2>Explore our shows</h2>
-        <p>Four different vibes. One home — TL TV.</p>
-      </div>
-    </div>
+<section class="shows-hero">
+<p class="shows-eyebrow">TL TV ORIGINALS</p>
+<h1>Your stories.<span>Your screen.</span></h1>
+<p>From real conversations to music, culture and life on the streets, discover the programmes bringing fresh perspectives to your screen.</p>
+</section>
 
-    <section class="shows-grid" aria-label="TL TV programmes">
-      <article class="show-card">
-        <div class="show-art art-unplugged">
-          <span class="show-symbol" aria-hidden="true">🎙️</span>
-          <span class="show-number">TL ORIGINAL 01</span>
-        </div>
-        <div class="show-content">
-          <span class="show-tag">TALK SHOW</span>
-          <h3>TL Unplugged</h3>
-          <p>Honest conversations, interviews and untold stories from people with something to say.</p>
-          <div class="show-status"><span></span>Programme spotlight</div>
-        </div>
-      </article>
+<div class="shows-section-heading">
+<div>
+<h2>Explore our shows</h2>
+<p>Four different vibes. One home — TL TV.</p>
+</div>
+</div>
 
-      <article class="show-card">
-        <div class="show-art art-screentime">
-          <span class="show-symbol" aria-hidden="true">🎬</span>
-          <span class="show-number">TL ORIGINAL 02</span>
-        </div>
-        <div class="show-content">
-          <span class="show-tag">ENTERTAINMENT</span>
-          <h3>Screen Time</h3>
-          <p>Movies, celebrity stories, entertainment updates and conversations about pop culture.</p>
-          <div class="show-status"><span></span>Entertainment spotlight</div>
-        </div>
-      </article>
+<section class="shows-grid" aria-label="TL TV programmes">
 
-      <article class="show-card">
-        <div class="show-art art-vibe">
-          <span class="show-symbol" aria-hidden="true">🎧</span>
-          <span class="show-number">TL ORIGINAL 03</span>
-        </div>
-        <div class="show-content">
-          <span class="show-tag">MUSIC & CULTURE</span>
-          <h3>Vibe Check</h3>
-          <p>Meet emerging artists, discover new sounds and hear the stories behind the music.</p>
-          <div class="show-status"><span></span>Music spotlight</div>
-        </div>
-      </article>
+<article class="show-card">
+<div class="show-art art-unplugged"><span class="show-symbol">🎙️</span><span class="show-number">TL ORIGINAL 01</span></div>
+<div class="show-content"><span class="show-tag">TALK SHOW</span><h3>TL Unplugged</h3><p>Honest conversations, interviews and untold stories from people with something to say.</p><div class="show-status"><span></span>Programme spotlight</div></div>
+</article>
 
-      <article class="show-card">
-        <div class="show-art art-street">
-          <span class="show-symbol" aria-hidden="true">🌍</span>
-          <span class="show-number">TL ORIGINAL 04</span>
-        </div>
-        <div class="show-content">
-          <span class="show-tag">DOCUMENTARY</span>
-          <h3>Street Stories</h3>
-          <p>Real people, local places and everyday experiences shaping our communities.</p>
-          <div class="show-status"><span></span>Community spotlight</div>
-        </div>
-      </article>
-  
-    </section>
+<article class="show-card">
+<div class="show-art art-screentime"><span class="show-symbol">🎬</span><span class="show-number">TL ORIGINAL 02</span></div>
+<div class="show-content"><span class="show-tag">ENTERTAINMENT</span><h3>Screen Time</h3><p>Movies, celebrity stories, entertainment updates and conversations about pop culture.</p><div class="show-status"><span></span>Entertainment spotlight</div></div>
+</article>
 
-    <!-- TL TV ON YOUTUBE -->
-    <section class="youtube-section">
-      <div class="shows-section-heading">
-        <div>
-          <h2>Watch TL TV</h2>
-          <p>Catch our videos and broadcasts directly from YouTube.</p>
-        </div>
-      </div>
+<article class="show-card">
+<div class="show-art art-vibe"><span class="show-symbol">🎧</span><span class="show-number">TL ORIGINAL 03</span></div>
+<div class="show-content"><span class="show-tag">MUSIC & CULTURE</span><h3>Vibe Check</h3><p>Meet emerging artists, discover new sounds and hear the stories behind the music.</p><div class="show-status"><span></span>Music spotlight</div></div>
+</article>
 
-      <div class="youtube-player">
-        <iframe
-          src="https://www.youtube.com/embed/C1iQ0pNcu1k"
-          title="TL TV YouTube video"
-          loading="lazy"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen>
-        </iframe>
-      </div>
+<article class="show-card">
+<div class="show-art art-street"><span class="show-symbol">🌍</span><span class="show-number">TL ORIGINAL 04</span></div>
+<div class="show-content"><span class="show-tag">DOCUMENTARY</span><h3>Street Stories</h3><p>Real people, local places and everyday experiences shaping our communities.</p><div class="show-status"><span></span>Community spotlight</div></div>
+</article>
 
-      <a
-        class="shows-contact-link"
-        href="https://www.youtube.com/@TLTELEVISIONNAKURU"
-        target="_blank"
-        rel="noopener noreferrer">
-        Visit TL TV on YouTube ↗
-      </a>
-    </section>
+</section>
 
-      <div class="youtube-gallery">
-        <h3>More from TL TV</h3>
-        <p>Watch more broadcasts, stories and moments from TL TV.</p>
+<!-- Existing YouTube player -->
+<section class="youtube-section">
+<div class="shows-section-heading">
+<div>
+<h2>Watch TL TV</h2>
+<p>Catch our videos and broadcasts directly from YouTube.</p>
+</div>
+</div>
 
-        <div class="youtube-video-grid">
-          <a class="youtube-video-card"
-             href="https://www.youtube.com/watch?v=1LIaOtQBzCE"
-             target="_blank" rel="noopener noreferrer">
-            <img src="https://img.youtube.com/vi/1LIaOtQBzCE/hqdefault.jpg"
-                 alt="Watch TL TV video 1" loading="lazy">
-            <span class="youtube-play">▶</span>
-            <span class="youtube-video-title">TL TV Broadcast 01</span>
-          </a>
+<div class="youtube-player">
+<iframe src="https://www.youtube.com/embed/C1iQ0pNcu1k"
+title="TL TV YouTube video" loading="lazy"
+allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
 
-          <a class="youtube-video-card"
-             href="https://www.youtube.com/watch?v=VRfNtL7WUCI"
-             target="_blank" rel="noopener noreferrer">
-            <img src="https://img.youtube.com/vi/VRfNtL7WUCI/hqdefault.jpg"
-                 alt="Watch TL TV video 2" loading="lazy">
-            <span class="youtube-play">▶</span>
-            <span class="youtube-video-title">TL TV Broadcast 02</span>
-          </a>
+<a class="shows-contact-link" href="https://www.youtube.com/@TLTELEVISIONNAKURU" target="_blank" rel="noopener noreferrer">Visit TL TV on YouTube ↗</a>
 
-          <a class="youtube-video-card"
-             href="https://www.youtube.com/watch?v=izdACrNIMt8"
-             target="_blank" rel="noopener noreferrer">
-            <img src="https://img.youtube.com/vi/izdACrNIMt8/hqdefault.jpg"
-                 alt="Watch TL TV video 3" loading="lazy">
-            <span class="youtube-play">▶</span>
-            <span class="youtube-video-title">TL TV Broadcast 03</span>
-          </a>
-        </div>
-      </div>
+<div class="youtube-gallery">
+<h3>More from TL TV</h3>
+<p>Watch more broadcasts, stories and moments from TL TV.</p>
 
-    <section class="shows-cta">
+<div class="youtube-video-grid">
+<a class="youtube-video-card" href="https://www.youtube.com/watch?v=1LIaOtQBzCE" target="_blank" rel="noopener noreferrer">
+<img src="https://img.youtube.com/vi/1LIaOtQBzCE/hqdefault.jpg" alt="TL TV Broadcast 01" loading="lazy">
+<span class="youtube-play">▶</span><span class="youtube-video-title">TL TV Broadcast 01</span>
+</a>
 
-  </main>
+<a class="youtube-video-card" href="https://www.youtube.com/watch?v=VRfNtL7WUCI" target="_blank" rel="noopener noreferrer">
+<img src="https://img.youtube.com/vi/VRfNtL7WUCI/hqdefault.jpg" alt="TL TV Broadcast 02" loading="lazy">
+<span class="youtube-play">▶</span><span class="youtube-video-title">TL TV Broadcast 02</span>
+</a>
 
-  <footer>
-    <p>© 2026 TL TV · TWANGAA</p>
-  </footer>
+<a class="youtube-video-card" href="https://www.youtube.com/watch?v=izdACrNIMt8" target="_blank" rel="noopener noreferrer">
+<img src="https://img.youtube.com/vi/izdACrNIMt8/hqdefault.jpg" alt="TL TV Broadcast 03" loading="lazy">
+<span class="youtube-play">▶</span><span class="youtube-video-title">TL TV Broadcast 03</span>
+</a>
+</div>
+</div>
+</section>
+
+<!-- Automatically loaded published videos -->
+<section class="library-section" id="video-library">
+<div class="shows-section-heading library-heading">
+<div>
+<h2>TL TV Video Collection</h2>
+<p>Discover more broadcasts, programmes, events and stories from TL TV.</p>
+</div>
+</div>
+
+<div class="library-grid" id="publicVideoGrid">
+<div class="library-message">Loading videos from TL TV...</div>
+</div>
+</section>
+
+<section class="shows-cta">
+<h2>Have a story to tell?</h2>
+<p>Work with TL TV to share your story, showcase your talent or bring your next production to life.</p>
+<a class="shows-contact-link" href="contact.html">Contact TL TV ↗</a>
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 TL TV · TWANGAA</p>
+</footer>
+
+<!-- Public Supabase connection -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin/config.js"></script>
+
+<script>
+(function() {
+"use strict";
+
+const grid = document.getElementById("publicVideoGrid");
+
+function escapeHTML(value) {
+return String(value ?? "").replace(/[&<>"']/g, char => ({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+})[char]);
+}
+
+function getVideoThumbnail(video) {
+if (video.thumbnail_url) return video.thumbnail_url;
+
+try {
+const url = new URL(video.video_url);
+const host = url.hostname.toLowerCase();
+
+if (host === "youtu.be" || host === "www.youtu.be") {
+const id = url.pathname.split("/").filter(Boolean)[0];
+if (id) return "https://img.youtube.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg";
+}
+
+if (host.endsWith("youtube.com")) {
+const id = url.searchParams.get("v");
+if (id) return "https://img.youtube.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg";
+
+const parts = url.pathname.split("/").filter(Boolean);
+const embedIndex = parts.findIndex(part => ["embed","shorts"].includes(part));
+if (embedIndex >= 0 && parts[embedIndex + 1]) {
+return "https://img.youtube.com/vi/" + encodeURIComponent(parts[embedIndex + 1]) + "/hqdefault.jpg";
+}
+}
+} catch(error) {
+console.warn("Could not determine video thumbnail.", error);
+}
+
+return "";
+}
+
+function renderVideos(videos) {
+if (!videos.length) {
+grid.innerHTML = '<div class="library-message">No videos have been published yet. Please check back soon!</div>';
+return;
+}
+
+grid.innerHTML = videos.map(video => {
+const thumbnail = getVideoThumbnail(video);
+const image = thumbnail
+? '<img class="library-thumb" src="' + escapeHTML(thumbnail) + '" alt="' + escapeHTML(video.title) + '" loading="lazy" onerror="this.style.display=\'none\'">'
+: '<div class="library-thumb" style="display:grid;place-items:center;color:#aeb9d0">TL TV VIDEO</div>';
+
+return `
+<article class="library-card">
+${image}
+<div class="library-info">
+<span class="library-category">${escapeHTML(video.category || "General")}</span>
+<h3>${escapeHTML(video.title)}</h3>
+<p>${escapeHTML(video.description || "Watch this video from TL TV.")}</p>
+<div class="library-platform">${escapeHTML(video.platform || "TL TV")} · TL TV</div>
+<a class="library-watch" href="${escapeHTML(video.video_url)}" target="_blank" rel="noopener noreferrer">WATCH VIDEO ↗</a>
+</div>
+</article>`;
+}).join("");
+}
+
+async function loadPublicVideos() {
+try {
+const config = window.TLTV_CONFIG;
+
+if (!config?.SUPABASE_URL || !config?.SUPABASE_PUBLISHABLE_KEY) {
+throw new Error("Supabase public configuration is missing.");
+}
+
+const client = window.supabase.createClient(
+config.SUPABASE_URL,
+config.SUPABASE_PUBLISHABLE_KEY
+);
+
+const { data, error } = await client
+.from("tltv_video_library")
+.select("id,title,description,video_url,thumbnail_url,category,platform,created_at")
+.eq("is_published", true)
+.order("created_at", { ascending:false });
+
+if (error) throw error;
+
+renderVideos(data || []);
+
+} catch(error) {
+console.error("Public video library error:", error);
+grid.innerHTML = '<div class="library-message error">We could not load the video collection right now. Please try again later.</div>';
+}
+}
+
+loadPublicVideos();
+})();
+</script>
+
 </body>
 </html>
