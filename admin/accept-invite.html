@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1a">
+
+<title>Accept Invitation | TL TV Digital</title>
+
+<style>
+:root {
+  --bg:#080e1a;
+  --panel:#111b2c;
+  --border:#26354b;
+  --text:#f3f6fc;
+  --muted:#8d9bb0;
+  --red:#e52b43;
+  --blue:#2786e8;
+  --green:#48dfa7;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:
+    radial-gradient(circle at top right,#172b49 0,transparent 40%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+.container {
+  width:100%;
+  max-width:440px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:35px;
+  box-shadow:0 20px 60px #0008;
+}
+
+.brand {
+  text-align:center;
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.brand span {
+  color:var(--red);
+}
+
+.subtitle {
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:3px;
+  margin-top:7px;
+}
+
+h1 {
+  font-size:23px;
+  margin:32px 0 8px;
+}
+
+.description {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:25px;
+}
+
+label {
+  display:block;
+  font-size:12px;
+  margin:17px 0 8px;
+  color:#cbd5e3;
+}
+
+input {
+  width:100%;
+  padding:14px;
+  background:#080e1a;
+  color:white;
+  border:1px solid var(--border);
+  border-radius:8px;
+  outline:none;
+  font-size:14px;
+}
+
+input:focus {
+  border-color:var(--blue);
+}
+
+button {
+  width:100%;
+  padding:14px;
+  margin-top:24px;
+  border:0;
+  border-radius:8px;
+  background:var(--blue);
+  color:white;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+}
+
+.message {
+  display:none;
+  margin-top:18px;
+  padding:13px;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.error {
+  display:block;
+  color:#ff8794;
+  background:#4b1823;
+}
+
+.success {
+  display:block;
+  color:var(--green);
+  background:#123b30;
+}
+
+.footer {
+  margin-top:28px;
+  text-align:center;
+  font-size:11px;
+  color:var(--muted);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="brand">TL <span>TV</span> DIGITAL</div>
+  <div class="subtitle">BROADCAST CONTROL CENTRE</div>
+
+  <h1>Accept your invitation</h1>
+
+  <p class="description">
+    Welcome to TL TV Digital. Create your secure password
+    to activate your administrator account.
+  </p>
+
+  <form id="passwordForm">
+
+    <label for="password">Create password</label>
+    <input
+      type="password"
+      id="password"
+      minlength="8"
+      autocomplete="new-password"
+      placeholder="At least 8 characters"
+      required
+    >
+
+    <label for="confirmPassword">Confirm password</label>
+    <input
+      type="password"
+      id="confirmPassword"
+      minlength="8"
+      autocomplete="new-password"
+      placeholder="Enter your password again"
+      required
+    >
+
+    <button type="submit" id="submitButton">
+      Activate Account
+    </button>
+
+  </form>
+
+  <div id="message" class="message"></div>
+
+  <div class="footer">
+    © TL TV Digital · Secure Administrator Access
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="/admin/config.js"></script>
+
+<script>
+const form = document.getElementById("passwordForm");
+const button = document.getElementById("submitButton");
+const message = document.getElementById("message");
+
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = "message " + type;
+}
+
+function getSupabaseClient() {
+  if (window.TLTV_ADMIN && window.TLTV_ADMIN.supabase) {
+    return window.TLTV_ADMIN.supabase;
+  }
+
+  if (window.supabaseClient) {
+    return window.supabaseClient;
+  }
+
+  if (window.TLTV_SUPABASE) {
+    return window.TLTV_SUPABASE;
+  }
+
+  return null;
+}
+
+async function waitForSession() {
+  const client = getSupabaseClient();
+
+  if (!client) {
+    throw new Error(
+      "The admin authentication client could not be found. Check config.js."
+    );
+  }
+
+  const { data, error } = await client.auth.getSession();
+
+  if (error) throw error;
+
+  if (!data.session) {
+    throw new Error(
+      "Your invitation link is invalid or expired. Ask a super administrator to send a new invitation."
+    );
+  }
+
+  return client;
+}
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const password = document.getElementById("password").value;
+  const confirmPassword =
+    document.getElementById("confirmPassword").value;
+
+  if (password.length < 8) {
+    showMessage("Your password must contain at least 8 characters.", "error");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("The passwords do not match.", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Activating account...";
+
+  try {
+    const client = await waitForSession();
+
+    const { data, error } = await client.auth.updateUser({
+      password: password
+    });
+
+    if (error) throw error;
+
+    if (!data.user) {
+      throw new Error("Account activation could not be confirmed.");
+    }
+
+    showMessage(
+      "Your password has been created successfully. Redirecting to the dashboard...",
+      "success"
+    );
+
+    button.textContent = "Account Activated";
+
+    setTimeout(function() {
+      window.location.href = "/admin/";
+    }, 1800);
+
+  } catch (error) {
+    console.error("Invitation acceptance error:", error);
+
+    showMessage(
+      error.message || "Unable to activate your account.",
+      "error"
+    );
+
+    button.disabled = false;
+    button.textContent = "Activate Account";
+  }
+});
+
+</script>
+
+</body>
+</html>
