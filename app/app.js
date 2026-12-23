@@ -154,7 +154,7 @@ const TLTV = {
 
     try {
       const response = await fetch(
-        `${TLTV_CONFIG.liveWorker}/api/programmes`,
+       `${TLTV_CONFIG.liveWorker}/api/public/programmes`,
         { cache: "no-store" }
       );
 
@@ -253,7 +253,7 @@ const TLTV = {
 
     try {
       const response = await fetch(
-        `${TLTV_CONFIG.liveWorker}/api/news`,
+      `${TLTV_CONFIG.liveWorker}/api/public/news`,
         { cache: "no-store" }
       );
 
