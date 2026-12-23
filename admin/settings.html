@@ -26,9 +26,7 @@
 body{
   margin:0;
   padding:25px;
-  background:
-    radial-gradient(ellipse at top right,#292216 0%,transparent 38%),
-    var(--bg);
+  background:radial-gradient(ellipse at top right,#292216 0%,transparent 38%),var(--bg);
   color:var(--text);
   font-family:Inter,Arial,sans-serif;
 }
@@ -44,12 +42,7 @@ header{
   margin-bottom:35px;
 }
 
-.logo{
-  font-size:23px;
-  font-weight:900;
-  letter-spacing:2px;
-}
-
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}
 .logo span{color:var(--gold)}
 
 .eyebrow{
@@ -77,18 +70,8 @@ header{
   margin-bottom:25px;
 }
 
-.hero h1{
-  margin:0 0 10px;
-  font-size:30px;
-  letter-spacing:-1px;
-}
-
-.hero p{
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.6;
-  margin:0;
-}
+.hero h1{margin:0 0 10px;font-size:30px;letter-spacing:-1px}
+.hero p{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
 
 .status{
   display:inline-flex;
@@ -134,16 +117,12 @@ header{
   transition:.2s;
 }
 
-.sidebar a:hover,
-.sidebar a.active{
+.sidebar a:hover,.sidebar a.active{
   color:var(--gold2);
   background:#30291d;
 }
 
-.sidebar a.active{
-  border-left:2px solid var(--gold);
-}
-
+.sidebar a.active{border-left:2px solid var(--gold)}
 .content{min-width:0}
 
 .panel{
@@ -208,9 +187,7 @@ input[type="color"]{
   cursor:pointer;
 }
 
-input[type="file"]{
-  cursor:pointer;
-}
+input[type="file"]{cursor:pointer}
 
 .toggle-row{
   display:flex;
@@ -229,10 +206,7 @@ input[type="file"]{
   margin-bottom:5px;
 }
 
-.toggle-info span{
-  color:var(--muted);
-  font-size:11px;
-}
+.toggle-info span{color:var(--muted);font-size:11px}
 
 .toggle{
   width:43px;
@@ -268,10 +242,7 @@ input[type="file"]{
 }
 
 .toggle input:checked + .switch{background:var(--gold)}
-
-.toggle input:checked + .switch:before{
-  transform:translateX(20px);
-}
+.toggle input:checked + .switch:before{transform:translateX(20px)}
 
 .upload-box{
   background:#111213;
@@ -345,8 +316,7 @@ button{
   border:1px solid var(--border);
 }
 
-button:disabled,
-input:disabled{
+button:disabled,input:disabled{
   opacity:.5;
   cursor:not-allowed;
 }
@@ -360,17 +330,8 @@ input:disabled{
   line-height:1.5;
 }
 
-#message.success{
-  display:block;
-  background:#153427;
-  color:#9de7c0;
-}
-
-#message.error{
-  display:block;
-  background:#431d25;
-  color:#ffb4bd;
-}
+#message.success{display:block;background:#153427;color:#9de7c0}
+#message.error{display:block;background:#431d25;color:#ffb4bd}
 
 .note{
   color:var(--muted);
@@ -446,46 +407,21 @@ input:disabled{
 <section class="panel" id="general">
 <h2>GENERAL CONFIGURATION</h2>
 <div class="description">Your network identity and official contact information.</div>
-
 <div class="fields">
-  <div>
-    <label>Channel name</label>
-    <input data-setting="channel_name" placeholder="TL TV Kenya">
-  </div>
-  <div>
-    <label>Website name</label>
-    <input data-setting="website_name" placeholder="TL TV Digital">
-  </div>
-  <div>
-    <label>Website URL</label>
-    <input type="url" data-setting="website_url" placeholder="https://tltvkenya.co.ke">
-  </div>
-  <div>
-    <label>Official contact email</label>
-    <input type="email" data-setting="contact_email">
-  </div>
-  <div>
-    <label>Contact phone</label>
-    <input type="tel" data-setting="contact_phone">
-  </div>
-  <div>
-    <label>Channel location</label>
-    <input data-setting="location" placeholder="Nakuru, Kenya">
-  </div>
-  <div>
-    <label>WhatsApp number</label>
-    <input type="tel" data-setting="whatsapp_number" placeholder="+254...">
-  </div>
-  <div>
-    <label>Office address</label>
-    <input data-setting="office_address">
-  </div>
+  <div><label>Channel name</label><input data-setting="channel_name" placeholder="TL TV Kenya"></div>
+  <div><label>Website name</label><input data-setting="website_name" placeholder="TL TV Digital"></div>
+  <div><label>Website URL</label><input type="url" data-setting="website_url" placeholder="https://tltvkenya.co.ke"></div>
+  <div><label>Official contact email</label><input type="email" data-setting="contact_email"></div>
+  <div><label>Contact phone</label><input type="tel" data-setting="contact_phone"></div>
+  <div><label>Channel location</label><input data-setting="location" placeholder="Nakuru, Kenya"></div>
+  <div><label>WhatsApp number</label><input type="tel" data-setting="whatsapp_number" placeholder="+254..."></div>
+  <div><label>Office address</label><input data-setting="office_address"></div>
 </div>
 </section>
 
 <section class="panel" id="branding">
 <h2>BRANDING STUDIO</h2>
-<div class="description">Manage the visual identity of TL TV across its digital platforms. Upload your images directly into secure TL TV branding storage.</div>
+<div class="description">Manage the visual identity of TL TV across its digital platforms. Upload your images directly into TL TV branding storage.</div>
 
 <div class="fields">
   <div class="field full">
@@ -512,7 +448,7 @@ input:disabled{
 
 <div class="upload-box">
   <label>CHANNEL LOGO</label>
-  <input type="file" id="logoUpload" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+  <input type="file" id="logoUpload" accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml">
   <div class="upload-preview">
     <img id="logoPreview" alt="Channel logo preview" hidden>
     <span id="logoStatus" class="upload-status">No logo uploaded yet.</span>
@@ -522,7 +458,7 @@ input:disabled{
 
 <div class="upload-box">
   <label>WEBSITE FAVICON</label>
-  <input type="file" id="faviconUpload" accept="image/png,image/jpeg,image/webp,image/x-icon,image/vnd.microsoft.icon">
+  <input type="file" id="faviconUpload" accept=".png,.jpg,.jpeg,.webp,.ico,image/png,image/jpeg,image/webp,image/x-icon">
   <div class="upload-preview">
     <img id="faviconPreview" alt="Website favicon preview" hidden>
     <span id="faviconStatus" class="upload-status">No favicon uploaded yet.</span>
@@ -532,7 +468,7 @@ input:disabled{
 
 <div class="upload-box">
   <label>SOCIAL SHARING IMAGE</label>
-  <input type="file" id="socialUpload" accept="image/png,image/jpeg,image/webp">
+  <input type="file" id="socialUpload" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
   <div class="upload-preview">
     <img id="socialPreview" alt="Social sharing image preview" hidden>
     <span id="socialStatus" class="upload-status">No social image uploaded yet.</span>
@@ -546,20 +482,10 @@ input:disabled{
 <section class="panel" id="broadcast">
 <h2>BROADCAST CONFIGURATION</h2>
 <div class="description">Configure default information and player preferences.</div>
-
 <div class="fields">
-  <div>
-    <label>Default broadcast title</label>
-    <input data-setting="broadcast_title" placeholder="TL TV Live Broadcast">
-  </div>
-  <div>
-    <label>Offline player message</label>
-    <input data-setting="offline_message" placeholder="Our broadcast is currently offline.">
-  </div>
-  <div class="field full">
-    <label>Default broadcast description</label>
-    <textarea data-setting="broadcast_description"></textarea>
-  </div>
+  <div><label>Default broadcast title</label><input data-setting="broadcast_title" placeholder="TL TV Live Broadcast"></div>
+  <div><label>Offline player message</label><input data-setting="offline_message" placeholder="Our broadcast is currently offline."></div>
+  <div class="field full"><label>Default broadcast description</label><textarea data-setting="broadcast_description"></textarea></div>
   <div>
     <label>Preferred stream quality</label>
     <select data-setting="stream_quality">
@@ -572,95 +498,45 @@ input:disabled{
 </div>
 
 <div class="toggle-row">
-  <div class="toggle-info">
-    <strong>Player autoplay preference</strong>
-    <span>Store the preferred autoplay setting.</span>
-  </div>
-  <label class="toggle">
-    <input type="checkbox" data-setting="player_autoplay">
-    <span class="switch"></span>
-  </label>
+  <div class="toggle-info"><strong>Player autoplay preference</strong><span>Store the preferred autoplay setting.</span></div>
+  <label class="toggle"><input type="checkbox" data-setting="player_autoplay"><span class="switch"></span></label>
 </div>
 
 <div class="toggle-row">
-  <div class="toggle-info">
-    <strong>Display viewer counter</strong>
-    <span>Store the preferred viewer counter visibility.</span>
-  </div>
-  <label class="toggle">
-    <input type="checkbox" data-setting="show_viewer_count">
-    <span class="switch"></span>
-  </label>
+  <div class="toggle-info"><strong>Display viewer counter</strong><span>Store the preferred viewer counter visibility.</span></div>
+  <label class="toggle"><input type="checkbox" data-setting="show_viewer_count"><span class="switch"></span></label>
 </div>
 </section>
 
 <section class="panel" id="website">
 <h2>WEBSITE & SEO MANAGEMENT</h2>
 <div class="description">Manage search engine information and public website controls.</div>
-
 <div class="fields">
-  <div class="field full">
-    <label>SEO page title</label>
-    <input data-setting="seo_title" placeholder="TL TV Kenya | Twangaa">
-  </div>
-  <div class="field full">
-    <label>SEO description</label>
-    <textarea data-setting="seo_description" placeholder="Describe your channel for search engines..."></textarea>
-  </div>
-  <div class="field full">
-    <label>SEO keywords</label>
-    <input data-setting="seo_keywords" placeholder="TL TV, Nakuru, Christian media...">
-  </div>
-  <div class="field full">
-    <label>Announcement banner text</label>
-    <input data-setting="announcement_text" placeholder="Enter a public announcement...">
-  </div>
+  <div class="field full"><label>SEO page title</label><input data-setting="seo_title" placeholder="TL TV Kenya | Twangaa"></div>
+  <div class="field full"><label>SEO description</label><textarea data-setting="seo_description" placeholder="Describe your channel for search engines..."></textarea></div>
+  <div class="field full"><label>SEO keywords</label><input data-setting="seo_keywords" placeholder="TL TV, Nakuru, Christian media..."></div>
+  <div class="field full"><label>Announcement banner text</label><input data-setting="announcement_text" placeholder="Enter a public announcement..."></div>
 </div>
 
 <div class="toggle-row">
-  <div class="toggle-info">
-    <strong>Maintenance mode</strong>
-    <span>Save the preference for planned website maintenance.</span>
-  </div>
-  <label class="toggle">
-    <input type="checkbox" data-setting="maintenance_mode">
-    <span class="switch"></span>
-  </label>
+  <div class="toggle-info"><strong>Maintenance mode</strong><span>Save the preference for planned website maintenance.</span></div>
+  <label class="toggle"><input type="checkbox" data-setting="maintenance_mode"><span class="switch"></span></label>
 </div>
 
 <div class="toggle-row">
-  <div class="toggle-info">
-    <strong>Announcement banner</strong>
-    <span>Save the preference for displaying a public announcement.</span>
-  </div>
-  <label class="toggle">
-    <input type="checkbox" data-setting="announcement_enabled">
-    <span class="switch"></span>
-  </label>
+  <div class="toggle-info"><strong>Announcement banner</strong><span>Save the preference for displaying a public announcement.</span></div>
+  <label class="toggle"><input type="checkbox" data-setting="announcement_enabled"><span class="switch"></span></label>
 </div>
 </section>
 
 <section class="panel" id="integrations">
 <h2>SOCIAL & PLATFORM INTEGRATIONS</h2>
 <div class="description">Official destinations for your digital media network.</div>
-
 <div class="fields">
-  <div>
-    <label>Facebook page URL</label>
-    <input type="url" data-setting="facebook_url">
-  </div>
-  <div>
-    <label>YouTube channel URL</label>
-    <input type="url" data-setting="youtube_url">
-  </div>
-  <div>
-    <label>Instagram URL</label>
-    <input type="url" data-setting="instagram_url">
-  </div>
-  <div>
-    <label>TikTok URL</label>
-    <input type="url" data-setting="tiktok_url">
-  </div>
+  <div><label>Facebook page URL</label><input type="url" data-setting="facebook_url"></div>
+  <div><label>YouTube channel URL</label><input type="url" data-setting="youtube_url"></div>
+  <div><label>Instagram URL</label><input type="url" data-setting="instagram_url"></div>
+  <div><label>TikTok URL</label><input type="url" data-setting="tiktok_url"></div>
 </div>
 </section>
 
@@ -669,43 +545,24 @@ input:disabled{
 <div class="description">Configure your preferred administrative notification settings.</div>
 
 <div class="toggle-row">
-  <div class="toggle-info">
-    <strong>Email notifications</strong>
-    <span>Administrative email notifications.</span>
-  </div>
-  <label class="toggle">
-    <input type="checkbox" data-setting="email_notifications">
-    <span class="switch"></span>
-  </label>
+  <div class="toggle-info"><strong>Email notifications</strong><span>Administrative email notifications.</span></div>
+  <label class="toggle"><input type="checkbox" data-setting="email_notifications"><span class="switch"></span></label>
 </div>
 
 <div class="toggle-row">
-  <div class="toggle-info">
-    <strong>Broadcast notifications</strong>
-    <span>Broadcast status change notifications.</span>
-  </div>
-  <label class="toggle">
-    <input type="checkbox" data-setting="broadcast_notifications">
-    <span class="switch"></span>
-  </label>
+  <div class="toggle-info"><strong>Broadcast notifications</strong><span>Broadcast status change notifications.</span></div>
+  <label class="toggle"><input type="checkbox" data-setting="broadcast_notifications"><span class="switch"></span></label>
 </div>
 
 <div class="toggle-row">
-  <div class="toggle-info">
-    <strong>System notifications</strong>
-    <span>Important platform notifications.</span>
-  </div>
-  <label class="toggle">
-    <input type="checkbox" data-setting="system_notifications">
-    <span class="switch"></span>
-  </label>
+  <div class="toggle-info"><strong>System notifications</strong><span>Important platform notifications.</span></div>
+  <label class="toggle"><input type="checkbox" data-setting="system_notifications"><span class="switch"></span></label>
 </div>
 </section>
 
 <section class="panel" id="security">
 <h2>SECURITY CENTRE</h2>
 <div class="description">Store your preferred account protection settings.</div>
-
 <div class="fields">
   <div>
     <label>Preferred session timeout</label>
@@ -720,19 +577,11 @@ input:disabled{
 </div>
 
 <div class="toggle-row">
-  <div class="toggle-info">
-    <strong>Login alerts</strong>
-    <span>Store your preference for administrator login alerts.</span>
-  </div>
-  <label class="toggle">
-    <input type="checkbox" data-setting="login_alerts">
-    <span class="switch"></span>
-  </label>
+  <div class="toggle-info"><strong>Login alerts</strong><span>Store your preference for administrator login alerts.</span></div>
+  <label class="toggle"><input type="checkbox" data-setting="login_alerts"><span class="switch"></span></label>
 </div>
 
-<p class="note">
-Security preferences are stored here. Session enforcement and login alert delivery must be connected to the authentication system separately.
-</p>
+<p class="note">Security preferences are stored here. Session enforcement and login alert delivery must be connected to the authentication system separately.</p>
 </section>
 
 <div class="actions">
@@ -740,17 +589,13 @@ Security preferences are stored here. Session enforcement and login alert delive
   <button type="button" class="reload" id="reloadButton">RELOAD SETTINGS</button>
 </div>
 
-<p class="note">
-Changes are saved to the TL TV Digital settings database. Website and broadcast behaviour will be connected to these values in their respective modules.
-</p>
+<p class="note">Changes are saved to the TL TV Digital settings database. Website and broadcast behaviour will be connected to these values in their respective modules.</p>
 
 </form>
 </main>
 </div>
 
-<div class="footer">
-TL TV KENYA · TWANGAA · EXECUTIVE CONTROL CENTRE
-</div>
+<div class="footer">TL TV KENYA · TWANGAA · EXECUTIVE CONTROL CENTRE</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -778,13 +623,14 @@ const uploadConfig = [
     status:"logoStatus",
     setting:"logo_url",
     folder:"logos",
-    allowedTypes:[
-      "image/png",
-      "image/jpeg",
-      "image/webp",
-      "image/svg+xml"
-    ],
-    allowedExtensions:["png","jpg","jpeg","webp","svg"]
+    allowedExtensions:["png","jpg","jpeg","webp","svg"],
+    mimeTypes:{
+      png:"image/png",
+      jpg:"image/jpeg",
+      jpeg:"image/jpeg",
+      webp:"image/webp",
+      svg:"image/svg+xml"
+    }
   },
   {
     input:"faviconUpload",
@@ -792,14 +638,14 @@ const uploadConfig = [
     status:"faviconStatus",
     setting:"favicon_url",
     folder:"favicons",
-    allowedTypes:[
-      "image/png",
-      "image/jpeg",
-      "image/webp",
-      "image/x-icon",
-      "image/vnd.microsoft.icon"
-    ],
-    allowedExtensions:["png","jpg","jpeg","webp","ico"]
+    allowedExtensions:["png","jpg","jpeg","webp","ico"],
+    mimeTypes:{
+      png:"image/png",
+      jpg:"image/jpeg",
+      jpeg:"image/jpeg",
+      webp:"image/webp",
+      ico:"image/x-icon"
+    }
   },
   {
     input:"socialUpload",
@@ -807,12 +653,13 @@ const uploadConfig = [
     status:"socialStatus",
     setting:"social_image_url",
     folder:"social",
-    allowedTypes:[
-      "image/png",
-      "image/jpeg",
-      "image/webp"
-    ],
-    allowedExtensions:["png","jpg","jpeg","webp"]
+    allowedExtensions:["png","jpg","jpeg","webp"],
+    mimeTypes:{
+      png:"image/png",
+      jpg:"image/jpeg",
+      jpeg:"image/jpeg",
+      webp:"image/webp"
+    }
   }
 ];
 
@@ -826,9 +673,8 @@ function showMessage(message,type){
 }
 
 function getValue(element){
-  return element.type === "checkbox"
-    ? element.checked
-    : element.value.trim();
+  if(element.type === "checkbox") return element.checked;
+  return element.value.trim();
 }
 
 function setValue(element,value){
@@ -848,7 +694,6 @@ function setUploadStatus(config,message){
 
 function showUploadedImage(config,url){
   const preview = document.getElementById(config.preview);
-
   if(!preview || !url) return;
 
   preview.onload = () => {
@@ -860,9 +705,10 @@ function showUploadedImage(config,url){
     setUploadStatus(config,"Image URL saved, but preview could not be loaded.");
   };
 
+  preview.hidden = true;
   preview.src = url;
 
-  setUploadStatus(config,"Saved image: " + url);
+  setUploadStatus(config,"Saved image URL: " + url);
 }
 
 async function loadSettings(){
@@ -901,7 +747,9 @@ async function loadSettings(){
       if(field && field.value){
         showUploadedImage(config,field.value);
       }else{
-        document.getElementById(config.preview).hidden = true;
+        const preview = document.getElementById(config.preview);
+        preview.hidden = true;
+        preview.removeAttribute("src");
         setUploadStatus(config,"No image uploaded yet.");
       }
     });
@@ -960,9 +808,7 @@ function getSafeExtension(file){
 }
 
 function validateImage(config,file){
-  if(!file){
-    throw new Error("Please select an image.");
-  }
+  if(!file) throw new Error("Please select an image.");
 
   if(file.size > MAX_UPLOAD_SIZE){
     throw new Error("Image must not exceed 5 MB.");
@@ -975,14 +821,16 @@ function validateImage(config,file){
   const extension = getSafeExtension(file);
 
   if(!config.allowedExtensions.includes(extension)){
-    throw new Error("This file extension is not supported for this image.");
+    throw new Error("This file extension is not supported.");
   }
 
-  if(file.type && !config.allowedTypes.includes(file.type)){
-    throw new Error("This image format is not supported.");
+  const expectedMime = config.mimeTypes[extension];
+
+  if(file.type && file.type !== expectedMime){
+    throw new Error("The selected file type does not match its extension.");
   }
 
-  return extension;
+  return {extension,mimeType:expectedMime};
 }
 
 async function uploadBrandingImage(config,file){
@@ -990,7 +838,7 @@ async function uploadBrandingImage(config,file){
     throw new Error("Administrator connection unavailable.");
   }
 
-  const extension = validateImage(config,file);
+  const {extension,mimeType} = validateImage(config,file);
 
   setUploadStatus(config,"Uploading image...");
 
@@ -1000,16 +848,14 @@ async function uploadBrandingImage(config,file){
       ? crypto.randomUUID()
       : Math.random().toString(36).slice(2));
 
-  const filePath =
-    config.folder + "/" +
-    uniqueName + "." + extension;
+  const filePath = config.folder + "/" + uniqueName + "." + extension;
 
   const {data,error} = await supabaseClient
     .storage
     .from(BRANDING_BUCKET)
     .upload(filePath,file,{
       cacheControl:"3600",
-      contentType:file.type || undefined,
+      contentType:mimeType,
       upsert:false
     });
 
@@ -1020,10 +866,14 @@ async function uploadBrandingImage(config,file){
     .from(BRANDING_BUCKET)
     .getPublicUrl(data.path);
 
-  const publicUrl = publicData.publicUrl;
+  const publicUrl = publicData?.publicUrl;
 
   if(!publicUrl){
-    throw new Error("Upload completed, but the public image URL could not be generated.");
+    await supabaseClient.storage
+      .from(BRANDING_BUCKET)
+      .remove([data.path]);
+
+    throw new Error("Could not generate a public image URL.");
   }
 
   const {error:saveError} = await supabaseClient
@@ -1035,8 +885,12 @@ async function uploadBrandingImage(config,file){
     },{onConflict:"key"});
 
   if(saveError){
+    await supabaseClient.storage
+      .from(BRANDING_BUCKET)
+      .remove([data.path]);
+
     throw new Error(
-      "Image uploaded, but its URL could not be saved. Reload settings before trying again. " +
+      "Image upload succeeded, but its URL could not be saved. " +
       saveError.message
     );
   }
@@ -1045,9 +899,7 @@ async function uploadBrandingImage(config,file){
     '[data-setting="' + config.setting + '"]'
   );
 
-  if(urlField){
-    urlField.value = publicUrl;
-  }
+  if(urlField) urlField.value = publicUrl;
 
   showUploadedImage(config,publicUrl);
 
@@ -1062,16 +914,13 @@ async function uploadBrandingImage(config,file){
 function initializeBrandingUploads(){
   if(uploadsInitialized) return;
 
-  uploadsInitialized = true;
-
   uploadConfig.forEach(config => {
     const input = document.getElementById(config.input);
 
     if(!input) return;
 
     input.addEventListener("change",async()=>{
-      const file = input.files && input.files[0];
-
+      const file = input.files?.[0];
       if(!file) return;
 
       input.disabled = true;
@@ -1098,6 +947,8 @@ function initializeBrandingUploads(){
       }
     });
   });
+
+  uploadsInitialized = true;
 }
 
 async function initializeSettings(){
@@ -1120,7 +971,6 @@ async function initializeSettings(){
     }
 
     initializeBrandingUploads();
-
     initialized = true;
 
     await loadSettings();
@@ -1141,9 +991,8 @@ document.getElementById("settingsForm")
 reloadButton.addEventListener("click",async()=>{
   try{
     await loadSettings();
-
   }catch(error){
-    console.error(error);
+    console.error("Settings reload error:",error);
 
     showMessage(
       error.message || "Unable to reload settings.",
@@ -1162,6 +1011,11 @@ document.querySelectorAll(".sidebar a").forEach(link=>{
     link.classList.add("active");
   });
 });
+
+/* Handle the case where authentication initialized before this listener. */
+if(window.TLTV_ADMIN?.supabase){
+  initializeSettings();
+}
 </script>
 
 <script src="auth-guard.js"></script>
