@@ -1,0 +1,820 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111315">
+<title>TL TV Digital | Banners & Advertising</title>
+
+<style>
+:root{
+  --bg:#101112;
+  --panel:#191a1b;
+  --panel2:#202122;
+  --gold:#c9aa68;
+  --gold2:#e8d5a6;
+  --red:#a72a36;
+  --text:#f5f1e8;
+  --muted:#a49e91;
+  --border:#39352c;
+  --green:#39bd85;
+  --blue:#55a9ff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;padding:25px;
+  background:radial-gradient(ellipse at top right,#292216 0%,transparent 38%),var(--bg);
+  color:var(--text);font-family:Inter,Arial,sans-serif;
+}
+.container{max-width:1300px;margin:auto}
+header{
+  display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:30px
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--gold)}
+.eyebrow{color:var(--gold);font-size:10px;letter-spacing:3px;margin-top:5px}
+.back{
+  color:var(--gold2);text-decoration:none;background:var(--panel2);
+  padding:12px 17px;border:1px solid var(--border);border-radius:8px;font-size:12px
+}
+.hero{
+  padding:28px;border:1px solid var(--border);border-radius:15px;
+  background:linear-gradient(120deg,#24211a,#171819 70%);margin-bottom:22px
+}
+.hero h1{margin:0 0 10px;font-size:28px}
+.hero p{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
+.hero-status{color:var(--green);font-size:11px;margin-top:15px}
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px
+}
+.stat,.panel{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px
+}
+.stat small{color:var(--muted);font-size:11px}
+.stat strong{display:block;font-size:26px;margin-top:12px}
+.gold{color:var(--gold2)}
+.green{color:var(--green)}
+.blue{color:var(--blue)}
+.red{color:#ff7582}
+.layout{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:start}
+.panel{min-width:0;margin-bottom:20px}
+.panel h2{margin:0 0 8px;font-size:15px;letter-spacing:1px;color:var(--gold2)}
+.description{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field.full{grid-column:1/-1}
+label{display:block;color:var(--muted);font-size:11px;margin-bottom:8px}
+input,textarea,select{
+  width:100%;padding:12px;border:1px solid var(--border);
+  border-radius:7px;background:#101112;color:var(--text);font-size:12px;outline:none
+}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:75px}
+input[type=file]{cursor:pointer}
+input[type=checkbox]{width:auto;accent-color:var(--gold)}
+button{
+  padding:11px 15px;border:0;border-radius:7px;cursor:pointer;
+  font-size:11px;font-weight:bold;letter-spacing:.5px
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:linear-gradient(100deg,#c9aa68,#a88a4d);color:#15130f}
+.secondary{background:#292a2b;color:var(--gold2);border:1px solid var(--border)}
+.danger{background:#431d25;color:#ffb4bd;border:1px solid #71313b}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.upload{
+  border:1px dashed #74613d;background:#111213;border-radius:9px;padding:15px
+}
+.preview{width:100%;max-height:180px;object-fit:contain;background:#090909;border-radius:7px;margin-top:12px}
+.upload-note{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.5}
+.message{display:none;padding:13px;border-radius:8px;font-size:12px;margin-bottom:17px;line-height:1.5}
+.message.success{display:block;background:#153427;color:#9de7c0}
+.message.error{display:block;background:#431d25;color:#ffb4bd}
+.message.info{display:block;background:#172b43;color:#a9d3ff}
+.banner-list{display:grid;gap:13px}
+.banner-item{
+  border:1px solid var(--border);background:#141516;border-radius:10px;
+  padding:13px;display:grid;grid-template-columns:125px 1fr;gap:14px;min-width:0
+}
+.banner-item img{width:125px;height:90px;object-fit:cover;border-radius:6px;background:#080808}
+.banner-info{min-width:0}
+.banner-info strong{font-size:13px;overflow-wrap:anywhere}
+.banner-meta{font-size:10px;color:var(--muted);line-height:1.7;margin-top:6px}
+.banner-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.banner-actions button{padding:8px 10px;font-size:10px}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:9px;margin-left:5px;background:#30291d;color:var(--gold2)}
+.pill.active{background:#153427;color:#9de7c0}
+.pill.paused{background:#431d25;color:#ffb4bd}
+.pill.scheduled{background:#172b43;color:#a9d3ff}
+.pill.expired{background:#303030;color:#aaa}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
+.footer{text-align:center;color:#777064;font-size:10px;letter-spacing:2px;margin:30px 0}
+.checkbox-row{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-top:13px}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:550px){
+  body{padding:13px}
+  .fields{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .hero{padding:20px}
+  .hero h1{font-size:23px}
+  .panel{padding:16px}
+  .banner-item{grid-template-columns:90px 1fr;gap:10px}
+  .banner-item img{width:90px;height:75px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div>
+    <div class="logo">TL <span>TV</span> DIGITAL</div>
+    <div class="eyebrow">ADVERTISING CONTROL CENTRE</div>
+  </div>
+  <a class="back" href="/admin/">← DASHBOARD</a>
+</header>
+
+<section class="hero">
+  <h1>Banners & Advertising</h1>
+  <p>Manage promotional campaigns, business advertisements, sponsors and homepage banner placements from one central location.</p>
+  <div class="hero-status">● HOMEPAGE ADVERTISING MANAGEMENT</div>
+</section>
+
+<div id="message" class="message" role="status" aria-live="polite"></div>
+
+<section class="stats">
+  <div class="stat"><small>TOTAL CAMPAIGNS</small><strong id="totalCount">0</strong></div>
+  <div class="stat"><small>ACTIVE CAMPAIGNS</small><strong class="green" id="activeCount">0</strong></div>
+  <div class="stat"><small>TOTAL IMPRESSIONS</small><strong class="gold" id="impressionCount">0</strong></div>
+  <div class="stat"><small>TOTAL CLICKS</small><strong class="blue" id="clickCount">0</strong></div>
+</section>
+
+<div class="layout">
+
+<main>
+
+<section class="panel">
+<h2 id="formHeading">CREATE NEW CAMPAIGN</h2>
+<div class="description">Upload a banner and configure its campaign details. All banners are assigned to the public homepage.</div>
+
+<form id="bannerForm">
+
+<input type="hidden" id="bannerId">
+
+<div class="fields">
+
+  <div class="field full">
+    <label>CAMPAIGN TITLE *</label>
+    <input id="title" required maxlength="150" placeholder="e.g. TL TV Easter Special">
+  </div>
+
+  <div>
+    <label>CAMPAIGN TYPE *</label>
+    <select id="campaignType" required>
+      <option value="promotion">TL TV Promotion</option>
+      <option value="paid_advertisement">Paid Advertisement</option>
+    </select>
+  </div>
+
+  <div>
+    <label>CAMPAIGN STATUS *</label>
+    <select id="status" required>
+      <option value="draft">Draft</option>
+      <option value="scheduled">Scheduled</option>
+      <option value="active">Active</option>
+      <option value="paused">Paused</option>
+    </select>
+  </div>
+
+  <div class="field full">
+    <label>CAMPAIGN DESCRIPTION</label>
+    <textarea id="description" maxlength="1000" placeholder="Describe this campaign..."></textarea>
+  </div>
+
+  <div class="field full">
+    <label>BANNER IMAGE *</label>
+    <div class="upload">
+      <input type="file" id="bannerImage" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+      <img id="imagePreview" class="preview" alt="Banner preview" hidden>
+      <div class="upload-note">PNG, JPG or WEBP. Maximum 5 MB. Recommended wide landscape artwork, approximately 1600 × 500 pixels.</div>
+      <div class="upload-note" id="uploadStatus">No new image selected.</div>
+    </div>
+  </div>
+
+  <div class="field full">
+    <label>DESTINATION URL</label>
+    <input type="url" id="destinationUrl" placeholder="https://example.com">
+  </div>
+
+  <div>
+    <label>DISPLAY ORDER</label>
+    <input type="number" id="displayOrder" min="0" max="9999" value="0">
+  </div>
+
+  <div>
+    <label>START DATE & TIME</label>
+    <input type="datetime-local" id="startAt">
+  </div>
+
+  <div>
+    <label>END DATE & TIME</label>
+    <input type="datetime-local" id="endAt">
+  </div>
+
+  <div class="field full" style="border-top:1px solid var(--border);padding-top:16px">
+    <h2 style="margin-bottom:15px">ADVERTISER INFORMATION</h2>
+  </div>
+
+  <div>
+    <label>ADVERTISER / BUSINESS NAME</label>
+    <input id="advertiserName" maxlength="150" placeholder="Business name">
+  </div>
+
+  <div>
+    <label>ADVERTISER EMAIL</label>
+    <input type="email" id="advertiserEmail" maxlength="200">
+  </div>
+
+  <div>
+    <label>ADVERTISER PHONE</label>
+    <input type="tel" id="advertiserPhone" maxlength="40">
+  </div>
+
+  <div>
+    <label>CAMPAIGN PRICE (KES)</label>
+    <input type="number" id="campaignPrice" min="0" step="0.01" value="0">
+  </div>
+
+  <div>
+    <label>PAYMENT STATUS</label>
+    <select id="paymentStatus">
+      <option value="not_applicable">Not applicable</option>
+      <option value="pending">Pending</option>
+      <option value="partially_paid">Partially paid</option>
+      <option value="paid">Paid</option>
+    </select>
+  </div>
+
+  <div>
+    <label>PAYMENT REFERENCE</label>
+    <input id="paymentReference" maxlength="150" placeholder="M-Pesa reference / receipt">
+  </div>
+
+</div>
+
+<div class="checkbox-row">
+  <input type="checkbox" id="confirmHomepage" checked disabled>
+  <label for="confirmHomepage" style="margin:0">Display placement: HOMEPAGE ONLY</label>
+</div>
+
+<div class="actions">
+  <button type="submit" class="primary" id="saveButton">SAVE CAMPAIGN</button>
+  <button type="button" class="secondary" id="resetButton">CLEAR FORM</button>
+</div>
+
+</form>
+</section>
+
+</main>
+
+<aside>
+
+<section class="panel">
+<h2>CAMPAIGN MANAGEMENT</h2>
+<div class="description">Review, edit, activate, pause or remove your advertising campaigns.</div>
+
+<div class="fields" style="margin-bottom:17px">
+  <div>
+    <label>FILTER BY STATUS</label>
+    <select id="filterStatus">
+      <option value="all">All campaigns</option>
+      <option value="draft">Draft</option>
+      <option value="scheduled">Scheduled</option>
+      <option value="active">Active</option>
+      <option value="paused">Paused</option>
+      <option value="expired">Expired</option>
+    </select>
+  </div>
+  <div>
+    <label>SEARCH CAMPAIGNS</label>
+    <input id="searchCampaign" placeholder="Search title or advertiser...">
+  </div>
+</div>
+
+<div id="bannerList" class="banner-list">
+  <div class="empty">Loading campaigns...</div>
+</div>
+
+<div class="actions">
+  <button class="secondary" id="refreshButton" type="button">↻ REFRESH CAMPAIGNS</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>ADVERTISING POLICY</h2>
+<div class="description">
+  • All campaigns are restricted to the homepage.<br><br>
+  • Paid advertisements should have advertiser details and payment records.<br><br>
+  • Campaigns should have valid artwork and destination links where required.<br><br>
+  • Only active campaigns within their scheduled dates should be publicly displayed.<br><br>
+  • Public impressions and click tracking will be connected through the Cloudflare Worker.
+</div>
+</section>
+
+</aside>
+</div>
+
+<div class="footer">TL TV KENYA · TWANGAA · ADVERTISING CONTROL CENTRE</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+
+<script>
+"use strict";
+
+const TABLE = "tltv_banners";
+const BUCKET = "tltv-branding";
+const MAX_SIZE = 5 * 1024 * 1024;
+
+let client = null;
+let campaigns = [];
+let existingImageUrl = "";
+let saving = false;
+
+const $ = id => document.getElementById(id);
+
+function notify(text,type="info"){
+  const box=$("message");
+  box.textContent=text;
+  box.className="message "+type;
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function safe(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function formatNumber(value){
+  return Number(value||0).toLocaleString();
+}
+
+function localDateValue(value){
+  if(!value)return "";
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime()))return "";
+  return new Date(date.getTime()-date.getTimezoneOffset()*60000)
+    .toISOString().slice(0,16);
+}
+
+function dateLabel(value){
+  if(!value)return "Not set";
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())?"Invalid date":date.toLocaleString();
+}
+
+function statusPill(status){
+  return '<span class="pill '+safe(status)+'">'+safe(status).toUpperCase()+'</span>';
+}
+
+function updateStats(){
+  $("totalCount").textContent=formatNumber(campaigns.length);
+  $("activeCount").textContent=formatNumber(
+    campaigns.filter(b=>b.status==="active").length
+  );
+  $("impressionCount").textContent=formatNumber(
+    campaigns.reduce((sum,b)=>sum+Number(b.impressions||0),0)
+  );
+  $("clickCount").textContent=formatNumber(
+    campaigns.reduce((sum,b)=>sum+Number(b.clicks||0),0)
+  );
+}
+
+function getVisibleCampaigns(){
+  const filter=$("filterStatus").value;
+  const query=$("searchCampaign").value.trim().toLowerCase();
+
+  return campaigns.filter(b=>{
+    const matchesStatus=filter==="all"||b.status===filter;
+    const matchesSearch=!query||
+      String(b.title||"").toLowerCase().includes(query)||
+      String(b.advertiser_name||"").toLowerCase().includes(query);
+    return matchesStatus&&matchesSearch;
+  }).sort((a,b)=>
+    Number(a.display_order||0)-Number(b.display_order||0)
+  );
+}
+
+function renderCampaigns(){
+  updateStats();
+
+  const list=$("bannerList");
+  const visible=getVisibleCampaigns();
+
+  if(!visible.length){
+    list.innerHTML='<div class="empty">No campaigns match your search.</div>';
+    return;
+  }
+
+  list.innerHTML=visible.map(b=>`
+    <article class="banner-item">
+      <img src="${safe(b.image_url)}" alt="Campaign artwork"
+           onerror="this.style.opacity='.25'">
+
+      <div class="banner-info">
+        <strong>${safe(b.title)}</strong>
+        ${statusPill(b.status)}
+
+        <div class="banner-meta">
+          ${safe(b.campaign_type==="paid_advertisement"?"PAID ADVERTISEMENT":"TL TV PROMOTION")}<br>
+          Advertiser: ${safe(b.advertiser_name||"TL TV")}<br>
+          Placement: HOMEPAGE ONLY<br>
+          Impressions: ${formatNumber(b.impressions)} · Clicks: ${formatNumber(b.clicks)}<br>
+          Payment: ${safe(String(b.payment_status||"not_applicable").replaceAll("_"," ").toUpperCase())}<br>
+          Schedule: ${safe(dateLabel(b.start_at))} – ${safe(dateLabel(b.end_at))}
+        </div>
+
+        <div class="banner-actions">
+          <button class="secondary" type="button" data-action="edit" data-id="${safe(b.id)}">EDIT</button>
+          <button class="secondary" type="button" data-action="toggle" data-id="${safe(b.id)}">
+            ${b.status==="active"?"PAUSE":"ACTIVATE"}
+          </button>
+          <button class="danger" type="button" data-action="delete" data-id="${safe(b.id)}">DELETE</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+async function loadCampaigns(){
+  $("refreshButton").disabled=true;
+  $("bannerList").innerHTML='<div class="empty">Loading campaigns...</div>';
+
+  try{
+    const {data,error}=await client
+      .from(TABLE)
+      .select("*")
+      .order("display_order",{ascending:true})
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    campaigns=data||[];
+    renderCampaigns();
+
+  }catch(error){
+    console.error("Campaign loading error:",error);
+    $("bannerList").innerHTML=
+      '<div class="empty">Unable to load campaigns: '+safe(error.message)+'</div>';
+    notify("Could not load campaigns: "+error.message,"error");
+
+  }finally{
+    $("refreshButton").disabled=false;
+  }
+}
+
+function resetForm(){
+  $("bannerForm").reset();
+  $("bannerId").value="";
+  $("displayOrder").value="0";
+  $("campaignPrice").value="0";
+  $("paymentStatus").value="not_applicable";
+  $("status").value="draft";
+  $("confirmHomepage").checked=true;
+
+  existingImageUrl="";
+  $("imagePreview").hidden=true;
+  $("imagePreview").removeAttribute("src");
+  $("uploadStatus").textContent="No new image selected.";
+  $("formHeading").textContent="CREATE NEW CAMPAIGN";
+  $("saveButton").textContent="SAVE CAMPAIGN";
+}
+
+function editCampaign(id){
+  const b=campaigns.find(item=>item.id===id);
+  if(!b)return;
+
+  $("bannerId").value=b.id;
+  $("title").value=b.title||"";
+  $("campaignType").value=b.campaign_type||"promotion";
+  $("status").value=b.status||"draft";
+  $("description").value=b.description||"";
+  $("destinationUrl").value=b.destination_url||"";
+  $("displayOrder").value=b.display_order??0;
+  $("startAt").value=localDateValue(b.start_at);
+  $("endAt").value=localDateValue(b.end_at);
+  $("advertiserName").value=b.advertiser_name||"";
+  $("advertiserEmail").value=b.advertiser_email||"";
+  $("advertiserPhone").value=b.advertiser_phone||"";
+  $("campaignPrice").value=b.campaign_price??0;
+  $("paymentStatus").value=b.payment_status||"not_applicable";
+  $("paymentReference").value=b.payment_reference||"";
+
+  existingImageUrl=b.image_url||"";
+
+  if(existingImageUrl){
+    $("imagePreview").src=existingImageUrl;
+    $("imagePreview").hidden=false;
+    $("uploadStatus").textContent="Existing banner image retained unless replaced.";
+  }
+
+  $("formHeading").textContent="EDIT CAMPAIGN";
+  $("saveButton").textContent="UPDATE CAMPAIGN";
+
+  $("bannerForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function uploadImage(file){
+  if(!file)throw new Error("Please select a banner image.");
+  if(file.size===0||file.size>MAX_SIZE)
+    throw new Error("Banner image must be between 1 byte and 5 MB.");
+
+  const ext=file.name.split(".").pop().toLowerCase();
+  const types={
+    png:"image/png",
+    jpg:"image/jpeg",
+    jpeg:"image/jpeg",
+    webp:"image/webp"
+  };
+
+  if(!types[ext]||file.type!==types[ext])
+    throw new Error("Only valid PNG, JPG and WEBP images are allowed.");
+
+  const path="banners/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+
+  $("uploadStatus").textContent="Uploading banner artwork...";
+
+  const {data,error}=await client.storage.from(BUCKET).upload(path,file,{
+    cacheControl:"3600",
+    contentType:types[ext],
+    upsert:false
+  });
+
+  if(error)throw error;
+
+  const {data:publicData}=client.storage.from(BUCKET).getPublicUrl(data.path);
+
+  if(!publicData?.publicUrl){
+    await client.storage.from(BUCKET).remove([data.path]);
+    throw new Error("Could not generate the banner image URL.");
+  }
+
+  return {url:publicData.publicUrl,path:data.path};
+}
+
+async function saveCampaign(event){
+  event.preventDefault();
+
+  if(saving)return;
+
+  const title=$("title").value.trim();
+  if(!title){
+    notify("Campaign title is required.","error");
+    return;
+  }
+
+  const start=$("startAt").value;
+  const end=$("endAt").value;
+
+  if(start&&end&&new Date(end)<=new Date(start)){
+    notify("The end date must be later than the start date.","error");
+    return;
+  }
+
+  const price=Number($("campaignPrice").value||0);
+  if(!Number.isFinite(price)||price<0){
+    notify("Enter a valid campaign price.","error");
+    return;
+  }
+
+  const destination=$("destinationUrl").value.trim();
+  if(destination){
+    try{
+      const url=new URL(destination);
+      if(!["http:","https:"].includes(url.protocol))
+        throw new Error();
+    }catch{
+      notify("Enter a valid HTTP or HTTPS destination URL.","error");
+      return;
+    }
+  }
+
+  saving=true;
+  $("saveButton").disabled=true;
+  $("saveButton").textContent="SAVING...";
+
+  let uploaded=null;
+
+  try{
+    const file=$("bannerImage").files[0];
+
+    let imageUrl=existingImageUrl;
+
+    if(file){
+      uploaded=await uploadImage(file);
+      imageUrl=uploaded.url;
+    }
+
+    if(!imageUrl){
+      throw new Error("Please upload a banner image.");
+    }
+
+    const record={
+      title,
+      description:$("description").value.trim()||null,
+      campaign_type:$("campaignType").value,
+      advertiser_name:$("advertiserName").value.trim()||null,
+      advertiser_email:$("advertiserEmail").value.trim()||null,
+      advertiser_phone:$("advertiserPhone").value.trim()||null,
+      image_url:imageUrl,
+      destination_url:destination||null,
+      placement:"homepage",
+      display_order:Number($("displayOrder").value||0),
+      status:$("status").value,
+      start_at:start?new Date(start).toISOString():null,
+      end_at:end?new Date(end).toISOString():null,
+      campaign_price:price,
+      currency:"KES",
+      payment_status:$("paymentStatus").value,
+      payment_reference:$("paymentReference").value.trim()||null,
+      updated_at:new Date().toISOString()
+    };
+
+    const id=$("bannerId").value;
+
+    let query=client.from(TABLE);
+
+    if(id){
+      const {error}=await query.update(record).eq("id",id);
+      if(error)throw error;
+    }else{
+      const {data:sessionData}=await client.auth.getSession();
+
+      record.created_by=sessionData.session?.user?.id||null;
+
+      const {error}=await query.insert(record);
+      if(error)throw error;
+    }
+
+    notify(id?"Campaign updated successfully.":"Campaign created successfully.","success");
+
+    resetForm();
+    await loadCampaigns();
+
+  }catch(error){
+    console.error("Campaign save error:",error);
+
+    if(uploaded){
+      // Keep the uploaded file if the database operation failed,
+      // allowing the administrator to retry without losing the URL.
+      existingImageUrl=uploaded.url;
+      $("uploadStatus").textContent="Image uploaded. Retry saving the campaign.";
+    }
+
+    notify(error.message||"Unable to save campaign.","error");
+
+  }finally{
+    saving=false;
+    $("saveButton").disabled=false;
+    $("saveButton").textContent=$("bannerId").value?"UPDATE CAMPAIGN":"SAVE CAMPAIGN";
+  }
+}
+
+async function toggleCampaign(id){
+  const b=campaigns.find(item=>item.id===id);
+  if(!b)return;
+
+  const next=b.status==="active"?"paused":"active";
+
+  if(next==="active"&&!b.image_url){
+    notify("A banner image is required before activation.","error");
+    return;
+  }
+
+  if(next==="active"&&b.start_at&&new Date(b.start_at)>new Date()){
+    notify("This campaign has a future start date. Keep it scheduled until then.","error");
+    return;
+  }
+
+  if(next==="active"&&b.end_at&&new Date(b.end_at)<=new Date()){
+    notify("This campaign has expired. Update its end date before activation.","error");
+    return;
+  }
+
+  if(!confirm("Change campaign status to "+next.toUpperCase()+"?"))return;
+
+  try{
+    const {error}=await client.from(TABLE)
+      .update({status:next,updated_at:new Date().toISOString()})
+      .eq("id",id);
+
+    if(error)throw error;
+
+    notify("Campaign status updated.","success");
+    await loadCampaigns();
+
+  }catch(error){
+    notify(error.message,"error");
+  }
+}
+
+async function deleteCampaign(id){
+  const b=campaigns.find(item=>item.id===id);
+  if(!b)return;
+
+  if(!confirm('Delete campaign "'+b.title+'"? This cannot be undone.'))return;
+
+  try{
+    const {error}=await client.from(TABLE).delete().eq("id",id);
+    if(error)throw error;
+
+    notify("Campaign deleted. Its image remains in storage for now.","success");
+
+    if($("bannerId").value===id)resetForm();
+
+    await loadCampaigns();
+
+  }catch(error){
+    notify(error.message,"error");
+  }
+}
+
+$("bannerList").addEventListener("click",event=>{
+  const button=event.target.closest("button[data-action]");
+  if(!button)return;
+
+  const id=button.dataset.id;
+  const action=button.dataset.action;
+
+  if(action==="edit")editCampaign(id);
+  if(action==="toggle")toggleCampaign(id);
+  if(action==="delete")deleteCampaign(id);
+});
+
+$("bannerImage").addEventListener("change",()=>{
+  const file=$("bannerImage").files[0];
+  if(!file)return;
+
+  if(file.size>MAX_SIZE){
+    $("bannerImage").value="";
+    notify("Banner image exceeds 5 MB.","error");
+    return;
+  }
+
+  const preview=$("imagePreview");
+  preview.src=URL.createObjectURL(file);
+  preview.hidden=false;
+  $("uploadStatus").textContent="Image selected. It will upload when you save.";
+});
+
+$("bannerForm").addEventListener("submit",saveCampaign);
+$("resetButton").addEventListener("click",resetForm);
+$("refreshButton").addEventListener("click",loadCampaigns);
+$("filterStatus").addEventListener("change",renderCampaigns);
+$("searchCampaign").addEventListener("input",renderCampaigns);
+
+let initialized=false;
+
+async function initializeBanners(){
+  if(initialized)return;
+
+  try{
+    client=window.TLTV_ADMIN?.supabase;
+
+    if(!client){
+      throw new Error("Administrator authentication is not ready.");
+    }
+
+    const {data,error}=await client.auth.getSession();
+    if(error)throw error;
+
+    if(!data.session){
+      location.href="/admin/login.html";
+      return;
+    }
+
+    initialized=true;
+    await loadCampaigns();
+
+  }catch(error){
+    console.error(error);
+    notify(error.message||"Could not initialize advertising management.","error");
+  }
+}
+
+window.addEventListener("tltv-admin-ready",initializeBanners);
+
+if(window.TLTV_ADMIN?.supabase){
+  initializeBanners();
+}
+</script>
+
+<script src="auth-guard.js"></script>
+</body>
+</html>
