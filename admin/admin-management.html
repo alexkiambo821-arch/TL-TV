@@ -1,0 +1,689 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1a">
+<title>TL TV Digital | Admin Management</title>
+
+<style>
+:root {
+  --bg:#080e1a;
+  --panel:#111b2d;
+  --panel2:#162238;
+  --red:#e52b43;
+  --blue:#168cff;
+  --text:#f4f7fc;
+  --muted:#91a1b8;
+  --border:#26354c;
+  --green:#27c987;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  padding:25px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+.container {
+  max-width:1200px;
+  margin:auto;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-bottom:30px;
+}
+
+.logo {
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.logo span {color:var(--red)}
+
+.back {
+  color:#fff;
+  text-decoration:none;
+  background:var(--panel2);
+  padding:11px 17px;
+  border-radius:8px;
+  border:1px solid var(--border);
+}
+
+h1 {
+  font-size:27px;
+  margin:0 0 8px;
+}
+
+.subtitle {
+  color:var(--muted);
+  margin-bottom:28px;
+  line-height:1.5;
+}
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:23px;
+  margin-bottom:22px;
+}
+
+.panel h2 {
+  font-size:18px;
+  margin:0 0 20px;
+}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:2fr 1fr auto;
+  gap:13px;
+  align-items:end;
+}
+
+label {
+  display:block;
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:8px;
+}
+
+input,select {
+  width:100%;
+  padding:13px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:#080e1a;
+  color:white;
+  outline:none;
+  font-size:14px;
+}
+
+input:focus,select:focus {
+  border-color:var(--blue);
+}
+
+button {
+  border:0;
+  border-radius:8px;
+  padding:12px 16px;
+  background:var(--blue);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.invite-btn {
+  background:linear-gradient(90deg,var(--red),#b71935);
+  min-height:43px;
+}
+
+.refresh-btn {
+  background:var(--panel2);
+  border:1px solid var(--border);
+}
+
+.danger-btn {
+  background:#85283a;
+}
+
+.small-select {
+  min-width:145px;
+  padding:9px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:22px;
+}
+
+.stat {
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:19px;
+  border-radius:11px;
+}
+
+.stat strong {
+  display:block;
+  font-size:26px;
+  margin-bottom:5px;
+}
+
+.stat span {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.table-wrap {
+  overflow-x:auto;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:760px;
+}
+
+th,td {
+  padding:14px 12px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+
+th {
+  color:var(--muted);
+  font-weight:600;
+}
+
+td {vertical-align:middle}
+
+.role {
+  display:inline-block;
+  padding:6px 9px;
+  border-radius:20px;
+  background:#203651;
+  color:#a8d5ff;
+  font-size:11px;
+  text-transform:capitalize;
+}
+
+.role.super_admin {
+  background:#542638;
+  color:#ffb4c3;
+}
+
+.role.editor {
+  background:#254432;
+  color:#9be8b8;
+}
+
+.role.broadcast_operator {
+  background:#46391f;
+  color:#f4d58b;
+}
+
+.status {
+  color:var(--green);
+  font-size:12px;
+}
+
+.status.pending {color:#f4c66d}
+
+.actions {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.actions button {
+  font-size:11px;
+  padding:9px;
+}
+
+#message {
+  display:none;
+  padding:13px;
+  border-radius:8px;
+  margin-bottom:20px;
+  font-size:13px;
+  line-height:1.5;
+}
+
+#message.success {
+  display:block;
+  background:#123d2c;
+  color:#8df0bd;
+}
+
+#message.error {
+  display:block;
+  background:#481d29;
+  color:#ffb2bd;
+}
+
+.loading {
+  text-align:center;
+  color:var(--muted);
+  padding:25px;
+}
+
+.empty {
+  text-align:center;
+  color:var(--muted);
+  padding:30px;
+}
+
+.footer {
+  text-align:center;
+  color:#64748b;
+  font-size:11px;
+  margin-top:35px;
+}
+
+@media(max-width:700px) {
+  body {padding:15px}
+  .form-grid {grid-template-columns:1fr}
+  .stats {grid-template-columns:1fr}
+  h1 {font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <div class="logo">TL <span>TV</span> DIGITAL</div>
+  <a class="back" href="/admin/">← Back to Dashboard</a>
+</header>
+
+<h1>Administrator Management</h1>
+
+<div class="subtitle">
+  Manage your TL TV Digital administration team, permissions and access.
+</div>
+
+<div id="message"></div>
+
+<div class="stats">
+  <div class="stat">
+    <strong id="totalAdmins">--</strong>
+    <span>Total Administrators</span>
+  </div>
+
+  <div class="stat">
+    <strong id="activeAdmins">--</strong>
+    <span>Confirmed Accounts</span>
+  </div>
+
+  <div class="stat">
+    <strong id="superAdmins">--</strong>
+    <span>Super Administrators</span>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>Invite a New Administrator</h2>
+
+  <form id="inviteForm">
+    <div class="form-grid">
+
+      <div>
+        <label for="inviteEmail">Email address</label>
+        <input
+          type="email"
+          id="inviteEmail"
+          placeholder="person@example.com"
+          required
+        >
+      </div>
+
+      <div>
+        <label for="inviteRole">Assign role</label>
+        <select id="inviteRole" required>
+          <option value="administrator">Administrator</option>
+          <option value="editor">Editor</option>
+          <option value="broadcast_operator">Broadcast Operator</option>
+        </select>
+      </div>
+
+      <button class="invite-btn" id="inviteButton" type="submit">
+        SEND INVITATION
+      </button>
+
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px">
+    <h2 style="margin:0">Administration Team</h2>
+    <button class="refresh-btn" id="refreshButton" onclick="loadAdmins()">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Account status</th>
+          <th>Last sign in</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody id="adminTable">
+        <tr>
+          <td colspan="5" class="loading">Loading administrators...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="footer">
+  © TL TV Digital · Secure Administration
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/admin/config.js"></script>
+
+<script>
+let supabaseClient;
+let accessToken = "";
+let administrators = [];
+
+const API = window.TLTV_CONFIG?.API_BASE_URL;
+
+const table = document.getElementById("adminTable");
+const messageBox = document.getElementById("message");
+
+function showMessage(message, type = "success") {
+  messageBox.textContent = message;
+  messageBox.className = type;
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearMessage() {
+  messageBox.textContent = "";
+  messageBox.className = "";
+  messageBox.style.display = "none";
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function formatDate(value) {
+  if (!value) return "Never";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Unknown";
+
+  return date.toLocaleString();
+}
+
+async function initialize() {
+  try {
+    if (!window.TLTV_CONFIG || !API) {
+      throw new Error("TL TV configuration could not be loaded.");
+    }
+
+    if (!window.supabase) {
+      throw new Error("Supabase library could not be loaded.");
+    }
+
+    supabaseClient =
+      window.TLTV_ADMIN?.supabase ||
+      window.supabaseClient ||
+      window.supabase.createClient(
+        window.TLTV_CONFIG.SUPABASE_URL,
+        window.TLTV_CONFIG.SUPABASE_PUBLISHABLE_KEY
+      );
+
+    const {data,error} = await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+      window.location.href = "/admin/login.html";
+      return;
+    }
+
+    accessToken = data.session.access_token;
+
+    await loadAdmins();
+
+  } catch(error) {
+    showMessage(error.message,"error");
+    table.innerHTML =
+      '<tr><td colspan="5" class="empty">Unable to initialize administrator management.</td></tr>';
+  }
+}
+
+async function apiRequest(path, options = {}) {
+  const response = await fetch(API + path,{
+    ...options,
+    headers:{
+      "Authorization":"Bearer " + accessToken,
+      "Content-Type":"application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  let result = {};
+
+  try {
+    result = await response.json();
+  } catch {}
+
+  if (!response.ok) {
+    throw new Error(result.error || result.message || "Request failed (" + response.status + ").");
+  }
+
+  return result;
+}
+
+async function loadAdmins() {
+  clearMessage();
+
+  table.innerHTML =
+    '<tr><td colspan="5" class="loading">Loading administrators...</td></tr>';
+
+  const button = document.getElementById("refreshButton");
+  button.disabled = true;
+
+  try {
+    const result = await apiRequest("/api/admin/users");
+
+    administrators = result.administrators || [];
+
+    renderAdmins();
+
+  } catch(error) {
+    table.innerHTML =
+      '<tr><td colspan="5" class="empty">' +
+      escapeHTML(error.message) +
+      '</td></tr>';
+
+    showMessage(error.message,"error");
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderAdmins() {
+  const total = administrators.length;
+
+  const confirmed = administrators.filter(a => a.confirmed).length;
+
+  const superAdmins = administrators.filter(
+    a => a.role === "super_admin"
+  ).length;
+
+  document.getElementById("totalAdmins").textContent = total;
+  document.getElementById("activeAdmins").textContent = confirmed;
+  document.getElementById("superAdmins").textContent = superAdmins;
+
+  if (!total) {
+    table.innerHTML =
+      '<tr><td colspan="5" class="empty">No administrators found.</td></tr>';
+    return;
+  }
+
+  table.innerHTML = administrators.map(admin => {
+    const email = escapeHTML(admin.email);
+    const id = escapeHTML(admin.user_id);
+    const role = escapeHTML(admin.role);
+
+    const isSuper = admin.role === "super_admin";
+
+    const status = admin.confirmed
+      ? '<span class="status">● Confirmed</span>'
+      : '<span class="status pending">● Pending confirmation</span>';
+
+    const roleLabel = role.replace(/_/g," ");
+
+    const actions = isSuper
+      ? '<span style="color:#ffb4c3;font-size:11px">Protected</span>'
+      : `
+        <div class="actions">
+          <select class="small-select" id="role-${id}">
+            <option value="administrator" ${role === "administrator" ? "selected" : ""}>Administrator</option>
+            <option value="editor" ${role === "editor" ? "selected" : ""}>Editor</option>
+            <option value="broadcast_operator" ${role === "broadcast_operator" ? "selected" : ""}>Broadcast Operator</option>
+          </select>
+
+          <button onclick="updateRole('${id}')">Save</button>
+
+          <button class="danger-btn" onclick="removeAdmin('${id}','${email}')">
+            Revoke
+          </button>
+        </div>
+      `;
+
+    return `
+      <tr>
+        <td>${email}</td>
+        <td><span class="role ${role}">${roleLabel}</span></td>
+        <td>${status}</td>
+        <td>${escapeHTML(formatDate(admin.last_sign_in_at))}</td>
+        <td>${actions}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+document.getElementById("inviteForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  clearMessage();
+
+  const email = document.getElementById("inviteEmail").value.trim();
+  const role = document.getElementById("inviteRole").value;
+  const button = document.getElementById("inviteButton");
+
+  if (!email) return;
+
+  if (!confirm("Send a TL TV Digital invitation to " + email + "?")) {
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "SENDING...";
+
+  try {
+    const result = await apiRequest("/api/admin/users/invite",{
+      method:"POST",
+      body:JSON.stringify({email,role})
+    });
+
+    document.getElementById("inviteEmail").value = "";
+
+    showMessage(
+      result.message || "Invitation sent successfully.",
+      "success"
+    );
+
+    await loadAdmins();
+
+  } catch(error) {
+    showMessage(error.message,"error");
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "SEND INVITATION";
+  }
+});
+
+async function updateRole(userId) {
+  clearMessage();
+
+  const select = document.getElementById("role-" + userId);
+
+  if (!select) return;
+
+  const role = select.value;
+
+  if (!confirm("Change this administrator's role to " + role.replace(/_/g," ") + "?")) {
+    return;
+  }
+
+  try {
+    const result = await apiRequest("/api/admin/users/" + userId,{
+      method:"PATCH",
+      body:JSON.stringify({role})
+    });
+
+    showMessage(result.message || "Role updated successfully.");
+
+    await loadAdmins();
+
+  } catch(error) {
+    showMessage(error.message,"error");
+  }
+}
+
+async function removeAdmin(userId,email) {
+  clearMessage();
+
+  if (!confirm(
+    "Are you sure you want to revoke administrator access for " +
+    email + "?\n\nThe Supabase account itself will NOT be deleted."
+  )) {
+    return;
+  }
+
+  try {
+    const result = await apiRequest("/api/admin/users/" + userId,{
+      method:"DELETE"
+    });
+
+    showMessage(result.message || "Administrator access revoked.");
+
+    await loadAdmins();
+
+  } catch(error) {
+    showMessage(error.message,"error");
+  }
+}
+
+initialize();
+</script>
+
+</body>
+</html>
