@@ -312,20 +312,88 @@ color: #ffffff;
 
 /* SHOWS */
 
+
+/* PREMIUM TRENDING SHOWS */
+
 .poster-track {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 20px;
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 3px 22px;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #168cff #111c30;
 }
 
-.loading-card {
-  color: var(--muted);
-  padding: 35px;
-  background: var(--panel);
-  border-radius: 12px;
-  text-align: center;
-  grid-column: 1 / -1;
+.show-card {
+  position: relative;
+  display: block;
+  flex: 0 0 420px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #111c30;
+  border: 1px solid rgba(255,255,255,.1);
+  scroll-snap-align: start;
+  isolation: isolate;
+  transition: transform .3s, border-color .3s;
 }
+
+.show-card:hover {
+  transform: translateY(-6px);
+  border-color: #168cff;
+}
+
+.show-card img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .6s;
+}
+
+.show-card:hover img {
+  transform: scale(1.06);
+}
+
+.show-card::after {
+  content: "";
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(transparent,rgba(3,8,18,.95));
+  z-index: 1;
+  pointer-events: none;
+}
+
+.show-card-details {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 22px;
+  z-index: 2;
+}
+
+.show-card-details h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+}
+
+@media(max-width:650px) {
+  .show-card {
+    flex-basis: 85vw;
+  }
+
+  .poster-track {
+    gap: 15px;
+  }
+}
+
 
 /* PROGRAMMES */
 
