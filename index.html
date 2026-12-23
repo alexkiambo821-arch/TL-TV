@@ -6,95 +6,152 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080c18">
   <meta name="description" content="TL TV — Twangaa. Your stories, your screen.">
-<title>TL TV Kenya | Twangaa – Media & Live Broadcasting</title>
-<link rel="stylesheet" href="style.css">
-   
+  <title>TL TV Kenya | Twangaa – Media & Live Broadcasting</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* HOMEPAGE ANNOUNCEMENT BANNER */
+    .announcement-banner {
+      display: none;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px 22px;
+      background: linear-gradient(100deg, #17130c, #292011, #17130c);
+      border-top: 1px solid rgba(201,170,104,.25);
+      border-bottom: 1px solid rgba(201,170,104,.35);
+      color: #f4e5c2;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.6;
+      letter-spacing: .3px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .announcement-banner.visible {
+      display: flex;
+    }
+
+    .announcement-label {
+      color: #d5b875;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      white-space: nowrap;
+    }
+
+    .announcement-message {
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 600px) {
+      .announcement-banner {
+        padding: 12px 14px;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 13px;
+      }
+    }
+  </style>
 </head>
+
 <body>
+
   <header class="topbar">
-  
-<a class="brand" href="index.html" aria-label="TL TV homepage">
-  <img src="tltv-logo.png" alt="TL TV - Twangaa">
-</a>
 
+    <a class="brand" href="index.html" aria-label="TL TV homepage">
+      <img src="tltv-logo.png" alt="TL TV - Twangaa">
+    </a>
 
-   
-
-<nav class="nav">
-  <a href="index.html">Home</a>
-  <a href="about.html">About</a>
-  <a href="news.html">News</a>
-  <a href="shows.html">Shows</a>
-  <a href="live.html">Live TV</a>
-  <a href="production.html">Production</a>
-  <a href="contact.html">Contact</a>
-</nav>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="news.html">News</a>
+      <a href="shows.html">Shows</a>
+      <a href="live.html">Live TV</a>
+      <a href="production.html">Production</a>
+      <a href="contact.html">Contact</a>
+    </nav>
 
   </header>
 
-  <main>
-   
-
-<section class="hero" id="home">
-
-  
-<div class="hero-video-stage" aria-label="TL Television animated logo">
-
-  <video
-    class="hero-logo-video"
-    autoplay
-    muted
-    loop
-    playsinline
-    preload="auto"
+  <!-- DYNAMIC ANNOUNCEMENT BANNER -->
+  <aside
+    class="announcement-banner"
+    id="announcementBanner"
+    role="status"
+    aria-live="polite"
+    hidden
   >
-    <source src="tltv-hero.mp4" type="video/mp4">
-  </video>
+    <span class="announcement-label">TL TV ANNOUNCEMENT</span>
+    <span class="announcement-message" id="announcementMessage"></span>
+  </aside>
 
-</div>
+  <main>
 
+    <section class="hero" id="home">
 
-  <!-- HERO CONTENT -->
-  <div class="hero-content">
+      <div class="hero-video-stage" aria-label="TL Television animated logo">
 
-    <div class="eyebrow">
-      CHRISTIAN MEDIA · NAKURU, KENYA
-    </div>
+        <video
+          class="hero-logo-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+        >
+          <source src="tltv-hero.mp4" type="video/mp4">
+        </video>
 
-    <h1>
-      THE LIGHT TV NAKURU.<br>
-      <span>YOUR STORIES. YOUR SCREEN.</span>
-    </h1>
+      </div>
 
-    <p class="hero-copy">
-      Welcome to TL TV Kenya — Twangaa. Your Christian media home
-      for inspiring programmes, news, entertainment, live broadcasting
-      and stories from Nakuru and beyond.
-    </p>
+      <div class="hero-content">
 
-    <div class="actions">
-      <a class="button button-primary" href="shows.html">
-        EXPLORE TL TV ↗
-      </a>
+        <div class="eyebrow">
+          CHRISTIAN MEDIA · NAKURU, KENYA
+        </div>
 
-      <a class="button button-secondary" href="contact.html">
-        WORK WITH US
-      </a>
-    </div>
+        <h1>
+          THE LIGHT TV NAKURU.<br>
+          <span>YOUR STORIES. YOUR SCREEN.</span>
+        </h1>
 
-  </div>
+        <p class="hero-copy">
+          Welcome to TL TV Kenya — Twangaa. Your Christian media home
+          for inspiring programmes, news, entertainment, live broadcasting
+          and stories from Nakuru and beyond.
+        </p>
 
-</section>
+        <div class="actions">
+          <a class="button button-primary" href="shows.html">
+            EXPLORE TL TV ↗
+          </a>
+
+          <a class="button button-secondary" href="contact.html">
+            WORK WITH US
+          </a>
+        </div>
+
+      </div>
+
+    </section>
+
     <section class="section" id="shows">
+
       <div class="section-heading">
         <div>
           <div class="section-kicker">DISCOVER TL TV</div>
           <h2>Made to be watched.</h2>
         </div>
+
         <p class="section-note">MORE STORIES. MORE PERSPECTIVES.</p>
       </div>
 
       <div class="cards">
+
         <article class="card">
           <div class="card-art" aria-hidden="true">▶</div>
           <div class="card-body">
@@ -124,20 +181,26 @@
             <a class="watch-link" href="#contact">DISCOVER MORE ↗</a>
           </div>
         </article>
+
       </div>
     </section>
 
     <section class="contact" id="contact">
+
       <div class="section-kicker">LET'S CREATE SOMETHING</div>
       <h2>Your story belongs on screen.</h2>
+
       <p>
         Have an event, a creative project or an idea for TL TV?
         Get in touch and let's talk about bringing it to life.
       </p>
+
       <div class="actions">
         <a class="button button-primary" href="mailto:">CONTACT TL TV ↗</a>
       </div>
+
     </section>
+
   </main>
 
   <footer>
@@ -145,9 +208,78 @@
     <span>YOUR WORLD. YOUR SCREEN.</span>
   </footer>
 
+  <!-- SUPABASE CONNECTION -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
     document.getElementById("year").textContent =
       new Date().getFullYear();
+
+    // TL TV PUBLIC SUPABASE CONNECTION
+    const SUPABASE_URL =
+      "https://pstkqnlabohsshnrhbfb.supabase.co";
+
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_pm9MytT4muJLqfHrAI6AVg_WjKN2RpU";
+
+    const announcementClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    async function loadAnnouncement() {
+      const banner = document.getElementById("announcementBanner");
+      const message = document.getElementById("announcementMessage");
+
+      try {
+        const { data, error } = await announcementClient
+          .from("tltv_settings")
+          .select("key, value")
+          .in("key", [
+            "announcement_text",
+            "announcement_enabled"
+          ]);
+
+        if (error) {
+          throw error;
+        }
+
+        const settings = {};
+
+        (data || []).forEach(row => {
+          settings[row.key] = row.value;
+        });
+
+        const announcementText =
+          settings.announcement_text == null
+            ? ""
+            : String(settings.announcement_text).trim();
+
+        const enabledValue = settings.announcement_enabled;
+
+        const announcementEnabled =
+          enabledValue === true ||
+          String(enabledValue).toLowerCase() === "true" ||
+          String(enabledValue) === "1";
+
+        if (announcementEnabled && announcementText) {
+          message.textContent = announcementText;
+          banner.hidden = false;
+          banner.classList.add("visible");
+        } else {
+          banner.hidden = true;
+          banner.classList.remove("visible");
+        }
+
+      } catch (error) {
+        console.error("TL TV announcement could not load:", error);
+        banner.hidden = true;
+        banner.classList.remove("visible");
+      }
+    }
+
+    loadAnnouncement();
   </script>
+
 </body>
 </html>
