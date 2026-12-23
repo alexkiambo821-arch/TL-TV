@@ -251,3 +251,14 @@ const TLTV = {
 document.addEventListener("DOMContentLoaded", () => {
   TLTV.init();
 });
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(registration => {
+        console.log("TL TV Digital service worker registered:", registration.scope);
+      })
+      .catch(error => {
+        console.error("Service worker registration failed:", error);
+      });
+  });
+}
