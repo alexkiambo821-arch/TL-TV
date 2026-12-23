@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-    /* HOMEPAGE ANNOUNCEMENT BANNER */
+    /* HOMEPAGE ANNOUNCEMENT */
     .announcement-banner {
       display: none;
       width: 100%;
@@ -46,12 +46,93 @@
       overflow-wrap: anywhere;
     }
 
+    /* HOMEPAGE ADVERTISING CAMPAIGNS */
+    .homepage-campaigns {
+      display: none;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 22px 20px;
+      background: #080c18;
+    }
+
+    .homepage-campaigns.visible {
+      display: block;
+    }
+
+    .campaigns-inner {
+      width: 100%;
+      max-width: 1250px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .campaign-card {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #111827;
+      border: 1px solid rgba(201,170,104,.22);
+      box-shadow: 0 8px 28px rgba(0,0,0,.25);
+    }
+
+    .campaign-link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .campaign-image {
+      display: block;
+      width: 100%;
+      max-height: 430px;
+      aspect-ratio: 16 / 5;
+      object-fit: cover;
+      background: #151923;
+    }
+
+    .campaign-caption {
+      padding: 13px 17px 16px;
+    }
+
+    .campaign-title {
+      margin: 0;
+      color: #e3c783;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .campaign-description {
+      margin: 6px 0 0;
+      color: #c4c8d0;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .campaign-link:hover .campaign-image {
+      filter: brightness(1.06);
+    }
+
     @media (max-width: 600px) {
       .announcement-banner {
         padding: 12px 14px;
         flex-direction: column;
         gap: 3px;
         font-size: 13px;
+      }
+
+      .homepage-campaigns {
+        padding: 14px 10px;
+      }
+
+      .campaign-image {
+        aspect-ratio: 16 / 7;
+        max-height: 260px;
+      }
+
+      .campaign-title {
+        font-size: 15px;
       }
     }
   </style>
@@ -60,7 +141,6 @@
 <body>
 
   <header class="topbar">
-
     <a class="brand" href="index.html" aria-label="TL TV homepage">
       <img src="tltv-logo.png" alt="TL TV - Twangaa">
     </a>
@@ -74,10 +154,9 @@
       <a href="production.html">Production</a>
       <a href="contact.html">Contact</a>
     </nav>
-
   </header>
 
-  <!-- DYNAMIC ANNOUNCEMENT BANNER -->
+  <!-- DYNAMIC ANNOUNCEMENT -->
   <aside
     class="announcement-banner"
     id="announcementBanner"
@@ -89,12 +168,21 @@
     <span class="announcement-message" id="announcementMessage"></span>
   </aside>
 
+  <!-- DYNAMIC ADVERTISING CAMPAIGNS -->
+  <section
+    class="homepage-campaigns"
+    id="homepageCampaigns"
+    aria-label="Featured campaigns and advertisements"
+    hidden
+  >
+    <div class="campaigns-inner" id="campaignsContainer"></div>
+  </section>
+
   <main>
 
     <section class="hero" id="home">
 
       <div class="hero-video-stage" aria-label="TL Television animated logo">
-
         <video
           class="hero-logo-video"
           autoplay
@@ -105,7 +193,6 @@
         >
           <source src="tltv-hero.mp4" type="video/mp4">
         </video>
-
       </div>
 
       <div class="hero-content">
@@ -136,7 +223,6 @@
         </div>
 
       </div>
-
     </section>
 
     <section class="section" id="shows">
@@ -208,14 +294,13 @@
     <span>YOUR WORLD. YOUR SCREEN.</span>
   </footer>
 
-  <!-- SUPABASE CONNECTION -->
+  <!-- SUPABASE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     document.getElementById("year").textContent =
       new Date().getFullYear();
 
-    // TL TV PUBLIC SUPABASE CONNECTION
     const SUPABASE_URL =
       "https://pstkqnlabohsshnrhbfb.supabase.co";
 
@@ -227,9 +312,13 @@
       SUPABASE_PUBLISHABLE_KEY
     );
 
+    /* LOAD ANNOUNCEMENT */
     async function loadAnnouncement() {
-      const banner = document.getElementById("announcementBanner");
-      const message = document.getElementById("announcementMessage");
+      const banner =
+        document.getElementById("announcementBanner");
+
+      const message =
+        document.getElementById("announcementMessage");
 
       try {
         const { data, error } = await announcementClient
@@ -240,9 +329,7 @@
             "announcement_enabled"
           ]);
 
-        if (error) {
-          throw error;
-        }
+        if (error) throw error;
 
         const settings = {};
 
@@ -257,12 +344,12 @@
 
         const enabledValue = settings.announcement_enabled;
 
-        const announcementEnabled =
+        const enabled =
           enabledValue === true ||
           String(enabledValue).toLowerCase() === "true" ||
           String(enabledValue) === "1";
 
-        if (announcementEnabled && announcementText) {
+        if (enabled && announcementText) {
           message.textContent = announcementText;
           banner.hidden = false;
           banner.classList.add("visible");
@@ -272,13 +359,166 @@
         }
 
       } catch (error) {
-        console.error("TL TV announcement could not load:", error);
+        console.error("TL TV announcement error:", error);
         banner.hidden = true;
         banner.classList.remove("visible");
       }
     }
 
+    /* SAFE URL VALIDATION */
+    function safeHttpUrl(value) {
+      try {
+        const url = new URL(String(value));
+
+        if (
+          url.protocol === "https:" ||
+          url.protocol === "http:"
+        ) {
+          return url.href;
+        }
+
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    /* LOAD ACTIVE HOMEPAGE ADVERTISEMENTS */
+    async function loadHomepageCampaigns() {
+      const section =
+        document.getElementById("homepageCampaigns");
+
+      const container =
+        document.getElementById("campaignsContainer");
+
+      try {
+        const { data, error } =
+          await announcementClient.rpc(
+            "get_active_homepage_banners"
+          );
+
+        if (error) throw error;
+
+        container.replaceChildren();
+
+        let campaigns = data;
+
+        // Handle either a JSON array or a JSON string.
+        if (typeof campaigns === "string") {
+          campaigns = JSON.parse(campaigns);
+        }
+
+        if (!Array.isArray(campaigns)) {
+          campaigns = [];
+        }
+
+        campaigns.forEach(campaign => {
+          const imageUrl = safeHttpUrl(campaign.image_url);
+
+          // Do not display campaigns without a valid image.
+          if (!imageUrl) return;
+
+          const card = document.createElement("article");
+          card.className = "campaign-card";
+
+          const destinationUrl =
+            safeHttpUrl(campaign.destination_url);
+
+          let content;
+
+          if (destinationUrl) {
+            content = document.createElement("a");
+            content.className = "campaign-link";
+            content.href = destinationUrl;
+            content.target = "_blank";
+            content.rel = "noopener noreferrer";
+            content.setAttribute(
+              "aria-label",
+              campaign.title
+                ? "View " + campaign.title
+                : "View featured campaign"
+            );
+          } else {
+            content = document.createElement("div");
+          }
+
+          const image = document.createElement("img");
+          image.className = "campaign-image";
+          image.src = imageUrl;
+          image.alt = campaign.title
+            ? String(campaign.title)
+            : "TL TV featured campaign";
+          image.loading = "lazy";
+          image.decoding = "async";
+
+          content.appendChild(image);
+
+          const titleText =
+            campaign.title == null
+              ? ""
+              : String(campaign.title).trim();
+
+          const descriptionText =
+            campaign.description == null
+              ? ""
+              : String(campaign.description).trim();
+
+          if (titleText || descriptionText) {
+            const caption =
+              document.createElement("div");
+
+            caption.className = "campaign-caption";
+
+            if (titleText) {
+              const title =
+                document.createElement("h2");
+
+              title.className = "campaign-title";
+              title.textContent = titleText;
+              caption.appendChild(title);
+            }
+
+            if (descriptionText) {
+              const description =
+                document.createElement("p");
+
+              description.className =
+                "campaign-description";
+
+              description.textContent = descriptionText;
+              caption.appendChild(description);
+            }
+
+            content.appendChild(caption);
+          }
+
+          card.appendChild(content);
+          container.appendChild(card);
+        });
+
+        section.hidden = container.children.length === 0;
+
+        if (container.children.length > 0) {
+          section.classList.add("visible");
+        } else {
+          section.classList.remove("visible");
+        }
+
+      } catch (error) {
+        console.error(
+          "TL TV homepage campaigns could not load:",
+          error
+        );
+
+        container.replaceChildren();
+        section.hidden = true;
+        section.classList.remove("visible");
+      }
+    }
+
+    /* LOAD BOTH HOMEPAGE FEATURES */
     loadAnnouncement();
+    loadHomepageCampaigns();
   </script>
 
 </body>
