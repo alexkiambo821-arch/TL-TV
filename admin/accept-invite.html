@@ -1,27 +1,24 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080e1a">
-
-<title>Accept Invitation | TL TV Digital</title>
+<title>TL TV Digital | Set Your Password</title>
 
 <style>
 :root {
   --bg:#080e1a;
-  --panel:#111b2c;
-  --border:#26354b;
-  --text:#f3f6fc;
-  --muted:#8d9bb0;
+  --panel:#111b2d;
   --red:#e52b43;
-  --blue:#2786e8;
-  --green:#48dfa7;
+  --blue:#168cff;
+  --text:#ffffff;
+  --muted:#9baac0;
+  --border:#26354c;
 }
 
-* {
-  box-sizing:border-box;
-}
+* { box-sizing:border-box; }
 
 body {
   margin:0;
@@ -30,59 +27,53 @@ body {
   align-items:center;
   justify-content:center;
   padding:20px;
-  background:
-    radial-gradient(circle at top right,#172b49 0,transparent 40%),
-    var(--bg);
+  background:linear-gradient(135deg,#080e1a,#101d35);
   color:var(--text);
   font-family:Arial,sans-serif;
 }
 
-.container {
+.card {
   width:100%;
-  max-width:440px;
+  max-width:430px;
+  padding:35px;
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:16px;
-  padding:35px;
   box-shadow:0 20px 60px #0008;
 }
 
-.brand {
+.logo {
   text-align:center;
-  font-size:25px;
+  font-size:27px;
   font-weight:900;
+  margin-bottom:8px;
   letter-spacing:1px;
 }
 
-.brand span {
-  color:var(--red);
-}
+.logo span { color:var(--red); }
 
 .subtitle {
   text-align:center;
   color:var(--muted);
-  font-size:11px;
-  letter-spacing:3px;
-  margin-top:7px;
+  margin-bottom:30px;
+  font-size:14px;
 }
 
-h1 {
-  font-size:23px;
-  margin:32px 0 8px;
+h2 {
+  font-size:21px;
+  margin-bottom:8px;
 }
 
-.description {
+p {
   color:var(--muted);
-  font-size:13px;
+  font-size:14px;
   line-height:1.6;
-  margin-bottom:25px;
 }
 
 label {
   display:block;
-  font-size:12px;
-  margin:17px 0 8px;
-  color:#cbd5e3;
+  margin:20px 0 8px;
+  font-size:13px;
 }
 
 input {
@@ -93,7 +84,6 @@ input {
   border:1px solid var(--border);
   border-radius:8px;
   outline:none;
-  font-size:14px;
 }
 
 input:focus {
@@ -106,156 +96,162 @@ button {
   margin-top:24px;
   border:0;
   border-radius:8px;
-  background:var(--blue);
   color:white;
-  font-size:14px;
-  font-weight:700;
+  font-weight:bold;
+  font-size:15px;
+  background:linear-gradient(90deg,var(--red),#b71935);
   cursor:pointer;
 }
 
 button:disabled {
-  opacity:.6;
+  opacity:.5;
   cursor:not-allowed;
 }
 
-.message {
-  display:none;
+#message {
   margin-top:18px;
-  padding:13px;
+  padding:12px;
   border-radius:8px;
+  display:none;
   font-size:13px;
   line-height:1.5;
 }
 
-.error {
-  display:block;
-  color:#ff8794;
-  background:#4b1823;
+.success {
+  display:block !important;
+  background:#123d2c;
+  color:#8df0bd;
 }
 
-.success {
-  display:block;
-  color:var(--green);
-  background:#123b30;
+.error {
+  display:block !important;
+  background:#481d29;
+  color:#ffb2bd;
 }
+
+#formArea { display:none; }
 
 .footer {
-  margin-top:28px;
   text-align:center;
+  margin-top:25px;
   font-size:11px;
-  color:var(--muted);
+  color:#718098;
 }
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="card">
 
-  <div class="brand">TL <span>TV</span> DIGITAL</div>
-  <div class="subtitle">BROADCAST CONTROL CENTRE</div>
+  <div class="logo">TL <span>TV</span> DIGITAL</div>
+  <div class="subtitle">ADMINISTRATION PORTAL</div>
 
-  <h1>Accept your invitation</h1>
+  <h2>Welcome to the team</h2>
+  <p>Set a secure password to activate your TL TV Digital administrator account.</p>
 
-  <p class="description">
-    Welcome to TL TV Digital. Create your secure password
-    to activate your administrator account.
-  </p>
+  <div id="loadingMessage">
+    <p>Verifying your invitation...</p>
+  </div>
 
-  <form id="passwordForm">
+  <div id="formArea">
 
-    <label for="password">Create password</label>
+    <label for="password">New password</label>
     <input
       type="password"
       id="password"
+      placeholder="Enter your new password"
       minlength="8"
       autocomplete="new-password"
-      placeholder="At least 8 characters"
-      required
     >
 
     <label for="confirmPassword">Confirm password</label>
     <input
       type="password"
       id="confirmPassword"
+      placeholder="Enter your password again"
       minlength="8"
       autocomplete="new-password"
-      placeholder="Enter your password again"
-      required
     >
 
-    <button type="submit" id="submitButton">
-      Activate Account
+    <button id="saveButton" onclick="setPassword()">
+      ACTIVATE MY ACCOUNT
     </button>
 
-  </form>
+  </div>
 
-  <div id="message" class="message"></div>
+  <div id="message"></div>
 
   <div class="footer">
-    © TL TV Digital · Secure Administrator Access
+    © TL TV Kenya · Twangaa
   </div>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script src="/admin/config.js"></script>
 
 <script>
-const form = document.getElementById("passwordForm");
-const button = document.getElementById("submitButton");
-const message = document.getElementById("message");
+let supabaseClient;
 
-function showMessage(text, type) {
-  message.textContent = text;
-  message.className = "message " + type;
+const loadingMessage = document.getElementById("loadingMessage");
+const formArea = document.getElementById("formArea");
+const messageBox = document.getElementById("message");
+const saveButton = document.getElementById("saveButton");
+
+function showMessage(message, type) {
+  messageBox.textContent = message;
+  messageBox.className = type;
 }
 
-function getSupabaseClient() {
-  if (window.TLTV_ADMIN && window.TLTV_ADMIN.supabase) {
-    return window.TLTV_ADMIN.supabase;
-  }
+async function initializeInvitation() {
+  try {
+    if (!window.TLTV_CONFIG) {
+      throw new Error("TL TV configuration could not be loaded.");
+    }
 
-  if (window.supabaseClient) {
-    return window.supabaseClient;
-  }
+    if (!window.supabase) {
+      throw new Error("Supabase library could not be loaded.");
+    }
 
-  if (window.TLTV_SUPABASE) {
-    return window.TLTV_SUPABASE;
-  }
+    const config = window.TLTV_CONFIG;
 
-  return null;
-}
-
-async function waitForSession() {
-  const client = getSupabaseClient();
-
-  if (!client) {
-    throw new Error(
-      "The admin authentication client could not be found. Check config.js."
+    supabaseClient = window.supabase.createClient(
+      config.SUPABASE_URL,
+      config.SUPABASE_PUBLISHABLE_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
     );
+
+    window.supabaseClient = supabaseClient;
+
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+      throw new Error(
+        "Your invitation session was not found. Please open the original invitation email link again. If the link has expired, ask a super administrator to resend your invitation."
+      );
+    }
+
+    loadingMessage.style.display = "none";
+    formArea.style.display = "block";
+
+  } catch (error) {
+    loadingMessage.style.display = "none";
+    showMessage(error.message, "error");
   }
-
-  const { data, error } = await client.auth.getSession();
-
-  if (error) throw error;
-
-  if (!data.session) {
-    throw new Error(
-      "Your invitation link is invalid or expired. Ask a super administrator to send a new invitation."
-    );
-  }
-
-  return client;
 }
 
-form.addEventListener("submit", async function(event) {
-  event.preventDefault();
-
+async function setPassword() {
   const password = document.getElementById("password").value;
-  const confirmPassword =
-    document.getElementById("confirmPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
 
   if (password.length < 8) {
     showMessage("Your password must contain at least 8 characters.", "error");
@@ -267,46 +263,37 @@ form.addEventListener("submit", async function(event) {
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "Activating account...";
+  saveButton.disabled = true;
+  saveButton.textContent = "ACTIVATING ACCOUNT...";
 
   try {
-    const client = await waitForSession();
-
-    const { data, error } = await client.auth.updateUser({
+    const { data, error } = await supabaseClient.auth.updateUser({
       password: password
     });
 
     if (error) throw error;
 
     if (!data.user) {
-      throw new Error("Account activation could not be confirmed.");
+      throw new Error("Password update could not be confirmed.");
     }
 
     showMessage(
-      "Your password has been created successfully. Redirecting to the dashboard...",
+      "Your password has been set successfully. Redirecting to the admin portal...",
       "success"
     );
 
-    button.textContent = "Account Activated";
-
-    setTimeout(function() {
+    setTimeout(() => {
       window.location.href = "/admin/";
     }, 1800);
 
   } catch (error) {
-    console.error("Invitation acceptance error:", error);
-
-    showMessage(
-      error.message || "Unable to activate your account.",
-      "error"
-    );
-
-    button.disabled = false;
-    button.textContent = "Activate Account";
+    showMessage(error.message, "error");
+    saveButton.disabled = false;
+    saveButton.textContent = "ACTIVATE MY ACCOUNT";
   }
-});
+}
 
+initializeInvitation();
 </script>
 
 </body>
