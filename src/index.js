@@ -1153,6 +1153,265 @@ async function handleNews(request, env, pathname, cors) {
     { ...cors, "Allow": "GET, PUT, DELETE" }
   );
 }
+// ==========================================
+// TL TV DIGITAL - ADMINISTRATOR MANAGEMENT
+// ==========================================
+
+const ADMIN_MANAGEMENT_ROLES = [
+  "administrator",
+  "editor",
+  "broadcast_operator"
+];
+
+async function adminSupabaseRequest(env, path, options = {}) {
+  const baseUrl = env.SUPABASE_URL.replace(/\/$/, "");
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!serviceKey) {
+    throw new Error("Supabase service role key is not configured.");
+  }
+
+  const response = await fetch(baseUrl + path, {
+    ...options,
+    headers: {
+      "apikey": serviceKey,
+      "Authorization": "Bearer " + serviceKey,
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const text = await response.text();
+  let data = {};
+
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { message: text };
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.msg ||
+      data.message ||
+      data.error_description ||
+      data.error ||
+      "Supabase administrator request failed (" + response.status + ")."
+    );
+  }
+
+  return data;
+}
+
+async function verifySuperAdmin(request, env) {
+  const user = await verifyAdmin(request, env);
+
+  const rows = await adminSupabaseRequest(
+    env,
+    "/rest/v1/tltv_admin_roles?user_id=eq." +
+      encodeURIComponent(user.id) +
+      "&select=user_id,role"
+  );
+
+  if (!Array.isArray(rows) || !rows.some(row => row.role === "super_admin")) {
+    const error = new Error("Super administrator permission is required.");
+    error.status = 403;
+    throw error;
+  }
+
+  return user;
+}
+
+async function getAdminRoleRows(env) {
+  return await adminSupabaseRequest(
+    env,
+    "/rest/v1/tltv_admin_roles?select=user_id,role"
+  );
+}
+
+async function getAuthUsers(env) {
+  const result = await adminSupabaseRequest(
+    env,
+    "/auth/v1/admin/users?page=1&per_page=1000"
+  );
+
+  return result.users || [];
+}
+
+async function handleAdminUsers(request, env, pathname, cors) {
+  await verifySuperAdmin(request, env);
+
+  const method = request.method;
+
+  // GET: List administrators
+  if (pathname === "/api/admin/users" && method === "GET") {
+    const [roles, users] = await Promise.all([
+      getAdminRoleRows(env),
+      getAuthUsers(env)
+    ]);
+
+    const usersById = new Map(users.map(user => [user.id, user]));
+
+    const administrators = roles.map(record => {
+      const user = usersById.get(record.user_id);
+
+      return {
+        user_id: record.user_id,
+        email: user?.email || "Unknown email",
+        role: record.role,
+        confirmed: Boolean(
+          user?.email_confirmed_at ||
+          user?.confirmed_at
+        ),
+        last_sign_in_at: user?.last_sign_in_at || null
+      };
+    });
+
+    administrators.sort((a, b) =>
+      a.email.localeCompare(b.email)
+    );
+
+    return jsonResponse(
+      { success: true, administrators },
+      200,
+      cors
+    );
+  }
+
+  // POST: Invite administrator
+  if (pathname === "/api/admin/users/invite" && method === "POST") {
+    const body = await request.json();
+    const email = String(body.email || "").trim().toLowerCase();
+    const role = String(body.role || "");
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return jsonResponse({ error: "Enter a valid email address." }, 400, cors);
+    }
+
+    if (!ADMIN_MANAGEMENT_ROLES.includes(role)) {
+      return jsonResponse({ error: "Invalid administrator role." }, 400, cors);
+    }
+
+    const redirectTo =
+      "https://tltvkenya.co.ke/admin/accept-invite.html";
+
+    const invited = await adminSupabaseRequest(
+      env,
+      "/auth/v1/invite?redirect_to=" + encodeURIComponent(redirectTo),
+      {
+        method: "POST",
+        body: JSON.stringify({
+          email,
+          data: {
+            tltv_role: role
+          }
+        })
+      }
+    );
+
+    const invitedUserId = invited.id || invited.user?.id;
+
+    if (!invitedUserId) {
+      throw new Error("Invitation was sent, but Supabase did not return the new user ID.");
+    }
+
+    await adminSupabaseRequest(
+      env,
+      "/rest/v1/tltv_admin_roles?on_conflict=user_id",
+      {
+        method: "POST",
+        headers: {
+          "Prefer": "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify({
+          user_id: invitedUserId,
+          role
+        })
+      }
+    );
+
+    return jsonResponse({
+      success: true,
+      message: "Invitation sent successfully to " + email + "."
+    }, 200, cors);
+  }
+
+  // PATCH / DELETE: Update or revoke administrator
+  const match = pathname.match(
+    /^\/api\/admin\/users\/([0-9a-f-]{36})$/i
+  );
+
+  if (match && (method === "PATCH" || method === "DELETE")) {
+    const targetUserId = match[1];
+
+    const targetRows = await adminSupabaseRequest(
+      env,
+      "/rest/v1/tltv_admin_roles?user_id=eq." +
+        encodeURIComponent(targetUserId) +
+        "&select=user_id,role"
+    );
+
+    if (!targetRows.length) {
+      return jsonResponse({ error: "Administrator not found." }, 404, cors);
+    }
+
+    const targetRole = targetRows[0].role;
+
+    if (targetRole === "super_admin") {
+      return jsonResponse({
+        error: "Super administrator accounts are protected."
+      }, 403, cors);
+    }
+
+    if (method === "PATCH") {
+      const body = await request.json();
+      const newRole = String(body.role || "");
+
+      if (!ADMIN_MANAGEMENT_ROLES.includes(newRole)) {
+        return jsonResponse({ error: "Invalid administrator role." }, 400, cors);
+      }
+
+      await adminSupabaseRequest(
+        env,
+        "/rest/v1/tltv_admin_roles?user_id=eq." +
+          encodeURIComponent(targetUserId),
+        {
+          method: "PATCH",
+          headers: {
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({ role: newRole })
+        }
+      );
+
+      return jsonResponse({
+        success: true,
+        message: "Administrator role updated successfully."
+      }, 200, cors);
+    }
+
+    if (method === "DELETE") {
+      await adminSupabaseRequest(
+        env,
+        "/rest/v1/tltv_admin_roles?user_id=eq." +
+          encodeURIComponent(targetUserId),
+        {
+          method: "DELETE",
+          headers: {
+            "Prefer": "return=representation"
+          }
+        }
+      );
+
+      return jsonResponse({
+        success: true,
+        message: "Administrator access revoked successfully."
+      }, 200, cors);
+    }
+  }
+
+  return jsonResponse({ error: "Administrator endpoint not found." }, 404, cors);
+}
 // MAIN CLOUDFLARE WORKER
 export default {
   async fetch(request, env) {
@@ -1171,6 +1430,12 @@ export default {
           headers: cors
         });
       }
+      if (
+  pathname === "/api/admin/users" ||
+  pathname.startsWith("/api/admin/users/")
+) {
+  return await handleAdminUsers(request, env, pathname, cors);
+}
       // NEWS API
       if (
         pathname === "/api/news" ||
