@@ -1,0 +1,32 @@
+
+{
+  "id": "/app/",
+  "name": "TL TV Digital",
+  "short_name": "TL TV",
+  "description": "Your Stories. Your Screen. Watch TL TV live, discover programmes and follow the latest news.",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080e19",
+  "theme_color": "#080e19",
+  "categories": [
+    "entertainment",
+    "news",
+    "video"
+  ],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
