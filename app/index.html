@@ -1,1 +1,195 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090e19">
+  <meta name="description" content="TL TV Digital - Your stories. Your screen. Watch live television, discover shows and follow the latest news.">
+
+  <title>TL TV Digital | Your Stories. Your Screen.</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- HEADER -->
+    <header class="app-header">
+
+      <a href="./" class="brand">
+        <span class="brand-mark">TL</span>
+        <span class="brand-name">
+          <strong>TL TV</strong>
+          <small>DIGITAL</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav">
+        <a href="#home" class="active">Home</a>
+        <a href="#live">Live TV</a>
+        <a href="#shows">Shows</a>
+        <a href="#news">News</a>
+        <a href="#schedule">Schedule</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-button" id="searchButton" aria-label="Search">
+          ⌕
+        </button>
+        <button class="icon-button" id="notificationButton" aria-label="Notifications">
+          ♧
+        </button>
+        <button class="profile-button" aria-label="Profile">TL</button>
+      </div>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="home">
+
+      <!-- WELCOME -->
+      <section class="welcome-section">
+        <div>
+          <span class="eyebrow">CHRISTIAN MEDIA · NAKURU, KENYA</span>
+          <h1>Your Stories.<br><span>Your Screen.</span></h1>
+          <p>Experience television, inspiring programmes and the latest stories from TL TV.</p>
+        </div>
+      </section>
+
+      <!-- LIVE TV -->
+      <section class="content-section" id="live">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">WATCH NOW</span>
+            <h2>TL TV Live</h2>
+          </div>
+          <span class="live-indicator">
+            <i></i> LIVE
+          </span>
+        </div>
+
+        <div class="live-feature">
+
+          <div class="live-screen">
+            <div class="live-screen-content">
+              <div class="live-logo">TL TV</div>
+              <span>LIVE BROADCAST</span>
+              <h3>Welcome to TL TV</h3>
+              <p>Your home of inspiring Christian television.</p>
+              <button class="primary-button" id="watchLiveButton">
+                ▶ WATCH LIVE
+              </button>
+            </div>
+          </div>
+
+          <div class="live-information">
+            <span class="eyebrow">THE LIGHT TELEVISION</span>
+            <h3>Broadcasting Hope. Sharing Stories.</h3>
+            <p>Watch our latest live broadcasts and stay connected wherever you are.</p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- TRENDING SHOWS -->
+      <section class="content-section" id="shows">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">EXPLORE TL TV</span>
+            <h2>Trending Shows</h2>
+          </div>
+          <a href="#schedule" class="text-link">View all →</a>
+        </div>
+
+        <div class="poster-track" id="trendingShows">
+          <div class="loading-card">Discovering trending shows...</div>
+        </div>
+
+      </section>
+
+      <!-- PROGRAMMES -->
+      <section class="content-section" id="schedule">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">DON'T MISS OUT</span>
+            <h2>Programmes</h2>
+          </div>
+          <a href="#schedule" class="text-link">Full schedule →</a>
+        </div>
+
+        <div class="programme-grid" id="programmeList">
+          <div class="loading-card">Loading programmes...</div>
+        </div>
+
+      </section>
+
+      <!-- NEWS -->
+      <section class="content-section" id="news">
+
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">STAY INFORMED</span>
+            <h2>Latest News</h2>
+          </div>
+          <a href="#news" class="text-link">All news →</a>
+        </div>
+
+        <div class="news-grid" id="newsList">
+          <div class="loading-card">Loading latest stories...</div>
+        </div>
+
+      </section>
+
+      <!-- DOWNLOAD APP -->
+      <section class="install-section" id="installSection">
+        <div>
+          <span class="eyebrow">TAKE TL TV WITH YOU</span>
+          <h2>Entertainment, wherever you go.</h2>
+          <p>Install TL TV Digital on your device for quick access.</p>
+        </div>
+        <button class="primary-button" id="installButton">
+          INSTALL APP
+        </button>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <div class="footer-brand">
+        <strong>TL TV DIGITAL</strong>
+        <span>YOUR STORIES. YOUR SCREEN.</span>
+      </div>
+
+      <p>© <span id="currentYear"></span> TL TV Kenya. All rights reserved.</p>
+      <a href="https://tltvkenya.co.ke">Visit TL TV Website ↗</a>
+    </footer>
+
+    <!-- MOBILE NAVIGATION -->
+    <nav class="mobile-nav">
+      <a href="#home" class="active"><span>⌂</span>Home</a>
+      <a href="#live"><span>▶</span>Live</a>
+      <a href="#shows"><span>▣</span>Shows</a>
+      <a href="#news"><span>▤</span>News</a>
+      <a href="#schedule"><span>◷</span>Schedule</a>
+    </nav>
+
+  </div>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
+
