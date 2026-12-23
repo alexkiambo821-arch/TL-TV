@@ -4,438 +4,676 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080e1a">
-<title>TL TV Digital | System Settings</title>
+<meta name="theme-color" content="#111315">
+<title>TL TV Digital | Executive Settings</title>
 
 <style>
 :root {
-  --bg:#080e1a;
-  --panel:#111b2d;
-  --panel2:#162238;
-  --red:#e52b43;
-  --blue:#2786e8;
-  --text:#f4f7fc;
-  --muted:#91a1b8;
-  --border:#26354c;
-  --green:#27c987;
+  --bg:#101112;
+  --panel:#191a1b;
+  --panel2:#202122;
+  --gold:#c9aa68;
+  --gold2:#e8d5a6;
+  --red:#a72a36;
+  --text:#f5f1e8;
+  --muted:#a49e91;
+  --border:#39352c;
+  --green:#39bd85;
 }
 
-* {box-sizing:border-box}
+*{box-sizing:border-box}
 
-body {
+body{
   margin:0;
   padding:25px;
-  background:var(--bg);
+  background:
+    radial-gradient(ellipse at top right,#292216 0%,transparent 38%),
+    var(--bg);
   color:var(--text);
-  font-family:Arial,sans-serif;
+  font-family:Inter,Arial,sans-serif;
 }
 
-.container {
-  max-width:1100px;
-  margin:auto;
-}
+.container{max-width:1200px;margin:auto}
 
-header {
+header{
   display:flex;
   justify-content:space-between;
   align-items:center;
   flex-wrap:wrap;
   gap:15px;
-  margin-bottom:30px;
+  margin-bottom:35px;
 }
 
-.logo {
+.logo{
   font-size:23px;
   font-weight:900;
-  letter-spacing:1px;
+  letter-spacing:2px;
 }
 
-.logo span {color:var(--red)}
+.logo span{color:var(--gold)}
 
-.back {
-  color:white;
+.eyebrow{
+  color:var(--gold);
+  font-size:10px;
+  letter-spacing:3px;
+  margin-top:5px;
+}
+
+.back{
+  color:var(--gold2);
   text-decoration:none;
   background:var(--panel2);
-  padding:11px 17px;
-  border-radius:8px;
+  padding:12px 17px;
   border:1px solid var(--border);
+  border-radius:8px;
+  font-size:12px;
 }
 
-h1 {font-size:27px;margin:0 0 8px}
-
-.subtitle {
-  color:var(--muted);
+.hero{
+  padding:30px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:linear-gradient(120deg,#24211a,#171819 70%);
   margin-bottom:25px;
-  line-height:1.5;
 }
 
-.panel {
+.hero h1{
+  margin:0 0 10px;
+  font-size:30px;
+  letter-spacing:-1px;
+}
+
+.hero p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  margin:0;
+}
+
+.status{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--green);
+  font-size:11px;
+  letter-spacing:1px;
+  margin-top:18px;
+}
+
+.dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 10px var(--green);
+}
+
+.layout{
+  display:grid;
+  grid-template-columns:220px 1fr;
+  gap:22px;
+  align-items:start;
+}
+
+.sidebar{
+  position:sticky;
+  top:20px;
   background:var(--panel);
   border:1px solid var(--border);
-  border-radius:13px;
-  padding:23px;
+  border-radius:12px;
+  padding:12px;
+}
+
+.sidebar a{
+  display:block;
+  color:var(--muted);
+  text-decoration:none;
+  padding:13px 12px;
+  font-size:12px;
+  border-radius:7px;
+  margin-bottom:4px;
+  transition:.2s;
+}
+
+.sidebar a:hover,
+.sidebar a.active{
+  color:var(--gold2);
+  background:#30291d;
+}
+
+.sidebar a.active{
+  border-left:2px solid var(--gold);
+}
+
+.content{min-width:0}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:25px;
   margin-bottom:20px;
+  scroll-margin-top:20px;
 }
 
-.panel h2 {
-  font-size:17px;
+.panel h2{
   margin:0 0 8px;
+  font-size:16px;
+  letter-spacing:1px;
+  color:var(--gold2);
 }
 
-.description {
+.description{
   color:var(--muted);
   font-size:12px;
-  margin-bottom:22px;
-  line-height:1.5;
+  line-height:1.6;
+  margin-bottom:23px;
 }
 
-.fields {
+.fields{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:18px;
 }
 
-.field.full {grid-column:1/-1}
+.field.full{grid-column:1/-1}
 
-label {
+label{
   display:block;
   color:var(--muted);
-  font-size:12px;
+  font-size:11px;
   margin-bottom:8px;
 }
 
-input,textarea,select {
+input,textarea,select{
   width:100%;
   padding:13px;
-  border-radius:8px;
+  border-radius:7px;
   border:1px solid var(--border);
-  background:#080e1a;
-  color:white;
+  background:#101112;
+  color:var(--text);
   outline:none;
-  font-size:14px;
+  font-size:13px;
 }
 
-textarea {
-  resize:vertical;
-  min-height:85px;
+input:focus,textarea:focus,select:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 2px #c9aa6818;
 }
 
-input:focus,textarea:focus,select:focus {
-  border-color:var(--blue);
+textarea{resize:vertical;min-height:90px}
+
+input[type="color"]{
+  height:45px;
+  padding:5px;
+  cursor:pointer;
 }
 
-.toggle-row {
+.toggle-row{
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:15px;
-  padding:15px 0;
+  padding:16px 0;
   border-bottom:1px solid var(--border);
 }
 
-.toggle-row:last-child {border-bottom:0}
+.toggle-row:last-child{border-bottom:0}
 
-.toggle-info strong {
+.toggle-info strong{
   display:block;
   font-size:13px;
   margin-bottom:5px;
 }
 
-.toggle-info span {
+.toggle-info span{
   color:var(--muted);
   font-size:11px;
 }
 
-.toggle {
-  width:45px;
-  height:24px;
+.toggle{
+  width:43px;
+  height:23px;
   position:relative;
   flex-shrink:0;
 }
 
-.toggle input {
+.toggle input{
   opacity:0;
   width:0;
   height:0;
 }
 
-.slider {
+.switch{
   position:absolute;
-  cursor:pointer;
   inset:0;
-  background:#34445b;
+  background:#49443a;
   border-radius:20px;
-  transition:.2s;
+  cursor:pointer;
 }
 
-.slider:before {
+.switch:before{
   content:"";
   position:absolute;
-  height:18px;
-  width:18px;
+  width:17px;
+  height:17px;
   left:3px;
-  bottom:3px;
+  top:3px;
   background:white;
   border-radius:50%;
   transition:.2s;
 }
 
-.toggle input:checked + .slider {
-  background:var(--blue);
+.toggle input:checked + .switch{background:var(--gold)}
+
+.toggle input:checked + .switch:before{
+  transform:translateX(20px);
 }
 
-.toggle input:checked + .slider:before {
-  transform:translateX(21px);
-}
-
-.actions {
+.actions{
   display:flex;
-  align-items:center;
   gap:12px;
   flex-wrap:wrap;
-  margin-top:25px;
+  margin-top:22px;
 }
 
-button {
+button{
+  padding:13px 20px;
   border:0;
-  border-radius:8px;
-  padding:12px 19px;
-  color:white;
-  font-weight:bold;
+  border-radius:7px;
   cursor:pointer;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:1px;
 }
 
-button:disabled {
-  opacity:.5;
-  cursor:not-allowed;
+.save{
+  background:linear-gradient(100deg,#c9aa68,#a88a4d);
+  color:#15130f;
 }
 
-.save {
-  background:linear-gradient(90deg,var(--red),#b71935);
-}
-
-.reload {
-  background:var(--panel2);
+.reload{
+  background:#292a2b;
+  color:var(--gold2);
   border:1px solid var(--border);
 }
 
-#message {
+button:disabled{opacity:.5;cursor:not-allowed}
+
+#message{
   display:none;
-  padding:13px;
+  padding:14px;
   border-radius:8px;
   margin-bottom:20px;
-  font-size:13px;
+  font-size:12px;
   line-height:1.5;
 }
 
-#message.success {
+#message.success{
   display:block;
-  background:#123d2c;
-  color:#8df0bd;
+  background:#153427;
+  color:#9de7c0;
 }
 
-#message.error {
+#message.error{
   display:block;
-  background:#481d29;
-  color:#ffb2bd;
+  background:#431d25;
+  color:#ffb4bd;
 }
 
-.footer {
+.note{
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.6;
+  margin-top:15px;
+}
+
+.footer{
   text-align:center;
-  color:#64748b;
-  font-size:11px;
+  color:#777064;
+  font-size:10px;
+  letter-spacing:2px;
   margin-top:35px;
 }
 
-@media(max-width:650px) {
-  body {padding:15px}
-  .fields {grid-template-columns:1fr}
-  .field.full {grid-column:auto}
-  h1 {font-size:23px}
+@media(max-width:800px){
+  body{padding:15px}
+  .layout{grid-template-columns:1fr}
+  .sidebar{
+    position:static;
+    display:flex;
+    overflow-x:auto;
+    gap:5px;
+  }
+  .sidebar a{white-space:nowrap}
+}
+
+@media(max-width:550px){
+  .fields{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .hero{padding:22px}
+  .hero h1{font-size:25px}
+  .panel{padding:19px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
 <header>
-  <div class="logo">TL <span>TV</span> DIGITAL</div>
-  <a class="back" href="/admin/">← Back to Dashboard</a>
+  <div>
+    <div class="logo">TL <span>TV</span> DIGITAL</div>
+    <div class="eyebrow">EXECUTIVE CONTROL CENTRE</div>
+  </div>
+  <a class="back" href="/admin/">← DASHBOARD</a>
 </header>
 
-<h1>System Settings</h1>
-
-<div class="subtitle">
-  Configure your TL TV Digital channel, website, broadcast and notifications.
-</div>
+<section class="hero">
+  <h1>System Configuration</h1>
+  <p>Manage your broadcasting network, digital identity and platform operations from one central control centre.</p>
+  <div class="status"><span class="dot"></span> CONFIGURATION CENTRE</div>
+</section>
 
 <div id="message"></div>
 
+<div class="layout">
+
+<nav class="sidebar">
+  <a href="#general" class="active">01 · General</a>
+  <a href="#branding">02 · Branding Studio</a>
+  <a href="#broadcast">03 · Broadcast</a>
+  <a href="#website">04 · Website & SEO</a>
+  <a href="#integrations">05 · Integrations</a>
+  <a href="#notifications">06 · Notifications</a>
+  <a href="#security">07 · Security Centre</a>
+</nav>
+
+<main class="content">
 <form id="settingsForm">
 
-<section class="panel">
-  <h2>GENERAL SETTINGS</h2>
-  <div class="description">Manage your channel identity and public contact information.</div>
+<section class="panel" id="general">
+<h2>GENERAL CONFIGURATION</h2>
+<div class="description">Your network identity and official contact information.</div>
 
-  <div class="fields">
-    <div class="field">
-      <label for="channel_name">Channel name</label>
-      <input id="channel_name" placeholder="TL TV Kenya">
-    </div>
-
-    <div class="field">
-      <label for="website_name">Website name</label>
-      <input id="website_name" placeholder="TL TV Digital">
-    </div>
-
-    <div class="field">
-      <label for="website_url">Website URL</label>
-      <input id="website_url" type="url" placeholder="https://tltvkenya.co.ke">
-    </div>
-
-    <div class="field">
-      <label for="contact_email">Official contact email</label>
-      <input id="contact_email" type="email" placeholder="info@example.com">
-    </div>
-
-    <div class="field">
-      <label for="contact_phone">Contact phone</label>
-      <input id="contact_phone" type="tel" placeholder="+254...">
-    </div>
-
-    <div class="field">
-      <label for="location">Channel location</label>
-      <input id="location" placeholder="Nakuru, Kenya">
-    </div>
+<div class="fields">
+  <div>
+    <label>Channel name</label>
+    <input data-setting="channel_name" placeholder="TL TV Kenya">
   </div>
+  <div>
+    <label>Website name</label>
+    <input data-setting="website_name" placeholder="TL TV Digital">
+  </div>
+  <div>
+    <label>Website URL</label>
+    <input type="url" data-setting="website_url" placeholder="https://tltvkenya.co.ke">
+  </div>
+  <div>
+    <label>Official contact email</label>
+    <input type="email" data-setting="contact_email">
+  </div>
+  <div>
+    <label>Contact phone</label>
+    <input type="tel" data-setting="contact_phone">
+  </div>
+  <div>
+    <label>Channel location</label>
+    <input data-setting="location" placeholder="Nakuru, Kenya">
+  </div>
+  <div>
+    <label>WhatsApp number</label>
+    <input type="tel" data-setting="whatsapp_number" placeholder="+254...">
+  </div>
+  <div>
+    <label>Office address</label>
+    <input data-setting="office_address">
+  </div>
+</div>
 </section>
 
-<section class="panel">
-  <h2>SOCIAL MEDIA</h2>
-  <div class="description">Set the official social media destinations for your channel.</div>
+<section class="panel" id="branding">
+<h2>BRANDING STUDIO</h2>
+<div class="description">Manage the visual identity of TL TV across its digital platforms.</div>
 
-  <div class="fields">
-    <div class="field">
-      <label for="facebook_url">Facebook page URL</label>
-      <input id="facebook_url" type="url" placeholder="https://facebook.com/...">
-    </div>
-
-    <div class="field">
-      <label for="youtube_url">YouTube channel URL</label>
-      <input id="youtube_url" type="url" placeholder="https://youtube.com/...">
-    </div>
-
-    <div class="field">
-      <label for="instagram_url">Instagram URL</label>
-      <input id="instagram_url" type="url" placeholder="https://instagram.com/...">
-    </div>
-
-    <div class="field">
-      <label for="tiktok_url">TikTok URL</label>
-      <input id="tiktok_url" type="url" placeholder="https://tiktok.com/@...">
-    </div>
+<div class="fields">
+  <div class="field full">
+    <label>Channel logo URL</label>
+    <input type="url" data-setting="logo_url" placeholder="https://.../logo.png">
   </div>
+  <div>
+    <label>Favicon URL</label>
+    <input type="url" data-setting="favicon_url" placeholder="https://.../favicon.ico">
+  </div>
+  <div>
+    <label>Social sharing image URL</label>
+    <input type="url" data-setting="social_image_url">
+  </div>
+  <div>
+    <label>Primary brand colour</label>
+    <input type="color" data-setting="brand_primary_color" value="#171819">
+  </div>
+  <div>
+    <label>Accent brand colour</label>
+    <input type="color" data-setting="brand_accent_color" value="#c9aa68">
+  </div>
+</div>
 </section>
 
-<section class="panel">
-  <h2>BROADCAST SETTINGS</h2>
-  <div class="description">Configure the default information displayed around your broadcast.</div>
+<section class="panel" id="broadcast">
+<h2>BROADCAST CONFIGURATION</h2>
+<div class="description">Configure default information and player preferences.</div>
 
-  <div class="fields">
-    <div class="field">
-      <label for="broadcast_title">Default broadcast title</label>
-      <input id="broadcast_title" placeholder="TL TV Live Broadcast">
-    </div>
-
-    <div class="field">
-      <label for="offline_message">Offline player message</label>
-      <input id="offline_message" placeholder="Our broadcast is currently offline.">
-    </div>
-
-    <div class="field full">
-      <label for="broadcast_description">Default broadcast description</label>
-      <textarea id="broadcast_description" placeholder="Enter your default broadcast description..."></textarea>
-    </div>
+<div class="fields">
+  <div>
+    <label>Default broadcast title</label>
+    <input data-setting="broadcast_title" placeholder="TL TV Live Broadcast">
   </div>
+  <div>
+    <label>Offline player message</label>
+    <input data-setting="offline_message" placeholder="Our broadcast is currently offline.">
+  </div>
+  <div class="field full">
+    <label>Default broadcast description</label>
+    <textarea data-setting="broadcast_description"></textarea>
+  </div>
+  <div>
+    <label>Preferred stream quality</label>
+    <select data-setting="stream_quality">
+      <option value="auto">Automatic</option>
+      <option value="1080p">1080p Full HD</option>
+      <option value="720p">720p HD</option>
+      <option value="480p">480p SD</option>
+    </select>
+  </div>
+</div>
+
+<div class="toggle-row">
+  <div class="toggle-info">
+    <strong>Player autoplay preference</strong>
+    <span>Store the preferred autoplay setting.</span>
+  </div>
+  <label class="toggle">
+    <input type="checkbox" data-setting="player_autoplay">
+    <span class="switch"></span>
+  </label>
+</div>
+
+<div class="toggle-row">
+  <div class="toggle-info">
+    <strong>Display viewer counter</strong>
+    <span>Store the preferred viewer counter visibility.</span>
+  </div>
+  <label class="toggle">
+    <input type="checkbox" data-setting="show_viewer_count">
+    <span class="switch"></span>
+  </label>
+</div>
 </section>
 
-<section class="panel">
-  <h2>NOTIFICATION PREFERENCES</h2>
-  <div class="description">Choose which system notifications you want enabled.</div>
+<section class="panel" id="website">
+<h2>WEBSITE & SEO MANAGEMENT</h2>
+<div class="description">Manage search engine information and public website controls.</div>
 
-  <div class="toggle-row">
-    <div class="toggle-info">
-      <strong>Email notifications</strong>
-      <span>Enable administrative email notifications.</span>
-    </div>
-    <label class="toggle">
-      <input type="checkbox" id="email_notifications">
-      <span class="slider"></span>
-    </label>
+<div class="fields">
+  <div class="field full">
+    <label>SEO page title</label>
+    <input data-setting="seo_title" placeholder="TL TV Kenya | Twangaa">
   </div>
+  <div class="field full">
+    <label>SEO description</label>
+    <textarea data-setting="seo_description" placeholder="Describe your channel for search engines..."></textarea>
+  </div>
+  <div class="field full">
+    <label>SEO keywords</label>
+    <input data-setting="seo_keywords" placeholder="TL TV, Nakuru, Christian media...">
+  </div>
+  <div class="field full">
+    <label>Announcement banner text</label>
+    <input data-setting="announcement_text" placeholder="Enter a public announcement...">
+  </div>
+</div>
 
-  <div class="toggle-row">
-    <div class="toggle-info">
-      <strong>Broadcast notifications</strong>
-      <span>Enable notifications about broadcast status changes.</span>
-    </div>
-    <label class="toggle">
-      <input type="checkbox" id="broadcast_notifications">
-      <span class="slider"></span>
-    </label>
+<div class="toggle-row">
+  <div class="toggle-info">
+    <strong>Maintenance mode</strong>
+    <span>Save the preference for planned website maintenance.</span>
   </div>
+  <label class="toggle">
+    <input type="checkbox" data-setting="maintenance_mode">
+    <span class="switch"></span>
+  </label>
+</div>
 
-  <div class="toggle-row">
-    <div class="toggle-info">
-      <strong>System notifications</strong>
-      <span>Enable important system notifications.</span>
-    </div>
-    <label class="toggle">
-      <input type="checkbox" id="system_notifications">
-      <span class="slider"></span>
-    </label>
+<div class="toggle-row">
+  <div class="toggle-info">
+    <strong>Announcement banner</strong>
+    <span>Save the preference for displaying a public announcement.</span>
   </div>
+  <label class="toggle">
+    <input type="checkbox" data-setting="announcement_enabled">
+    <span class="switch"></span>
+  </label>
+</div>
+</section>
+
+<section class="panel" id="integrations">
+<h2>SOCIAL & PLATFORM INTEGRATIONS</h2>
+<div class="description">Official destinations for your digital media network.</div>
+
+<div class="fields">
+  <div>
+    <label>Facebook page URL</label>
+    <input type="url" data-setting="facebook_url">
+  </div>
+  <div>
+    <label>YouTube channel URL</label>
+    <input type="url" data-setting="youtube_url">
+  </div>
+  <div>
+    <label>Instagram URL</label>
+    <input type="url" data-setting="instagram_url">
+  </div>
+  <div>
+    <label>TikTok URL</label>
+    <input type="url" data-setting="tiktok_url">
+  </div>
+</div>
+</section>
+
+<section class="panel" id="notifications">
+<h2>NOTIFICATION CENTRE</h2>
+<div class="description">Configure your preferred administrative notification settings.</div>
+
+<div class="toggle-row">
+  <div class="toggle-info">
+    <strong>Email notifications</strong>
+    <span>Administrative email notifications.</span>
+  </div>
+  <label class="toggle">
+    <input type="checkbox" data-setting="email_notifications">
+    <span class="switch"></span>
+  </label>
+</div>
+
+<div class="toggle-row">
+  <div class="toggle-info">
+    <strong>Broadcast notifications</strong>
+    <span>Broadcast status change notifications.</span>
+  </div>
+  <label class="toggle">
+    <input type="checkbox" data-setting="broadcast_notifications">
+    <span class="switch"></span>
+  </label>
+</div>
+
+<div class="toggle-row">
+  <div class="toggle-info">
+    <strong>System notifications</strong>
+    <span>Important platform notifications.</span>
+  </div>
+  <label class="toggle">
+    <input type="checkbox" data-setting="system_notifications">
+    <span class="switch"></span>
+  </label>
+</div>
+</section>
+
+<section class="panel" id="security">
+<h2>SECURITY CENTRE</h2>
+<div class="description">Store your preferred account protection settings.</div>
+
+<div class="fields">
+  <div>
+    <label>Preferred session timeout</label>
+    <select data-setting="security_session_timeout">
+      <option value="30">30 minutes</option>
+      <option value="60">1 hour</option>
+      <option value="120">2 hours</option>
+      <option value="240">4 hours</option>
+      <option value="480">8 hours</option>
+    </select>
+  </div>
+</div>
+
+<div class="toggle-row">
+  <div class="toggle-info">
+    <strong>Login alerts</strong>
+    <span>Store your preference for administrator login alerts.</span>
+  </div>
+  <label class="toggle">
+    <input type="checkbox" data-setting="login_alerts">
+    <span class="switch"></span>
+  </label>
+</div>
+
+<p class="note">
+Security preferences are stored here. Session enforcement and login alert delivery must be connected to the authentication system separately.
+</p>
 </section>
 
 <div class="actions">
-  <button class="save" id="saveButton" type="submit">SAVE SETTINGS</button>
-  <button class="reload" id="reloadButton" type="button">RELOAD SETTINGS</button>
+  <button type="submit" class="save" id="saveButton">SAVE ALL SETTINGS</button>
+  <button type="button" class="reload" id="reloadButton">RELOAD SETTINGS</button>
 </div>
+
+<p class="note">
+Changes are saved to the TL TV Digital settings database. Website and broadcast behaviour will be connected to these values in their respective modules.
+</p>
 
 </form>
-
-<div class="footer">
-  TL TV DIGITAL · SYSTEM CONFIGURATION · © 2026
+</main>
 </div>
 
+<div class="footer">
+TL TV KENYA · TWANGAA · EXECUTIVE CONTROL CENTRE
+</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 
 <script>
-const SETTINGS_TABLE = "tltv_settings";
-
-const settingFields = [
-  "channel_name",
-  "website_name",
-  "website_url",
-  "contact_email",
-  "contact_phone",
-  "location",
-  "facebook_url",
-  "youtube_url",
-  "instagram_url",
-  "tiktok_url",
-  "broadcast_title",
-  "offline_message",
-  "broadcast_description",
-  "email_notifications",
-  "broadcast_notifications",
-  "system_notifications"
-];
+const TABLE = "tltv_settings";
 
 const messageBox = document.getElementById("message");
 const saveButton = document.getElementById("saveButton");
@@ -444,119 +682,116 @@ const reloadButton = document.getElementById("reloadButton");
 let supabaseClient;
 let initialized = false;
 
-function showMessage(message,type) {
+function fields(){
+  return [...document.querySelectorAll("[data-setting]")];
+}
+
+function showMessage(message,type){
   messageBox.textContent = message;
   messageBox.className = type;
 }
 
-function getFieldValue(id) {
-  const element = document.getElementById(id);
-
+function getValue(element){
   return element.type === "checkbox"
     ? element.checked
     : element.value.trim();
 }
 
-function setFieldValue(id,value) {
-  const element = document.getElementById(id);
-
-  if (element.type === "checkbox") {
+function setValue(element,value){
+  if(element.type === "checkbox"){
     element.checked = value === true;
-  } else {
-    element.value = value ?? "";
+  }else if(value !== undefined && value !== null){
+    element.value = String(value);
   }
 }
 
-async function loadSettings() {
-  if (!supabaseClient) {
-    throw new Error("Administrator connection is unavailable.");
-  }
+async function loadSettings(){
+  if(!supabaseClient) throw new Error("Administrator connection unavailable.");
 
-  reloadButton.disabled = true;
   saveButton.disabled = true;
+  reloadButton.disabled = true;
 
-  try {
+  try{
+    const keys = fields().map(element => element.dataset.setting);
+
     const {data,error} = await supabaseClient
-      .from(SETTINGS_TABLE)
+      .from(TABLE)
       .select("key,value")
-      .in("key",settingFields);
+      .in("key",keys);
 
-    if (error) throw error;
+    if(error) throw error;
 
     const settings = {};
+    (data || []).forEach(row => settings[row.key] = row.value);
 
-    (data || []).forEach(row => {
-      settings[row.key] = row.value;
+    fields().forEach(element => {
+      setValue(element,settings[element.dataset.setting]);
     });
 
-    settingFields.forEach(id => {
-      setFieldValue(id,settings[id]);
-    });
-
-    showMessage("Settings loaded successfully.","success");
-
-  } finally {
-    reloadButton.disabled = false;
+    showMessage("All settings loaded successfully.","success");
+  }finally{
     saveButton.disabled = false;
+    reloadButton.disabled = false;
   }
 }
 
-async function saveSettings(event) {
+async function saveSettings(event){
   event.preventDefault();
+
+  if(!supabaseClient){
+    showMessage("Administrator connection unavailable.","error");
+    return;
+  }
 
   saveButton.disabled = true;
   reloadButton.disabled = true;
   saveButton.textContent = "SAVING...";
 
-  try {
-    const rows = settingFields.map(id => ({
-      key:id,
-      value:getFieldValue(id),
+  try{
+    const rows = fields().map(element => ({
+      key:element.dataset.setting,
+      value:getValue(element),
       updated_at:new Date().toISOString()
     }));
 
     const {error} = await supabaseClient
-      .from(SETTINGS_TABLE)
+      .from(TABLE)
       .upsert(rows,{onConflict:"key"});
 
-    if (error) throw error;
+    if(error) throw error;
 
     showMessage("All settings have been saved successfully.","success");
-
-  } catch(error) {
-    console.error("Settings save error:",error);
+  }catch(error){
+    console.error("Settings error:",error);
     showMessage(error.message || "Unable to save settings.","error");
-
-  } finally {
+  }finally{
     saveButton.disabled = false;
     reloadButton.disabled = false;
-    saveButton.textContent = "SAVE SETTINGS";
+    saveButton.textContent = "SAVE ALL SETTINGS";
   }
 }
 
-async function initializeSettings() {
-  if (initialized) return;
+async function initializeSettings(){
+  if(initialized) return;
 
-  try {
-    if (!window.TLTV_ADMIN?.supabase) {
+  try{
+    if(!window.TLTV_ADMIN?.supabase){
       throw new Error("Administrator authentication is not ready.");
     }
 
     supabaseClient = window.TLTV_ADMIN.supabase;
 
     const {data,error} = await supabaseClient.auth.getSession();
+    if(error) throw error;
 
-    if (error) throw error;
-
-    if (!data.session) {
+    if(!data.session){
       window.location.href = "/admin/login.html";
       return;
     }
 
     initialized = true;
     await loadSettings();
-
-  } catch(error) {
+  }catch(error){
     console.error(error);
     showMessage(error.message || "Unable to initialize settings.","error");
   }
@@ -565,19 +800,25 @@ async function initializeSettings() {
 document.getElementById("settingsForm")
   .addEventListener("submit",saveSettings);
 
-reloadButton.addEventListener("click",async () => {
-  try {
+reloadButton.addEventListener("click",async()=>{
+  try{
     await loadSettings();
-  } catch(error) {
-    showMessage(error.message,"error");
+  }catch(error){
+    showMessage(error.message || "Unable to reload settings.","error");
   }
 });
 
 window.addEventListener("tltv-admin-ready",initializeSettings);
 
+document.querySelectorAll(".sidebar a").forEach(link=>{
+  link.addEventListener("click",()=>{
+    document.querySelectorAll(".sidebar a")
+      .forEach(item=>item.classList.remove("active"));
+    link.classList.add("active");
+  });
+});
 </script>
 
 <script src="auth-guard.js"></script>
-
 </body>
 </html>
