@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-    /* HOMEPAGE ANNOUNCEMENT */
+    /* ANNOUNCEMENT */
     .announcement-banner {
       display: none;
       width: 100%;
@@ -46,72 +46,147 @@
       overflow-wrap: anywhere;
     }
 
-    /* HOMEPAGE ADVERTISING CAMPAIGNS */
-    .homepage-campaigns {
-      display: none;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 22px 20px;
-      background: #080c18;
-    }
-
-    .homepage-campaigns.visible {
-      display: block;
-    }
-
-    .campaigns-inner {
-      width: 100%;
-      max-width: 1250px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-
-    .campaign-card {
-      width: 100%;
+    /* TRENDING SHOWS */
+    .trending-section {
+      padding: 55px 0 60px;
+      background:
+        radial-gradient(ellipse at top right, rgba(35,53,91,.25), transparent 55%),
+        #080c18;
       overflow: hidden;
-      border-radius: 10px;
-      background: #111827;
-      border: 1px solid rgba(201,170,104,.22);
-      box-shadow: 0 8px 28px rgba(0,0,0,.25);
     }
 
-    .campaign-link {
+    .trending-inner {
+      width: min(1250px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .trending-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .trending-kicker {
+      color: #c9aa68;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 9px;
+    }
+
+    .trending-heading h2 {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(25px, 4vw, 38px);
+      line-height: 1.15;
+    }
+
+    .trending-note {
+      color: #929bad;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .trending-track {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 5px 2px 18px;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: #9d804c #151b29;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .trending-track::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .trending-track::-webkit-scrollbar-track {
+      background: #151b29;
+      border-radius: 10px;
+    }
+
+    .trending-track::-webkit-scrollbar-thumb {
+      background: #9d804c;
+      border-radius: 10px;
+    }
+
+    .show-card {
+      flex: 0 0 340px;
+      max-width: 80vw;
+      overflow: hidden;
+      border-radius: 11px;
+      background: #121a2a;
+      border: 1px solid rgba(201,170,104,.2);
+      scroll-snap-align: start;
+      transition: transform .25s ease, border-color .25s ease;
+    }
+
+    .show-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(201,170,104,.75);
+    }
+
+    .show-card-link {
       display: block;
+      height: 100%;
       color: inherit;
       text-decoration: none;
     }
 
-    .campaign-image {
+    .show-poster {
       display: block;
       width: 100%;
-      max-height: 430px;
-      aspect-ratio: 16 / 5;
+      aspect-ratio: 16 / 9;
       object-fit: cover;
-      background: #151923;
+      background: #172033;
     }
 
-    .campaign-caption {
-      padding: 13px 17px 16px;
+    .show-card-body {
+      padding: 15px 17px 18px;
     }
 
-    .campaign-title {
+    .show-card-title {
       margin: 0;
-      color: #e3c783;
+      color: #f1d89e;
       font-size: 17px;
-      font-weight: 700;
+      line-height: 1.35;
     }
 
-    .campaign-description {
-      margin: 6px 0 0;
-      color: #c4c8d0;
+    .show-card-description {
+      margin: 7px 0 0;
+      color: #b6bdcb;
       font-size: 13px;
       line-height: 1.6;
     }
 
-    .campaign-link:hover .campaign-image {
-      filter: brightness(1.06);
+    .show-watch-label {
+      display: inline-block;
+      margin-top: 13px;
+      color: #d5b875;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .trending-empty {
+      display: none;
+      padding: 25px;
+      border: 1px dashed rgba(201,170,104,.3);
+      border-radius: 10px;
+      color: #aab3c3;
+      font-size: 14px;
+    }
+
+    .trending-empty.visible {
+      display: block;
     }
 
     @media (max-width: 600px) {
@@ -122,17 +197,28 @@
         font-size: 13px;
       }
 
-      .homepage-campaigns {
-        padding: 14px 10px;
+      .trending-section {
+        padding: 38px 0 42px;
       }
 
-      .campaign-image {
-        aspect-ratio: 16 / 7;
-        max-height: 260px;
+      .trending-inner {
+        width: calc(100% - 28px);
       }
 
-      .campaign-title {
-        font-size: 15px;
+      .trending-heading {
+        align-items: start;
+        flex-direction: column;
+        gap: 7px;
+        margin-bottom: 18px;
+      }
+
+      .show-card {
+        flex-basis: 285px;
+        max-width: 82vw;
+      }
+
+      .trending-track {
+        gap: 13px;
       }
     }
   </style>
@@ -156,7 +242,7 @@
     </nav>
   </header>
 
-  <!-- DYNAMIC ANNOUNCEMENT -->
+  <!-- ANNOUNCEMENT -->
   <aside
     class="announcement-banner"
     id="announcementBanner"
@@ -168,32 +254,41 @@
     <span class="announcement-message" id="announcementMessage"></span>
   </aside>
 
-  <!-- DYNAMIC ADVERTISING CAMPAIGNS -->
-  <section
-    class="homepage-campaigns"
-    id="homepageCampaigns"
-    aria-label="Featured campaigns and advertisements"
-    hidden
-  >
-    <div class="campaigns-inner" id="campaignsContainer"></div>
-  </section>
-
   <main>
 
-    <section class="hero" id="home">
+    <!-- TRENDING SHOWS GALLERY -->
+    <section class="trending-section" id="trendingShows">
 
-      <div class="hero-video-stage" aria-label="TL Television animated logo">
-        <video
-          class="hero-logo-video"
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="auto"
-        >
-          <source src="tltv-hero.mp4" type="video/mp4">
-        </video>
+      <div class="trending-inner">
+
+        <div class="trending-heading">
+          <div>
+            <div class="trending-kicker">WATCH WHAT'S TRENDING</div>
+            <h2>Trending on TL TV.</h2>
+          </div>
+
+          <div class="trending-note">
+            YOUR FAVOURITE SHOWS · ONE DESTINATION
+          </div>
+        </div>
+
+        <div
+          class="trending-track"
+          id="trendingTrack"
+          aria-label="Trending TL TV shows"
+          tabindex="0"
+        ></div>
+
+        <div class="trending-empty" id="trendingEmpty">
+          New shows are coming soon. Stay tuned to TL TV.
+        </div>
+
       </div>
+
+    </section>
+
+    <!-- HERO CONTENT -->
+    <section class="hero" id="home">
 
       <div class="hero-content">
 
@@ -223,8 +318,10 @@
         </div>
 
       </div>
+
     </section>
 
+    <!-- DISCOVER TL TV -->
     <section class="section" id="shows">
 
       <div class="section-heading">
@@ -271,6 +368,7 @@
       </div>
     </section>
 
+    <!-- CONTACT -->
     <section class="contact" id="contact">
 
       <div class="section-kicker">LET'S CREATE SOMETHING</div>
@@ -312,7 +410,7 @@
       SUPABASE_PUBLISHABLE_KEY
     );
 
-    /* LOAD ANNOUNCEMENT */
+    /* ANNOUNCEMENT */
     async function loadAnnouncement() {
       const banner =
         document.getElementById("announcementBanner");
@@ -365,7 +463,7 @@
       }
     }
 
-    /* SAFE URL VALIDATION */
+    /* VALIDATE URLS */
     function safeHttpUrl(value) {
       try {
         const url = new URL(String(value));
@@ -383,13 +481,13 @@
       }
     }
 
-    /* LOAD ACTIVE HOMEPAGE ADVERTISEMENTS */
-    async function loadHomepageCampaigns() {
-      const section =
-        document.getElementById("homepageCampaigns");
+    /* TRENDING SHOWS */
+    async function loadTrendingShows() {
+      const track =
+        document.getElementById("trendingTrack");
 
-      const container =
-        document.getElementById("campaignsContainer");
+      const empty =
+        document.getElementById("trendingEmpty");
 
       try {
         const { data, error } =
@@ -399,83 +497,73 @@
 
         if (error) throw error;
 
-        container.replaceChildren();
+        let shows = data;
 
-        let campaigns = data;
-
-        // Handle either a JSON array or a JSON string.
-        if (typeof campaigns === "string") {
-          campaigns = JSON.parse(campaigns);
+        if (typeof shows === "string") {
+          shows = JSON.parse(shows);
         }
 
-        if (!Array.isArray(campaigns)) {
-          campaigns = [];
+        if (!Array.isArray(shows)) {
+          shows = [];
         }
 
-        campaigns.forEach(campaign => {
-          const imageUrl = safeHttpUrl(campaign.image_url);
+        track.replaceChildren();
 
-          // Do not display campaigns without a valid image.
+        shows.forEach(show => {
+          const imageUrl = safeHttpUrl(show.image_url);
+
           if (!imageUrl) return;
 
           const card = document.createElement("article");
-          card.className = "campaign-card";
+          card.className = "show-card";
 
-          const destinationUrl =
-            safeHttpUrl(campaign.destination_url);
+          const destination =
+            safeHttpUrl(show.destination_url);
 
-          let content;
+          const content = document.createElement(
+            destination ? "a" : "div"
+          );
 
-          if (destinationUrl) {
-            content = document.createElement("a");
-            content.className = "campaign-link";
-            content.href = destinationUrl;
+          content.className = destination
+            ? "show-card-link"
+            : "";
+
+          if (destination) {
+            content.href = destination;
             content.target = "_blank";
             content.rel = "noopener noreferrer";
-            content.setAttribute(
-              "aria-label",
-              campaign.title
-                ? "View " + campaign.title
-                : "View featured campaign"
-            );
-          } else {
-            content = document.createElement("div");
           }
 
           const image = document.createElement("img");
-          image.className = "campaign-image";
+          image.className = "show-poster";
           image.src = imageUrl;
-          image.alt = campaign.title
-            ? String(campaign.title)
-            : "TL TV featured campaign";
+          image.alt = show.title
+            ? String(show.title)
+            : "TL TV show poster";
           image.loading = "lazy";
           image.decoding = "async";
 
           content.appendChild(image);
 
           const titleText =
-            campaign.title == null
+            show.title == null
               ? ""
-              : String(campaign.title).trim();
+              : String(show.title).trim();
 
           const descriptionText =
-            campaign.description == null
+            show.description == null
               ? ""
-              : String(campaign.description).trim();
+              : String(show.description).trim();
 
-          if (titleText || descriptionText) {
-            const caption =
-              document.createElement("div");
-
-            caption.className = "campaign-caption";
+          if (titleText || descriptionText || destination) {
+            const body = document.createElement("div");
+            body.className = "show-card-body";
 
             if (titleText) {
-              const title =
-                document.createElement("h2");
-
-              title.className = "campaign-title";
+              const title = document.createElement("h3");
+              title.className = "show-card-title";
               title.textContent = titleText;
-              caption.appendChild(title);
+              body.appendChild(title);
             }
 
             if (descriptionText) {
@@ -483,42 +571,44 @@
                 document.createElement("p");
 
               description.className =
-                "campaign-description";
+                "show-card-description";
 
               description.textContent = descriptionText;
-              caption.appendChild(description);
+              body.appendChild(description);
             }
 
-            content.appendChild(caption);
+            if (destination) {
+              const watch = document.createElement("span");
+              watch.className = "show-watch-label";
+              watch.textContent = "WATCH NOW ↗";
+              body.appendChild(watch);
+            }
+
+            content.appendChild(body);
           }
 
           card.appendChild(content);
-          container.appendChild(card);
+          track.appendChild(card);
         });
 
-        section.hidden = container.children.length === 0;
-
-        if (container.children.length > 0) {
-          section.classList.add("visible");
-        } else {
-          section.classList.remove("visible");
-        }
+        empty.classList.toggle(
+          "visible",
+          track.children.length === 0
+        );
 
       } catch (error) {
         console.error(
-          "TL TV homepage campaigns could not load:",
+          "TL TV trending shows could not load:",
           error
         );
 
-        container.replaceChildren();
-        section.hidden = true;
-        section.classList.remove("visible");
+        track.replaceChildren();
+        empty.classList.add("visible");
       }
     }
 
-    /* LOAD BOTH HOMEPAGE FEATURES */
     loadAnnouncement();
-    loadHomepageCampaigns();
+    loadTrendingShows();
   </script>
 
 </body>
