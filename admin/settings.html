@@ -208,6 +208,10 @@ input[type="color"]{
   cursor:pointer;
 }
 
+input[type="file"]{
+  cursor:pointer;
+}
+
 .toggle-row{
   display:flex;
   justify-content:space-between;
@@ -269,6 +273,50 @@ input[type="color"]{
   transform:translateX(20px);
 }
 
+.upload-box{
+  background:#111213;
+  border:1px dashed #74613d;
+  border-radius:10px;
+  padding:18px;
+  margin-top:17px;
+}
+
+.upload-box input[type="file"]{
+  margin-top:5px;
+  padding:10px;
+}
+
+.upload-preview{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-top:14px;
+  flex-wrap:wrap;
+}
+
+.upload-preview img{
+  max-width:180px;
+  max-height:110px;
+  object-fit:contain;
+  background:#fff;
+  border-radius:7px;
+  padding:8px;
+}
+
+.upload-status{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.upload-help{
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.6;
+  margin-top:9px;
+}
+
 .actions{
   display:flex;
   gap:12px;
@@ -297,7 +345,11 @@ button{
   border:1px solid var(--border);
 }
 
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled,
+input:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
 
 #message{
   display:none;
@@ -374,7 +426,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <div class="status"><span class="dot"></span> CONFIGURATION CENTRE</div>
 </section>
 
-<div id="message"></div>
+<div id="message" role="status" aria-live="polite"></div>
 
 <div class="layout">
 
@@ -433,20 +485,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <section class="panel" id="branding">
 <h2>BRANDING STUDIO</h2>
-<div class="description">Manage the visual identity of TL TV across its digital platforms.</div>
+<div class="description">Manage the visual identity of TL TV across its digital platforms. Upload your images directly into secure TL TV branding storage.</div>
 
 <div class="fields">
   <div class="field full">
     <label>Channel logo URL</label>
-    <input type="url" data-setting="logo_url" placeholder="https://.../logo.png">
+    <input type="url" data-setting="logo_url" placeholder="Your uploaded logo URL will appear here">
   </div>
   <div>
     <label>Favicon URL</label>
-    <input type="url" data-setting="favicon_url" placeholder="https://.../favicon.ico">
+    <input type="url" data-setting="favicon_url" placeholder="Your uploaded favicon URL">
   </div>
   <div>
     <label>Social sharing image URL</label>
-    <input type="url" data-setting="social_image_url">
+    <input type="url" data-setting="social_image_url" placeholder="Your uploaded social image URL">
   </div>
   <div>
     <label>Primary brand colour</label>
@@ -457,6 +509,38 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <input type="color" data-setting="brand_accent_color" value="#c9aa68">
   </div>
 </div>
+
+<div class="upload-box">
+  <label>CHANNEL LOGO</label>
+  <input type="file" id="logoUpload" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+  <div class="upload-preview">
+    <img id="logoPreview" alt="Channel logo preview" hidden>
+    <span id="logoStatus" class="upload-status">No logo uploaded yet.</span>
+  </div>
+  <div class="upload-help">PNG, JPG, WEBP or SVG. Maximum size: 5 MB.</div>
+</div>
+
+<div class="upload-box">
+  <label>WEBSITE FAVICON</label>
+  <input type="file" id="faviconUpload" accept="image/png,image/jpeg,image/webp,image/x-icon,image/vnd.microsoft.icon">
+  <div class="upload-preview">
+    <img id="faviconPreview" alt="Website favicon preview" hidden>
+    <span id="faviconStatus" class="upload-status">No favicon uploaded yet.</span>
+  </div>
+  <div class="upload-help">PNG, JPG, WEBP or ICO. Maximum size: 5 MB.</div>
+</div>
+
+<div class="upload-box">
+  <label>SOCIAL SHARING IMAGE</label>
+  <input type="file" id="socialUpload" accept="image/png,image/jpeg,image/webp">
+  <div class="upload-preview">
+    <img id="socialPreview" alt="Social sharing image preview" hidden>
+    <span id="socialStatus" class="upload-status">No social image uploaded yet.</span>
+  </div>
+  <div class="upload-help">PNG, JPG or WEBP. Maximum size: 5 MB.</div>
+</div>
+
+<p class="note">Uploaded images are stored in the public tltv-branding Supabase Storage bucket. Their URLs are automatically saved to the settings database.</p>
 </section>
 
 <section class="panel" id="broadcast">
@@ -673,14 +757,64 @@ TL TV KENYA · TWANGAA · EXECUTIVE CONTROL CENTRE
 <script src="config.js"></script>
 
 <script>
+"use strict";
+
 const TABLE = "tltv_settings";
+const BRANDING_BUCKET = "tltv-branding";
+const MAX_UPLOAD_SIZE = 5 * 1024 * 1024;
 
 const messageBox = document.getElementById("message");
 const saveButton = document.getElementById("saveButton");
 const reloadButton = document.getElementById("reloadButton");
 
-let supabaseClient;
+let supabaseClient = null;
 let initialized = false;
+let uploadsInitialized = false;
+
+const uploadConfig = [
+  {
+    input:"logoUpload",
+    preview:"logoPreview",
+    status:"logoStatus",
+    setting:"logo_url",
+    folder:"logos",
+    allowedTypes:[
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/svg+xml"
+    ],
+    allowedExtensions:["png","jpg","jpeg","webp","svg"]
+  },
+  {
+    input:"faviconUpload",
+    preview:"faviconPreview",
+    status:"faviconStatus",
+    setting:"favicon_url",
+    folder:"favicons",
+    allowedTypes:[
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/x-icon",
+      "image/vnd.microsoft.icon"
+    ],
+    allowedExtensions:["png","jpg","jpeg","webp","ico"]
+  },
+  {
+    input:"socialUpload",
+    preview:"socialPreview",
+    status:"socialStatus",
+    setting:"social_image_url",
+    folder:"social",
+    allowedTypes:[
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ],
+    allowedExtensions:["png","jpg","jpeg","webp"]
+  }
+];
 
 function fields(){
   return [...document.querySelectorAll("[data-setting]")];
@@ -698,15 +832,43 @@ function getValue(element){
 }
 
 function setValue(element,value){
+  if(value === undefined || value === null) return;
+
   if(element.type === "checkbox"){
-    element.checked = value === true;
-  }else if(value !== undefined && value !== null){
+    element.checked = value === true || value === "true";
+  }else{
     element.value = String(value);
   }
 }
 
+function setUploadStatus(config,message){
+  const element = document.getElementById(config.status);
+  if(element) element.textContent = message;
+}
+
+function showUploadedImage(config,url){
+  const preview = document.getElementById(config.preview);
+
+  if(!preview || !url) return;
+
+  preview.onload = () => {
+    preview.hidden = false;
+  };
+
+  preview.onerror = () => {
+    preview.hidden = true;
+    setUploadStatus(config,"Image URL saved, but preview could not be loaded.");
+  };
+
+  preview.src = url;
+
+  setUploadStatus(config,"Saved image: " + url);
+}
+
 async function loadSettings(){
-  if(!supabaseClient) throw new Error("Administrator connection unavailable.");
+  if(!supabaseClient){
+    throw new Error("Administrator connection unavailable.");
+  }
 
   saveButton.disabled = true;
   reloadButton.disabled = true;
@@ -722,13 +884,30 @@ async function loadSettings(){
     if(error) throw error;
 
     const settings = {};
-    (data || []).forEach(row => settings[row.key] = row.value);
+
+    (data || []).forEach(row => {
+      settings[row.key] = row.value;
+    });
 
     fields().forEach(element => {
       setValue(element,settings[element.dataset.setting]);
     });
 
+    uploadConfig.forEach(config => {
+      const field = document.querySelector(
+        '[data-setting="' + config.setting + '"]'
+      );
+
+      if(field && field.value){
+        showUploadedImage(config,field.value);
+      }else{
+        document.getElementById(config.preview).hidden = true;
+        setUploadStatus(config,"No image uploaded yet.");
+      }
+    });
+
     showMessage("All settings loaded successfully.","success");
+
   }finally{
     saveButton.disabled = false;
     reloadButton.disabled = false;
@@ -761,14 +940,164 @@ async function saveSettings(event){
     if(error) throw error;
 
     showMessage("All settings have been saved successfully.","success");
+
   }catch(error){
-    console.error("Settings error:",error);
+    console.error("Settings save error:",error);
     showMessage(error.message || "Unable to save settings.","error");
+
   }finally{
     saveButton.disabled = false;
     reloadButton.disabled = false;
     saveButton.textContent = "SAVE ALL SETTINGS";
   }
+}
+
+function getSafeExtension(file){
+  const parts = file.name.split(".");
+  return parts.length > 1
+    ? parts.pop().toLowerCase().replace(/[^a-z0-9]/g,"")
+    : "";
+}
+
+function validateImage(config,file){
+  if(!file){
+    throw new Error("Please select an image.");
+  }
+
+  if(file.size > MAX_UPLOAD_SIZE){
+    throw new Error("Image must not exceed 5 MB.");
+  }
+
+  if(file.size === 0){
+    throw new Error("The selected file is empty.");
+  }
+
+  const extension = getSafeExtension(file);
+
+  if(!config.allowedExtensions.includes(extension)){
+    throw new Error("This file extension is not supported for this image.");
+  }
+
+  if(file.type && !config.allowedTypes.includes(file.type)){
+    throw new Error("This image format is not supported.");
+  }
+
+  return extension;
+}
+
+async function uploadBrandingImage(config,file){
+  if(!supabaseClient){
+    throw new Error("Administrator connection unavailable.");
+  }
+
+  const extension = validateImage(config,file);
+
+  setUploadStatus(config,"Uploading image...");
+
+  const uniqueName =
+    Date.now() + "-" +
+    (crypto.randomUUID
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2));
+
+  const filePath =
+    config.folder + "/" +
+    uniqueName + "." + extension;
+
+  const {data,error} = await supabaseClient
+    .storage
+    .from(BRANDING_BUCKET)
+    .upload(filePath,file,{
+      cacheControl:"3600",
+      contentType:file.type || undefined,
+      upsert:false
+    });
+
+  if(error) throw error;
+
+  const {data:publicData} = supabaseClient
+    .storage
+    .from(BRANDING_BUCKET)
+    .getPublicUrl(data.path);
+
+  const publicUrl = publicData.publicUrl;
+
+  if(!publicUrl){
+    throw new Error("Upload completed, but the public image URL could not be generated.");
+  }
+
+  const {error:saveError} = await supabaseClient
+    .from(TABLE)
+    .upsert({
+      key:config.setting,
+      value:publicUrl,
+      updated_at:new Date().toISOString()
+    },{onConflict:"key"});
+
+  if(saveError){
+    throw new Error(
+      "Image uploaded, but its URL could not be saved. Reload settings before trying again. " +
+      saveError.message
+    );
+  }
+
+  const urlField = document.querySelector(
+    '[data-setting="' + config.setting + '"]'
+  );
+
+  if(urlField){
+    urlField.value = publicUrl;
+  }
+
+  showUploadedImage(config,publicUrl);
+
+  showMessage(
+    "Image uploaded successfully and its URL has been saved.",
+    "success"
+  );
+
+  return publicUrl;
+}
+
+function initializeBrandingUploads(){
+  if(uploadsInitialized) return;
+
+  uploadsInitialized = true;
+
+  uploadConfig.forEach(config => {
+    const input = document.getElementById(config.input);
+
+    if(!input) return;
+
+    input.addEventListener("change",async()=>{
+      const file = input.files && input.files[0];
+
+      if(!file) return;
+
+      input.disabled = true;
+
+      try{
+        await uploadBrandingImage(config,file);
+
+      }catch(error){
+        console.error("Branding upload error:",error);
+
+        setUploadStatus(
+          config,
+          error.message || "Upload failed."
+        );
+
+        showMessage(
+          error.message || "Unable to upload image.",
+          "error"
+        );
+
+      }finally{
+        input.disabled = false;
+        input.value = "";
+      }
+    });
+  });
 }
 
 async function initializeSettings(){
@@ -782,6 +1111,7 @@ async function initializeSettings(){
     supabaseClient = window.TLTV_ADMIN.supabase;
 
     const {data,error} = await supabaseClient.auth.getSession();
+
     if(error) throw error;
 
     if(!data.session){
@@ -789,11 +1119,19 @@ async function initializeSettings(){
       return;
     }
 
+    initializeBrandingUploads();
+
     initialized = true;
+
     await loadSettings();
+
   }catch(error){
-    console.error(error);
-    showMessage(error.message || "Unable to initialize settings.","error");
+    console.error("Settings initialization error:",error);
+
+    showMessage(
+      error.message || "Unable to initialize settings.",
+      "error"
+    );
   }
 }
 
@@ -803,8 +1141,14 @@ document.getElementById("settingsForm")
 reloadButton.addEventListener("click",async()=>{
   try{
     await loadSettings();
+
   }catch(error){
-    showMessage(error.message || "Unable to reload settings.","error");
+    console.error(error);
+
+    showMessage(
+      error.message || "Unable to reload settings.",
+      "error"
+    );
   }
 });
 
@@ -814,6 +1158,7 @@ document.querySelectorAll(".sidebar a").forEach(link=>{
   link.addEventListener("click",()=>{
     document.querySelectorAll(".sidebar a")
       .forEach(item=>item.classList.remove("active"));
+
     link.classList.add("active");
   });
 });
