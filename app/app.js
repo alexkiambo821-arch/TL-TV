@@ -13,6 +13,7 @@ const TLTV_CONFIG = {
 const TLTV = {
   programmes: [],
   selectedDay: "All",
+  installPrompt: null,
 
   init() {
     this.setYear();
@@ -52,6 +53,8 @@ const TLTV = {
     const container = document.getElementById("trendingShows");
     if (!container) return;
 
+    this.showMessage(container, "Loading featured shows...");
+
     try {
       const response = await fetch(
         `${TLTV_CONFIG.supabaseUrl}/rest/v1/rpc/get_active_homepage_banners`,
@@ -67,7 +70,7 @@ const TLTV = {
       );
 
       if (!response.ok) {
-        throw new Error("Could not load trending shows.");
+        throw new Error(`Banner request failed: ${response.status}`);
       }
 
       const banners = await response.json();
@@ -79,8 +82,6 @@ const TLTV = {
       }
 
       banners.forEach(banner => {
-        if (!banner.image_url) return;
-
         const imageUrl = this.safeUrl(banner.image_url);
         if (!imageUrl) return;
 
@@ -97,7 +98,9 @@ const TLTV = {
         details.className = "show-card-details";
 
         const title = document.createElement("h3");
-        title.textContent = String(banner.title || "Featured Show").trim();
+        title.textContent = String(
+          banner.title || "Featured Show"
+        ).trim();
 
         details.appendChild(title);
         card.append(image, details);
@@ -110,7 +113,10 @@ const TLTV = {
 
     } catch (error) {
       console.error("TL TV trending shows:", error);
-      this.showMessage(container, "Trending shows are temporarily unavailable.");
+      this.showMessage(
+        container,
+        "Trending shows are temporarily unavailable."
+      );
     }
   },
 
@@ -120,7 +126,10 @@ const TLTV = {
     try {
       const url = new URL(value, window.location.href);
 
-      if (url.protocol === "https:" || url.protocol === "http:") {
+      if (
+        url.protocol === "https:" ||
+        url.protocol === "http:"
+      ) {
         return url.href;
       }
     } catch (error) {
@@ -143,17 +152,28 @@ const TLTV = {
       console.log("TL TV broadcast status:", data);
 
       const indicator = document.querySelector(".live-indicator");
-      if (indicator) {
-        const isLive = data.live === true || data.status === "LIVE";
-        indicator.innerHTML = isLive
-          ? "<i></i> LIVE"
-          : "<i></i> OFF AIR";
+      if (!indicator) return;
 
-        if (!isLive) {
-          indicator.style.color = "#a3adbd";
-          indicator.querySelector("i").style.background = "#7d8798";
-          indicator.querySelector("i").style.boxShadow = "none";
-        }
+      const isLive =
+        data.live === true ||
+        String(data.status || "").toUpperCase() === "LIVE";
+
+      indicator.replaceChildren();
+
+      const dot = document.createElement("i");
+      indicator.appendChild(dot);
+      indicator.appendChild(
+        document.createTextNode(isLive ? " LIVE" : " OFF AIR")
+      );
+
+      if (!isLive) {
+        indicator.style.color = "#a3adbd";
+        dot.style.background = "#7d8798";
+        dot.style.boxShadow = "none";
+      } else {
+        indicator.style.color = "";
+        dot.style.background = "";
+        dot.style.boxShadow = "";
       }
 
     } catch (error) {
@@ -178,7 +198,6 @@ const TLTV = {
       }
 
       const result = await response.json();
-
       const programmes = Array.isArray(result)
         ? result
         : result.programmes;
@@ -193,10 +212,6 @@ const TLTV = {
       ];
 
       this.programmes = programmes
-        .filter(programme =>
-          programme.is_active !== false &&
-          programme.is_active !== "false"
-        )
         .map(programme => ({
           ...programme,
           title: String(programme.title || "").trim(),
@@ -206,6 +221,12 @@ const TLTV = {
           hosts: String(programme.hosts || "").trim(),
           description: String(programme.description || "").trim()
         }))
+        .filter(programme =>
+          programme.title &&
+          days.some(day =>
+            day.toLowerCase() === programme.day.toLowerCase()
+          )
+        )
         .sort((a, b) => {
           const dayDifference =
             days.indexOf(a.day) - days.indexOf(b.day);
@@ -223,7 +244,7 @@ const TLTV = {
       console.error("TL TV programmes:", error);
       this.showMessage(
         container,
-        "Programmes are temporarily unavailable. Please try again later."
+        "Unable to load the programme schedule. Please try again later."
       );
     }
   },
@@ -235,7 +256,10 @@ const TLTV = {
     container.replaceChildren();
 
     if (!this.programmes.length) {
-      this.showMessage(container, "No programmes are currently available.");
+      this.showMessage(
+        container,
+        "No programmes are currently available."
+      );
       return;
     }
 
@@ -250,9 +274,11 @@ const TLTV = {
     ["All", ...days].forEach(day => {
       const button = document.createElement("button");
       button.type = "button";
+
       button.className =
         "programme-day-tab" +
         (this.selectedDay === day ? " active" : "");
+
       button.textContent = day === "All" ? "All Days" : day;
 
       button.addEventListener("click", () => {
@@ -271,10 +297,14 @@ const TLTV = {
 
     visibleDays.forEach(day => {
       const dayProgrammes = this.programmes.filter(
-        programme => programme.day.toLowerCase() === day.toLowerCase()
+        programme =>
+          programme.day.toLowerCase() === day.toLowerCase()
       );
 
       if (!dayProgrammes.length) return;
+
+      const section = document.createElement("section");
+      section.className = "programme-day-section";
 
       const heading = document.createElement("h3");
       heading.className = "programme-day-heading";
@@ -302,7 +332,7 @@ const TLTV = {
         top.append(dayLabel, time);
 
         const title = document.createElement("h3");
-        title.textContent = programme.title || "Untitled Programme";
+        title.textContent = programme.title;
 
         const host = document.createElement("p");
         host.className = "programme-host";
@@ -312,13 +342,14 @@ const TLTV = {
 
         const description = document.createElement("p");
         description.className = "programme-description";
-        description.textContent = programme.description || "";
+        description.textContent = programme.description;
 
         card.append(top, title, host, description);
         list.appendChild(card);
       });
 
-      container.append(heading, list);
+      section.append(heading, list);
+      container.appendChild(section);
     });
   },
 
@@ -347,27 +378,40 @@ const TLTV = {
         throw new Error("Invalid news response.");
       }
 
+      const publishedArticles = articles
+        .map(article => ({
+          ...article,
+          title: String(article.title || "").trim(),
+          category: String(article.category || "News").trim(),
+          summary: String(article.summary || "").trim(),
+          image: this.safeUrl(article.image)
+        }))
+        .filter(article => article.title);
+
       container.replaceChildren();
 
-      if (!articles.length) {
-        this.showMessage(container, "No news articles have been published yet.");
+      if (!publishedArticles.length) {
+        this.showMessage(
+          container,
+          "No news articles have been published yet."
+        );
         return;
       }
 
-      articles.forEach((article, index) => {
+      publishedArticles.forEach((article, index) => {
         const card = document.createElement("article");
-        card.className = "news-card" + (index === 0 ? " featured" : "");
 
-        const imageUrl = this.safeUrl(article.image);
+        card.className =
+          "news-card" + (index === 0 ? " featured" : "");
 
-        if (imageUrl) {
+        if (article.image) {
           const imageWrap = document.createElement("div");
           imageWrap.className = "news-image-wrap";
 
           const image = document.createElement("img");
           image.className = "news-image";
-          image.src = imageUrl;
-          image.alt = String(article.title || "TL TV News").trim();
+          image.src = article.image;
+          image.alt = article.title;
           image.loading = index === 0 ? "eager" : "lazy";
 
           image.addEventListener("error", () => {
@@ -383,10 +427,10 @@ const TLTV = {
 
         const category = document.createElement("span");
         category.className = "news-category";
-        category.textContent = String(article.category || "News").trim();
+        category.textContent = article.category;
 
         const title = document.createElement("h3");
-        title.textContent = String(article.title || "Untitled Article").trim();
+        title.textContent = article.title;
 
         const date = document.createElement("p");
         date.className = "news-date";
@@ -394,7 +438,7 @@ const TLTV = {
 
         const summary = document.createElement("p");
         summary.className = "news-summary";
-        summary.textContent = String(article.summary || "").trim();
+        summary.textContent = article.summary;
 
         content.append(category, title, date, summary);
         card.appendChild(content);
@@ -403,9 +447,10 @@ const TLTV = {
 
     } catch (error) {
       console.error("TL TV news:", error);
+
       this.showMessage(
         container,
-        "Latest news is temporarily unavailable. Please try again later."
+        "Unable to load the latest news. Please try again later."
       );
     }
   },
@@ -413,9 +458,11 @@ const TLTV = {
   formatDate(value) {
     if (!value) return "";
 
-    const date = new Date(value + "T00:00:00");
+    const date = new Date(`${value}T00:00:00`);
 
-    if (Number.isNaN(date.getTime())) return value;
+    if (Number.isNaN(date.getTime())) {
+      return String(value);
+    }
 
     return new Intl.DateTimeFormat("en-KE", {
       day: "numeric",
@@ -439,6 +486,7 @@ const TLTV = {
 
     if (!period) {
       if (hour > 23) return cleaned;
+
       period = hour >= 12 ? "PM" : "AM";
       hour = hour % 12 || 12;
     }
@@ -450,13 +498,18 @@ const TLTV = {
 
   timeToMinutes(value) {
     const cleaned = String(value || "").trim().toUpperCase();
-    const match = cleaned.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/);
+
+    const match = cleaned.match(
+      /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/
+    );
 
     if (!match) return 0;
 
     let hour = Number(match[1]);
     const minute = Number(match[2]);
     const period = match[3];
+
+    if (minute > 59) return 0;
 
     if (period) {
       hour = hour % 12;
@@ -474,21 +527,22 @@ const TLTV = {
   },
 
   setupNavigation() {
-    document.querySelectorAll(".mobile-nav a, .desktop-nav a")
-      .forEach(link => {
-        link.addEventListener("click", () => {
-          const target = link.getAttribute("href");
+    document.querySelectorAll(
+      ".mobile-nav a, .desktop-nav a"
+    ).forEach(link => {
+      link.addEventListener("click", () => {
+        const target = link.getAttribute("href");
 
-          document.querySelectorAll(
-            ".mobile-nav a, .desktop-nav a"
-          ).forEach(item => {
-            item.classList.toggle(
-              "active",
-              item.getAttribute("href") === target
-            );
-          });
+        document.querySelectorAll(
+          ".mobile-nav a, .desktop-nav a"
+        ).forEach(item => {
+          item.classList.toggle(
+            "active",
+            item.getAttribute("href") === target
+          );
         });
       });
+    });
 
     const search = document.getElementById("searchButton");
 
@@ -512,14 +566,14 @@ const TLTV = {
 
     if (liveButton) {
       liveButton.addEventListener("click", () => {
-        alert("The TL TV live player will be connected in the broadcasting integration stage.");
+        alert(
+          "The TL TV live player will be connected in the broadcasting integration stage."
+        );
       });
     }
   },
 
   setupInstallation() {
-    let installPrompt = null;
-
     const installButton =
       document.getElementById("installButton");
 
@@ -530,7 +584,7 @@ const TLTV = {
 
     window.addEventListener("beforeinstallprompt", event => {
       event.preventDefault();
-      installPrompt = event;
+      this.installPrompt = event;
 
       if (installSection) {
         installSection.style.display = "flex";
@@ -538,20 +592,20 @@ const TLTV = {
     });
 
     installButton.addEventListener("click", async () => {
-      if (!installPrompt) {
+      if (!this.installPrompt) {
         alert(
           "To install TL TV Digital, use your browser menu and select Install App or Add to Home Screen."
         );
         return;
       }
 
-      installPrompt.prompt();
-      await installPrompt.userChoice;
-      installPrompt = null;
+      this.installPrompt.prompt();
+      await this.installPrompt.userChoice;
+      this.installPrompt = null;
     });
 
     window.addEventListener("appinstalled", () => {
-      installPrompt = null;
+      this.installPrompt = null;
       installButton.textContent = "APP INSTALLED";
       installButton.disabled = true;
     });
@@ -572,7 +626,10 @@ if ("serviceWorker" in navigator) {
         );
       })
       .catch(error => {
-        console.error("Service worker registration failed:", error);
+        console.error(
+          "Service worker registration failed:",
+          error
+        );
       });
   });
 }
