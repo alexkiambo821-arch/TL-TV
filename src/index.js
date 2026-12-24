@@ -1412,7 +1412,8 @@ async function handleAdminUsers(request, env, pathname, cors) {
 
   return jsonResponse({ error: "Administrator endpoint not found." }, 404, cors);
 }
-// MAIN CLOUDFLARE WORKER
+
+ // MAIN CLOUDFLARE WORKER
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1430,13 +1431,74 @@ export default {
           headers: cors
         });
       }
+
+      // PUBLIC PROGRAMMES AND NEWS
       if (
-  pathname === "/api/admin/users" ||
-  pathname.startsWith("/api/admin/users/")
-) {
-  return await handleAdminUsers(request, env, pathname, cors);
-}
-      // NEWS API
+        pathname === "/api/public/programmes" ||
+        pathname === "/api/public/news"
+      ) {
+        if (request.method !== "GET") {
+          return jsonResponse(
+            { error: "Method not allowed." },
+            405,
+            { ...cors, "Allow": "GET" }
+          );
+        }
+
+        if (pathname === "/api/public/programmes") {
+          const programmes = await getAllProgrammes(env);
+
+          const published = programmes
+            .filter(programme => programme.is_active === true)
+            .map(programme => ({
+              slug: programme.slug,
+              title: programme.title,
+              day: programme.day,
+              start_time: programme.start_time,
+              end_time: programme.end_time,
+              hosts: programme.hosts,
+              description: programme.description
+            }));
+
+          return jsonResponse({
+            success: true,
+            count: published.length,
+            programmes: published
+          }, 200, cors);
+        }
+
+        const articles = await getAllNews(env);
+
+        const publishedNews = articles.map(article => ({
+          slug: article.slug,
+          title: article.title,
+          category: article.category,
+          date: article.date,
+          image: article.image,
+          summary: article.summary
+        }));
+
+        return jsonResponse({
+          success: true,
+          count: publishedNews.length,
+          news: publishedNews
+        }, 200, cors);
+      }
+
+      // ADMINISTRATOR MANAGEMENT
+      if (
+        pathname === "/api/admin/users" ||
+        pathname.startsWith("/api/admin/users/")
+      ) {
+        return await handleAdminUsers(
+          request,
+          env,
+          pathname,
+          cors
+        );
+      }
+
+      // NEWS MANAGEMENT API
       if (
         pathname === "/api/news" ||
         pathname.startsWith("/api/news/")
@@ -1448,6 +1510,7 @@ export default {
           cors
         );
       }
+
       // FACEBOOK DATA DELETION STATUS
       if (pathname === "/api/data-deletion-status") {
         if (request.method !== "GET") {
