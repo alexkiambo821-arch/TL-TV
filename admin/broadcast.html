@@ -1128,10 +1128,15 @@ button,input,select,textarea { font:inherit; }
 const CONFIG =
   (typeof TLTV_CONFIG !== "undefined" ? TLTV_CONFIG : window.TLTV_CONFIG) || {};
 
+const CONFIG = window.TLTV_CONFIG || {};
+
 const WORKER_BASE = String(
   CONFIG.liveWorker || ""
 ).replace(/\/+$/, "");
 
+if (!WORKER_BASE) {
+  console.error("TL TV: Worker URL missing. Check admin/config.js");
+}
   const SETTINGS_URL = WORKER_BASE + "/api/admin/broadcast-settings";
   const PUBLIC_STATUS_URL = WORKER_BASE + "/api/live-status";
   const EMERGENCY_URL = WORKER_BASE + "/api/admin/emergency-broadcast";
