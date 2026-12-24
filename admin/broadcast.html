@@ -1128,10 +1128,10 @@ button,input,select,textarea { font:inherit; }
 const CONFIG =
   (typeof TLTV_CONFIG !== "undefined" ? TLTV_CONFIG : window.TLTV_CONFIG) || {};
 
-const CONFIG = window.TLTV_CONFIG || {};
+const BROADCAST_CONFIG = window.TLTV_CONFIG || {};
 
 const WORKER_BASE = String(
-  CONFIG.liveWorker || ""
+ BROADCAST_CONFIG.liveWorker || ""
 ).replace(/\/+$/, "");
 
 if (!WORKER_BASE) {
