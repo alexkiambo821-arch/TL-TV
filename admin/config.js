@@ -5,3 +5,4 @@ window.TLTV_CONFIG = {
 
   API_BASE_URL: "https://tl-tv-live.alexkiambo821.workers.dev"
 };
+window.TLTV_CONFIG = TLTV_CONFIG;
