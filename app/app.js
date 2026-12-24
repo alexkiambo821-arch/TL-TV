@@ -1,7 +1,7 @@
 
 /* ==========================================
    TL TV DIGITAL
-   Application Foundation
+   Premium Application Foundation
    ========================================== */
 
 const TLTV_CONFIG = {
@@ -11,6 +11,9 @@ const TLTV_CONFIG = {
 };
 
 const TLTV = {
+  programmes: [],
+  selectedDay: "All",
+
   init() {
     this.setYear();
     this.setupNavigation();
@@ -70,7 +73,7 @@ const TLTV = {
       const banners = await response.json();
       container.replaceChildren();
 
-      if (!Array.isArray(banners) || banners.length === 0) {
+      if (!Array.isArray(banners) || !banners.length) {
         this.showMessage(container, "New shows coming soon.");
         return;
       }
@@ -87,7 +90,7 @@ const TLTV = {
 
         const image = document.createElement("img");
         image.src = imageUrl;
-        image.alt = banner.title || "TL TV show";
+        image.alt = String(banner.title || "TL TV show").trim();
         image.loading = "lazy";
 
         const details = document.createElement("div");
@@ -97,8 +100,7 @@ const TLTV = {
         title.textContent = String(banner.title || "Featured Show").trim();
 
         details.appendChild(title);
-        card.appendChild(image);
-        card.appendChild(details);
+        card.append(image, details);
         container.appendChild(card);
       });
 
@@ -140,7 +142,20 @@ const TLTV = {
       const data = await response.json();
       console.log("TL TV broadcast status:", data);
 
-      // Actual video player integration comes next.
+      const indicator = document.querySelector(".live-indicator");
+      if (indicator) {
+        const isLive = data.live === true || data.status === "LIVE";
+        indicator.innerHTML = isLive
+          ? "<i></i> LIVE"
+          : "<i></i> OFF AIR";
+
+        if (!isLive) {
+          indicator.style.color = "#a3adbd";
+          indicator.querySelector("i").style.background = "#7d8798";
+          indicator.querySelector("i").style.boxShadow = "none";
+        }
+      }
+
     } catch (error) {
       console.warn("Live status currently unavailable:", error);
     }
@@ -154,7 +169,7 @@ const TLTV = {
 
     try {
       const response = await fetch(
-       `${TLTV_CONFIG.liveWorker}/api/public/programmes`,
+        `${TLTV_CONFIG.liveWorker}/api/public/programmes`,
         { cache: "no-store" }
       );
 
@@ -172,9 +187,16 @@ const TLTV = {
         throw new Error("Invalid programmes response.");
       }
 
-      const activeProgrammes = programmes
-        .filter(programme => programme.is_active !== false &&
-          programme.is_active !== "false")
+      const days = [
+        "Monday", "Tuesday", "Wednesday",
+        "Thursday", "Friday", "Saturday", "Sunday"
+      ];
+
+      this.programmes = programmes
+        .filter(programme =>
+          programme.is_active !== false &&
+          programme.is_active !== "false"
+        )
         .map(programme => ({
           ...programme,
           title: String(programme.title || "").trim(),
@@ -185,11 +207,6 @@ const TLTV = {
           description: String(programme.description || "").trim()
         }))
         .sort((a, b) => {
-          const days = [
-            "Monday", "Tuesday", "Wednesday",
-            "Thursday", "Friday", "Saturday", "Sunday"
-          ];
-
           const dayDifference =
             days.indexOf(a.day) - days.indexOf(b.day);
 
@@ -199,28 +216,93 @@ const TLTV = {
             this.timeToMinutes(b.start_time);
         });
 
-      container.replaceChildren();
+      this.selectedDay = "All";
+      this.renderProgrammes();
 
-      if (!activeProgrammes.length) {
-        this.showMessage(container, "No programmes are currently available.");
-        return;
-      }
+    } catch (error) {
+      console.error("TL TV programmes:", error);
+      this.showMessage(
+        container,
+        "Programmes are temporarily unavailable. Please try again later."
+      );
+    }
+  },
 
-      activeProgrammes.forEach(programme => {
+  renderProgrammes() {
+    const container = document.getElementById("programmeList");
+    if (!container) return;
+
+    container.replaceChildren();
+
+    if (!this.programmes.length) {
+      this.showMessage(container, "No programmes are currently available.");
+      return;
+    }
+
+    const days = [
+      "Monday", "Tuesday", "Wednesday",
+      "Thursday", "Friday", "Saturday", "Sunday"
+    ];
+
+    const tabs = document.createElement("div");
+    tabs.className = "programme-day-tabs";
+
+    ["All", ...days].forEach(day => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className =
+        "programme-day-tab" +
+        (this.selectedDay === day ? " active" : "");
+      button.textContent = day === "All" ? "All Days" : day;
+
+      button.addEventListener("click", () => {
+        this.selectedDay = day;
+        this.renderProgrammes();
+      });
+
+      tabs.appendChild(button);
+    });
+
+    container.appendChild(tabs);
+
+    const visibleDays = this.selectedDay === "All"
+      ? days
+      : [this.selectedDay];
+
+    visibleDays.forEach(day => {
+      const dayProgrammes = this.programmes.filter(
+        programme => programme.day.toLowerCase() === day.toLowerCase()
+      );
+
+      if (!dayProgrammes.length) return;
+
+      const heading = document.createElement("h3");
+      heading.className = "programme-day-heading";
+      heading.textContent = day;
+
+      const list = document.createElement("div");
+      list.className = "programme-list";
+
+      dayProgrammes.forEach(programme => {
         const card = document.createElement("article");
         card.className = "programme-card";
 
-        const day = document.createElement("span");
-        day.className = "programme-day";
-        day.textContent = programme.day || "Schedule";
+        const top = document.createElement("div");
+        top.className = "programme-card-top";
 
-        const title = document.createElement("h3");
-        title.textContent = programme.title || "Untitled Programme";
+        const dayLabel = document.createElement("span");
+        dayLabel.className = "programme-day";
+        dayLabel.textContent = day;
 
-        const time = document.createElement("p");
+        const time = document.createElement("span");
         time.className = "programme-time";
         time.textContent =
           `${this.formatTime(programme.start_time)} – ${this.formatTime(programme.end_time)}`;
+
+        top.append(dayLabel, time);
+
+        const title = document.createElement("h3");
+        title.textContent = programme.title || "Untitled Programme";
 
         const host = document.createElement("p");
         host.className = "programme-host";
@@ -232,17 +314,12 @@ const TLTV = {
         description.className = "programme-description";
         description.textContent = programme.description || "";
 
-        card.append(day, title, time, host, description);
-        container.appendChild(card);
+        card.append(top, title, host, description);
+        list.appendChild(card);
       });
 
-    } catch (error) {
-      console.error("TL TV programmes:", error);
-      this.showMessage(
-        container,
-        "Programmes are temporarily unavailable. Please try again later."
-      );
-    }
+      container.append(heading, list);
+    });
   },
 
   async loadNews() {
@@ -253,7 +330,7 @@ const TLTV = {
 
     try {
       const response = await fetch(
-      `${TLTV_CONFIG.liveWorker}/api/public/news`,
+        `${TLTV_CONFIG.liveWorker}/api/public/news`,
         { cache: "no-store" }
       );
 
@@ -262,7 +339,6 @@ const TLTV = {
       }
 
       const result = await response.json();
-
       const articles = Array.isArray(result)
         ? result
         : result.news;
@@ -278,24 +354,28 @@ const TLTV = {
         return;
       }
 
-      articles.forEach(article => {
+      articles.forEach((article, index) => {
         const card = document.createElement("article");
-        card.className = "news-card";
+        card.className = "news-card" + (index === 0 ? " featured" : "");
 
         const imageUrl = this.safeUrl(article.image);
 
         if (imageUrl) {
+          const imageWrap = document.createElement("div");
+          imageWrap.className = "news-image-wrap";
+
           const image = document.createElement("img");
           image.className = "news-image";
           image.src = imageUrl;
           image.alt = String(article.title || "TL TV News").trim();
-          image.loading = "lazy";
+          image.loading = index === 0 ? "eager" : "lazy";
 
           image.addEventListener("error", () => {
-            image.remove();
+            imageWrap.remove();
           });
 
-          card.appendChild(image);
+          imageWrap.appendChild(image);
+          card.appendChild(imageWrap);
         }
 
         const content = document.createElement("div");
@@ -318,7 +398,6 @@ const TLTV = {
 
         content.append(category, title, date, summary);
         card.appendChild(content);
-
         container.appendChild(card);
       });
 
@@ -398,13 +477,16 @@ const TLTV = {
     document.querySelectorAll(".mobile-nav a, .desktop-nav a")
       .forEach(link => {
         link.addEventListener("click", () => {
-          document.querySelectorAll(
-            ".mobile-nav a, .desktop-nav a"
-          ).forEach(item => item.classList.remove("active"));
+          const target = link.getAttribute("href");
 
           document.querySelectorAll(
-            `[href="${link.getAttribute("href")}"]`
-          ).forEach(item => item.classList.add("active"));
+            ".mobile-nav a, .desktop-nav a"
+          ).forEach(item => {
+            item.classList.toggle(
+              "active",
+              item.getAttribute("href") === target
+            );
+          });
         });
       });
 
