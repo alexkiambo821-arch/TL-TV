@@ -1,0 +1,1609 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1a">
+<title>Broadcast Control | TL TV Digital</title>
+
+<style>
+:root {
+  --bg:#080e1a;
+  --bg2:#0d1524;
+  --panel:#111c2d;
+  --panel2:#16243a;
+  --border:#24344d;
+  --blue:#2563eb;
+  --blue-light:#3b82f6;
+  --red:#c52d45;
+  --red-dark:#7f1d31;
+  --text:#edf3fc;
+  --muted:#91a2ba;
+  --green:#16a36a;
+  --yellow:#d69e36;
+  --radius:13px;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  font-size:14px;
+}
+
+button,input,select,textarea { font:inherit; }
+
+.layout {
+  display:flex;
+  min-height:100vh;
+}
+
+.sidebar {
+  width:245px;
+  background:#0b1321;
+  border-right:1px solid var(--border);
+  padding:25px 16px;
+  flex-shrink:0;
+}
+
+.brand {
+  padding:5px 10px 25px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:24px;
+}
+
+.brand strong {
+  display:block;
+  font-size:19px;
+  letter-spacing:1px;
+}
+
+.brand span {
+  color:var(--muted);
+  font-size:11px;
+  display:block;
+  margin-top:6px;
+  letter-spacing:1.5px;
+}
+
+.nav-label {
+  color:#63748d;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  padding:0 11px;
+  margin:20px 0 9px;
+}
+
+.nav a {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  color:#aebbd0;
+  text-decoration:none;
+  padding:12px 13px;
+  border-radius:9px;
+  margin:4px 0;
+  transition:.2s;
+}
+
+.nav a:hover {
+  background:#15243a;
+  color:white;
+}
+
+.nav a.active {
+  background:#172f55;
+  color:#fff;
+  border-left:3px solid var(--blue-light);
+}
+
+.main {
+  flex:1;
+  min-width:0;
+  padding:28px;
+  max-width:1500px;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:27px;
+  flex-wrap:wrap;
+}
+
+.topbar h1 {
+  margin:0;
+  font-size:25px;
+  font-weight:750;
+}
+
+.topbar p {
+  color:var(--muted);
+  margin:7px 0 0;
+}
+
+.top-actions {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.status-pill {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:#14283a;
+  border:1px solid #25435b;
+  color:#8fd8bd;
+  border-radius:30px;
+  padding:8px 13px;
+  font-size:11px;
+  font-weight:800;
+}
+
+.dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--green);
+}
+
+.page-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 300px;
+  gap:20px;
+  align-items:start;
+}
+
+.content { min-width:0; }
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+  margin-bottom:17px;
+}
+
+.card-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:17px;
+}
+
+.card-header h2 {
+  font-size:15px;
+  margin:0;
+}
+
+.card-header p {
+  color:var(--muted);
+  font-size:12px;
+  margin:5px 0 0;
+}
+
+.accordion {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  margin-bottom:13px;
+  overflow:hidden;
+}
+
+.accordion summary {
+  list-style:none;
+  cursor:pointer;
+  padding:19px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  font-weight:750;
+  user-select:none;
+}
+
+.accordion summary::-webkit-details-marker { display:none; }
+
+.accordion summary:hover {
+  background:#15243a;
+}
+
+.accordion summary .sub {
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  font-weight:400;
+  margin-top:5px;
+}
+
+.chevron {
+  color:var(--muted);
+  font-size:18px;
+  transition:.2s;
+}
+
+.accordion[open] .chevron {
+  transform:rotate(180deg);
+}
+
+.accordion-body {
+  padding:5px 20px 21px;
+  border-top:1px solid var(--border);
+}
+
+.fields {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:17px;
+  padding-top:18px;
+}
+
+.field { min-width:0; }
+.field.full { grid-column:1/-1; }
+
+.field label {
+  display:block;
+  color:#c5d1e1;
+  font-size:12px;
+  font-weight:650;
+  margin-bottom:8px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width:100%;
+  background:#0b1422;
+  border:1px solid #2b3d57;
+  color:var(--text);
+  border-radius:8px;
+  padding:11px 12px;
+  outline:none;
+  min-height:42px;
+}
+
+.field textarea {
+  min-height:90px;
+  resize:vertical;
+  line-height:1.5;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color:var(--blue-light);
+  box-shadow:0 0 0 2px #2563eb25;
+}
+
+.field small {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:6px;
+}
+
+.toggle-list {
+  padding-top:16px;
+}
+
+.toggle-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:13px 0;
+  border-bottom:1px solid #223149;
+}
+
+.toggle-row:last-child { border-bottom:0; }
+
+.toggle-copy strong {
+  display:block;
+  font-size:12px;
+}
+
+.toggle-copy span {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:4px;
+}
+
+.switch {
+  position:relative;
+  width:43px;
+  height:24px;
+  flex-shrink:0;
+}
+
+.switch input {
+  opacity:0;
+  width:0;
+  height:0;
+}
+
+.slider {
+  position:absolute;
+  inset:0;
+  cursor:pointer;
+  background:#34445a;
+  border-radius:30px;
+  transition:.2s;
+}
+
+.slider:before {
+  content:"";
+  position:absolute;
+  width:18px;
+  height:18px;
+  left:3px;
+  top:3px;
+  background:white;
+  border-radius:50%;
+  transition:.2s;
+}
+
+.switch input:checked + .slider {
+  background:var(--blue);
+}
+
+.switch input:checked + .slider:before {
+  transform:translateX(19px);
+}
+
+.save-bar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:17px 20px;
+  background:#101d30;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  margin-top:17px;
+}
+
+.save-bar span {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.btn {
+  border:0;
+  border-radius:8px;
+  padding:11px 17px;
+  cursor:pointer;
+  font-weight:750;
+  font-size:12px;
+  transition:.2s;
+}
+
+.btn:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.btn-primary {
+  background:var(--blue);
+  color:white;
+}
+
+.btn-primary:hover { background:#1d4ed8; }
+
+.btn-secondary {
+  background:#24344d;
+  color:#e1eaf7;
+}
+
+.btn-danger {
+  background:var(--red);
+  color:white;
+}
+
+.btn-danger:hover { background:#a91e37; }
+
+.btn-outline {
+  background:transparent;
+  border:1px solid #344761;
+  color:#cbd8e8;
+}
+
+.side-card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:19px;
+  margin-bottom:16px;
+}
+
+.side-card h3 {
+  font-size:13px;
+  margin:0 0 16px;
+}
+
+.status-line {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:11px 0;
+  border-bottom:1px solid #25344b;
+  font-size:12px;
+}
+
+.status-line:last-child { border-bottom:0; }
+
+.status-line span:first-child { color:var(--muted); }
+.status-line strong { text-align:right; }
+
+.emergency-card {
+  background:#24131c;
+  border:1px solid #743047;
+  border-radius:var(--radius);
+  padding:20px;
+  margin-top:18px;
+}
+
+.emergency-card .card-header {
+  border-bottom:1px solid #603044;
+  padding-bottom:15px;
+}
+
+.emergency-card h2 { color:#ffb0bd; }
+
+.emergency-card .accordion-body { border:0; }
+
+.emergency-warning {
+  background:#3a1c28;
+  color:#ffbdc8;
+  border:1px solid #7f354a;
+  border-radius:8px;
+  padding:12px;
+  font-size:11px;
+  line-height:1.6;
+  margin-bottom:15px;
+}
+
+.emergency-status {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:12px;
+  background:#301a24;
+  border-radius:8px;
+  margin-bottom:17px;
+  font-weight:800;
+  font-size:12px;
+}
+
+.emergency-status.active { color:#ff8c9f; }
+.emergency-status.inactive { color:#9eb4c9; }
+
+.emergency-status .dot { background:#718096; }
+.emergency-status.active .dot {
+  background:#ff3d5d;
+  box-shadow:0 0 10px #ff3d5d;
+}
+
+.message {
+  display:none;
+  padding:12px 14px;
+  border-radius:8px;
+  font-size:12px;
+  margin-bottom:15px;
+  line-height:1.5;
+}
+
+.message.show { display:block; }
+.message.error { background:#3a1b26; color:#ffabb8; border:1px solid #773346; }
+.message.success { background:#12352b; color:#8ce0bd; border:1px solid #24664f; }
+.message.info { background:#142c49; color:#a9d0ff; border:1px solid #28558a; }
+
+.emergency-actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:17px;
+}
+
+.muted {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+
+.footer {
+  color:#62738b;
+  font-size:10px;
+  text-align:center;
+  margin-top:30px;
+}
+
+@media(max-width:1050px) {
+  .page-grid { grid-template-columns:1fr; }
+  .side-column {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+  }
+}
+
+@media(max-width:700px) {
+  .layout { display:block; }
+  .sidebar {
+    width:100%;
+    padding:13px;
+    border-right:0;
+    border-bottom:1px solid var(--border);
+  }
+  .brand { padding:5px 7px 12px; margin-bottom:10px; }
+  .nav-label { display:none; }
+  .nav {
+    display:flex;
+    overflow-x:auto;
+    gap:5px;
+  }
+  .nav a {
+    white-space:nowrap;
+    font-size:11px;
+    padding:10px;
+  }
+  .main { padding:18px 13px; }
+  .topbar h1 { font-size:21px; }
+  .fields { grid-template-columns:1fr; }
+  .field.full { grid-column:auto; }
+  .side-column { display:block; }
+  .save-bar { align-items:flex-start; flex-direction:column; }
+  .save-bar .btn { width:100%; }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <strong>TL TV DIGITAL</strong>
+      <span>ADMINISTRATION SYSTEM</span>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+    <nav class="nav">
+      <a href="index.html">▦ Dashboard</a>
+      <a href="programmes.html">▤ Programmes</a>
+      <a href="news.html">▧ News Management</a>
+      <a href="broadcast.html" class="active">◉ Broadcast Control</a>
+    </nav>
+
+    <div class="nav-label">PUBLIC WEBSITE</div>
+    <nav class="nav">
+      <a href="../live.html" target="_blank">↗ Live Website</a>
+      <a href="../" target="_blank">↗ Main Website</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <h1>Broadcast Control Centre</h1>
+        <p>Manage your channel identity, live player and viewer experience.</p>
+      </div>
+      <div class="top-actions">
+        <div class="status-pill">
+          <span class="dot"></span>
+          ADMIN CONTROL
+        </div>
+      </div>
+    </header>
+
+    <div id="globalMessage" class="message"></div>
+
+    <div class="page-grid">
+
+      <section class="content">
+
+        <!-- CHANNEL IDENTITY -->
+        <details class="accordion" open>
+          <summary>
+            <div>
+              Channel Identity
+              <span class="sub">Broadcast title, channel name and announcements</span>
+            </div>
+            <span class="chevron">⌄</span>
+          </summary>
+
+          <div class="accordion-body">
+            <div class="fields">
+              <div class="field">
+                <label for="channel_identity">Channel Name</label>
+                <input id="channel_identity" type="text" maxlength="100">
+              </div>
+
+              <div class="field">
+                <label for="broadcast_title">Broadcast Title</label>
+                <input id="broadcast_title" type="text" maxlength="120">
+              </div>
+
+              <div class="field full">
+                <label for="broadcast_description">Broadcast Description</label>
+                <textarea id="broadcast_description" maxlength="1000"></textarea>
+              </div>
+
+              <div class="field full">
+                <label for="announcement_message">Channel Announcement</label>
+                <textarea id="announcement_message" maxlength="1000"
+                  placeholder="Optional announcement for viewers"></textarea>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- PLAYER BEHAVIOUR -->
+        <details class="accordion">
+          <summary>
+            <div>
+              Player Behaviour
+              <span class="sub">Playback quality, autoplay and audio settings</span>
+            </div>
+            <span class="chevron">⌄</span>
+          </summary>
+
+          <div class="accordion-body">
+            <div class="fields">
+              <div class="field">
+                <label for="stream_quality">Stream Quality Preference</label>
+                <select id="stream_quality">
+                  <option value="auto">Automatic</option>
+                  <option value="1080p">1080p</option>
+                  <option value="720p">720p</option>
+                  <option value="480p">480p</option>
+                </select>
+                <small>Preference saved for future player integration.</small>
+              </div>
+
+              <div class="field">
+                <label for="default_volume">Default Volume (%)</label>
+                <input id="default_volume" type="number" min="0" max="100">
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Autoplay</strong>
+                  <span>Allow the player to start automatically.</span>
+                </div>
+                <label class="switch">
+                  <input id="player_autoplay" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Start Muted</strong>
+                  <span>Start playback without audio.</span>
+                </div>
+                <label class="switch">
+                  <input id="player_muted" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Low Bandwidth Mode</strong>
+                  <span>Enable a lower-data viewing preference.</span>
+                </div>
+                <label class="switch">
+                  <input id="low_bandwidth_mode" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- ON SCREEN ELEMENTS -->
+        <details class="accordion">
+          <summary>
+            <div>
+              On-Screen Elements
+              <span class="sub">Choose which player information and controls should appear</span>
+            </div>
+            <span class="chevron">⌄</span>
+          </summary>
+
+          <div class="accordion-body">
+            <div class="toggle-list">
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Viewer Count</strong>
+                  <span>Display the current viewer count.</span>
+                </div>
+                <label class="switch">
+                  <input id="show_viewer_count" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>LIVE Badge</strong>
+                  <span>Display a live indicator on the player.</span>
+                </div>
+                <label class="switch">
+                  <input id="show_live_badge" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Player Controls</strong>
+                  <span>Show playback controls.</span>
+                </div>
+                <label class="switch">
+                  <input id="show_player_controls" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Fullscreen</strong>
+                  <span>Allow viewers to use fullscreen mode.</span>
+                </div>
+                <label class="switch">
+                  <input id="allow_fullscreen" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Progress Bar</strong>
+                  <span>Display the playback progress bar where supported.</span>
+                </div>
+                <label class="switch">
+                  <input id="show_progress_bar" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Connection Status</strong>
+                  <span>Show the stream connection status.</span>
+                </div>
+                <label class="switch">
+                  <input id="show_connection_status" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+            </div>
+          </div>
+        </details>
+
+        <!-- VIEWER EXPERIENCE -->
+        <details class="accordion">
+          <summary>
+            <div>
+              Viewer Experience
+              <span class="sub">Chat, sharing and programme information</span>
+            </div>
+            <span class="chevron">⌄</span>
+          </summary>
+
+          <div class="accordion-body">
+            <div class="toggle-list">
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Live Chat</strong>
+                  <span>Allow viewers to use the live chat.</span>
+                </div>
+                <label class="switch">
+                  <input id="enable_live_chat" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Sharing</strong>
+                  <span>Allow viewers to share the broadcast.</span>
+                </div>
+                <label class="switch">
+                  <input id="enable_sharing" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Current Programme Information</strong>
+                  <span>Show details of the programme currently airing.</span>
+                </div>
+                <label class="switch">
+                  <input id="show_programme_info" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Upcoming Programme</strong>
+                  <span>Show information about the next programme.</span>
+                </div>
+                <label class="switch">
+                  <input id="show_upcoming_programme" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+            </div>
+          </div>
+        </details>
+
+        <!-- REFRESH SETTINGS -->
+        <details class="accordion">
+          <summary>
+            <div>
+              Automatic Updates
+              <span class="sub">Control how frequently live information refreshes</span>
+            </div>
+            <span class="chevron">⌄</span>
+          </summary>
+
+          <div class="accordion-body">
+            <div class="toggle-list">
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Automatic Status Refresh</strong>
+                  <span>Automatically check the broadcast status.</span>
+                </div>
+                <label class="switch">
+                  <input id="auto_refresh_status" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="fields">
+              <div class="field">
+                <label for="status_refresh_seconds">Status Refresh (seconds)</label>
+                <input id="status_refresh_seconds" type="number" min="5" max="300">
+              </div>
+
+              <div class="field">
+                <label for="viewer_refresh_seconds">Viewer Refresh (seconds)</label>
+                <input id="viewer_refresh_seconds" type="number" min="5" max="300">
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- OFFLINE AND MAINTENANCE -->
+        <details class="accordion">
+          <summary>
+            <div>
+              Offline & Maintenance
+              <span class="sub">Customize what viewers see when the service is unavailable</span>
+            </div>
+            <span class="chevron">⌄</span>
+          </summary>
+
+          <div class="accordion-body">
+            <div class="fields">
+              <div class="field full">
+                <label for="offline_message">Offline Message</label>
+                <textarea id="offline_message" maxlength="1000"></textarea>
+              </div>
+
+              <div class="field full">
+                <label for="playback_error_message">Playback Error Message</label>
+                <textarea id="playback_error_message" maxlength="1000"></textarea>
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <div class="toggle-row">
+                <div class="toggle-copy">
+                  <strong>Maintenance Mode</strong>
+                  <span>Mark the channel as temporarily under maintenance.</span>
+                </div>
+                <label class="switch">
+                  <input id="maintenance_mode" type="checkbox">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="fields">
+              <div class="field full">
+                <label for="maintenance_message">Maintenance Message</label>
+                <textarea id="maintenance_message" maxlength="1000"></textarea>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <!-- SAVE SETTINGS -->
+        <div class="save-bar">
+          <span>Changes are saved to the TL TV broadcast settings database.</span>
+          <button class="btn btn-primary" id="saveSettingsBtn" type="button">
+            Save Broadcast Settings
+          </button>
+        </div>
+
+        <!-- EMERGENCY BROADCAST -->
+        <section class="emergency-card">
+          <div class="card-header">
+            <div>
+              <h2>Emergency Broadcast</h2>
+              <p class="muted">Send an urgent announcement to the public broadcast system.</p>
+            </div>
+            <span style="font-size:23px;color:#ff7188">!</span>
+          </div>
+
+          <div class="emergency-warning">
+            IMPORTANT: Emergency broadcasts are separate from the normal live-stream status.
+            Activating one does not start or stop the Facebook broadcast.
+            Only authorized administrator roles can control this feature.
+          </div>
+
+          <div id="emergencyStatus" class="emergency-status inactive">
+            <span class="dot"></span>
+            <span>Checking emergency status...</span>
+          </div>
+
+          <div class="fields">
+            <div class="field full">
+              <label for="emergency_headline">Emergency Headline</label>
+              <input id="emergency_headline" type="text"
+                maxlength="120" placeholder="Enter emergency headline">
+            </div>
+
+            <div class="field full">
+              <label for="emergency_message">Emergency Message</label>
+              <textarea id="emergency_message" maxlength="2000"
+                placeholder="Write the message viewers should receive"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="emergency_priority">Priority Level</label>
+              <select id="emergency_priority">
+                <option value="CRITICAL">Critical</option>
+                <option value="HIGH">High</option>
+                <option value="NORMAL">Normal</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="emergencyMessage" class="message"></div>
+
+          <div class="emergency-actions">
+            <button class="btn btn-danger" id="activateEmergencyBtn" type="button">
+              Activate Emergency
+            </button>
+
+            <button class="btn btn-outline" id="deactivateEmergencyBtn" type="button">
+              Deactivate Emergency
+            </button>
+
+            <button class="btn btn-secondary" id="refreshEmergencyBtn" type="button">
+              Refresh Status
+            </button>
+          </div>
+
+          <p class="muted" id="emergencyUpdated" style="margin-top:15px">
+            Last updated: Not available
+          </p>
+        </section>
+
+      </section>
+
+      <!-- RIGHT SIDEBAR -->
+      <aside class="side-column">
+
+        <div class="side-card">
+          <h3>Broadcast Connection</h3>
+
+          <div class="status-line">
+            <span>Worker API</span>
+            <strong id="workerConnection">Checking...</strong>
+          </div>
+
+          <div class="status-line">
+            <span>Settings API</span>
+            <strong id="settingsConnection">Checking...</strong>
+          </div>
+
+          <div class="status-line">
+            <span>Live Status</span>
+            <strong id="liveStatus">Checking...</strong>
+          </div>
+
+          <div class="status-line">
+            <span>Emergency</span>
+            <strong id="emergencyOverview">Checking...</strong>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <h3>Control Centre</h3>
+
+          <div class="status-line">
+            <span>Configuration</span>
+            <strong id="configurationStatus">Loading</strong>
+          </div>
+
+          <div class="status-line">
+            <span>Last Saved</span>
+            <strong id="lastSaved">Not yet</strong>
+          </div>
+
+          <div class="status-line">
+            <span>Access</span>
+            <strong>Administrator</strong>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <h3>Important Information</h3>
+          <p class="muted">
+            Broadcast settings are stored centrally in Supabase.
+            The Worker handles authenticated administration requests.
+          </p>
+          <p class="muted">
+            Some player options require integration with the public live player
+            before they can change what viewers see.
+          </p>
+        </div>
+
+      </aside>
+
+    </div>
+
+    <div class="footer">
+      TL TV DIGITAL · BROADCAST MANAGEMENT SYSTEM
+    </div>
+
+  </main>
+</div>
+
+<!-- Supabase client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Existing admin configuration and authentication -->
+<script src="config.js"></script>
+<script src="auth-guard.js"></script>
+
+<script>
+(() => {
+  "use strict";
+
+  const DEFAULTS = {
+    broadcast_title: "TL TV Live",
+    broadcast_description: "",
+    offline_message: "We are currently offline. Please check back soon.",
+    announcement_message: "",
+    channel_identity: "TL TV Kenya",
+    stream_quality: "auto",
+    player_autoplay: true,
+    player_muted: true,
+    default_volume: 80,
+    show_viewer_count: true,
+    show_live_badge: true,
+    show_player_controls: true,
+    allow_fullscreen: true,
+    show_progress_bar: true,
+    low_bandwidth_mode: false,
+    playback_error_message: "The live stream is temporarily unavailable. Please try again shortly.",
+    enable_live_chat: true,
+    enable_sharing: true,
+    show_programme_info: true,
+    show_upcoming_programme: true,
+    show_connection_status: true,
+    auto_refresh_status: true,
+    status_refresh_seconds: 15,
+    viewer_refresh_seconds: 15,
+    maintenance_mode: false,
+    maintenance_message: "TL TV is temporarily undergoing maintenance. Please check back shortly."
+  };
+
+  const WORKER_BASE = String(
+    window.TLTV_CONFIG?.liveWorker || ""
+  ).replace(/\/+$/, "");
+
+  const SETTINGS_URL = WORKER_BASE + "/api/admin/broadcast-settings";
+  const PUBLIC_STATUS_URL = WORKER_BASE + "/api/live-status";
+  const EMERGENCY_URL = WORKER_BASE + "/api/admin/emergency-broadcast";
+
+  let authClient = null;
+  let currentSettings = { ...DEFAULTS };
+  let emergencyActive = false;
+  let loadingSettings = false;
+  let initialized = false;
+
+  const $ = id => document.getElementById(id);
+
+  function showMessage(target, message, type = "info") {
+    const el = $(target);
+    if (!el) return;
+
+    el.textContent = message;
+    el.className = "message show " + type;
+  }
+
+  function hideMessage(target) {
+    const el = $(target);
+    if (!el) return;
+    el.className = "message";
+    el.textContent = "";
+  }
+
+  function setText(id, value) {
+    const el = $(id);
+    if (el) el.textContent = value;
+  }
+
+  function getClient() {
+    if (authClient) return authClient;
+
+    const config = window.TLTV_CONFIG;
+
+    if (!config?.supabaseUrl || !config?.supabaseKey) {
+      throw new Error("Supabase configuration is missing. Check admin/config.js.");
+    }
+
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      throw new Error("Supabase library could not be loaded.");
+    }
+
+    // This client shares the normal Supabase Auth session.
+    authClient = window.supabase.createClient(
+      config.supabaseUrl,
+      config.supabaseKey,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+
+    return authClient;
+  }
+
+  async function getAccessToken() {
+    const client = getClient();
+    const { data, error } = await client.auth.getSession();
+
+    if (error) throw error;
+
+    const token = data?.session?.access_token;
+
+    if (!token) {
+      throw new Error("No active administrator session. Please sign in again.");
+    }
+
+    return token;
+  }
+
+  async function apiRequest(url, options = {}) {
+    const token = await getAccessToken();
+
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token,
+        ...(options.headers || {})
+      }
+    });
+
+    let data = {};
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("The server returned an invalid response.");
+    }
+
+    if (!response.ok || data.success === false) {
+      throw new Error(
+        data.error || data.message || ("Request failed (" + response.status + ")")
+      );
+    }
+
+    return data;
+  }
+
+  function populateSettings(settings) {
+    currentSettings = { ...DEFAULTS, ...(settings || {}) };
+
+    Object.entries(DEFAULTS).forEach(([key, defaultValue]) => {
+      const el = $(key);
+      if (!el) return;
+
+      const value = currentSettings[key] ?? defaultValue;
+
+      if (el.type === "checkbox") {
+        el.checked = Boolean(value);
+      } else {
+        el.value = value;
+      }
+    });
+
+    setText("configurationStatus", "Loaded");
+  }
+
+  function collectSettings() {
+    const result = {};
+
+    Object.entries(DEFAULTS).forEach(([key, defaultValue]) => {
+      const el = $(key);
+      if (!el) return;
+
+      if (el.type === "checkbox") {
+        result[key] = el.checked;
+      } else if (el.type === "number") {
+        const value = Number(el.value);
+
+        if (!Number.isFinite(value)) {
+          throw new Error("Invalid numeric value in " + key.replaceAll("_", " "));
+        }
+
+        result[key] = value;
+      } else {
+        result[key] = el.value.trim();
+      }
+    });
+
+    if (result.default_volume < 0 || result.default_volume > 100) {
+      throw new Error("Default volume must be between 0 and 100.");
+    }
+
+    if (result.status_refresh_seconds < 5 || result.status_refresh_seconds > 300) {
+      throw new Error("Status refresh must be between 5 and 300 seconds.");
+    }
+
+    if (result.viewer_refresh_seconds < 5 || result.viewer_refresh_seconds > 300) {
+      throw new Error("Viewer refresh must be between 5 and 300 seconds.");
+    }
+
+    return result;
+  }
+
+  async function loadSettings() {
+    if (loadingSettings) return;
+
+    loadingSettings = true;
+    setText("settingsConnection", "Loading...");
+
+    try {
+      const data = await apiRequest(SETTINGS_URL, {
+        method: "GET"
+      });
+
+      populateSettings(data.settings || {});
+
+      setText("settingsConnection", "Connected");
+      setText("workerConnection", "Connected");
+      setText("lastSaved", "Loaded");
+    } catch (error) {
+      setText("settingsConnection", "Unavailable");
+      setText("configurationStatus", "Error");
+
+      showMessage(
+        "globalMessage",
+        "Could not load broadcast settings: " + error.message,
+        "error"
+      );
+    } finally {
+      loadingSettings = false;
+    }
+  }
+
+  async function saveSettings() {
+    const button = $("saveSettingsBtn");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    hideMessage("globalMessage");
+
+    try {
+      const settings = collectSettings();
+
+      await apiRequest(SETTINGS_URL, {
+        method: "POST",
+        body: JSON.stringify(settings)
+      });
+
+      currentSettings = { ...currentSettings, ...settings };
+
+      setText("configurationStatus", "Saved");
+      setText("lastSaved", new Date().toLocaleTimeString());
+
+      showMessage(
+        "globalMessage",
+        "Broadcast settings saved successfully.",
+        "success"
+      );
+    } catch (error) {
+      showMessage(
+        "globalMessage",
+        "Could not save settings: " + error.message,
+        "error"
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = "Save Broadcast Settings";
+    }
+  }
+
+  async function loadPublicStatus() {
+    try {
+      const response = await fetch(PUBLIC_STATUS_URL, {
+        cache: "no-store"
+      });
+
+      if (!response.ok) throw new Error("Status unavailable");
+
+      const data = await response.json();
+
+      setText(
+        "liveStatus",
+        data.live === true ? "LIVE" : "OFFLINE"
+      );
+
+      setText("workerConnection", "Connected");
+
+      if (data.emergency?.active) {
+        setText("emergencyOverview", "ACTIVE");
+      } else {
+        setText("emergencyOverview", "Inactive");
+      }
+    } catch {
+      setText("liveStatus", "Unavailable");
+      setText("workerConnection", "Unavailable");
+    }
+  }
+
+  function updateEmergencyDisplay(data) {
+    emergencyActive = Boolean(data?.active);
+
+    const status = $("emergencyStatus");
+
+    if (emergencyActive) {
+      status.className = "emergency-status active";
+      status.innerHTML = '<span class="dot"></span><span>EMERGENCY BROADCAST ACTIVE</span>';
+      setText("emergencyOverview", "ACTIVE");
+    } else {
+      status.className = "emergency-status inactive";
+      status.innerHTML = '<span class="dot"></span><span>No active emergency broadcast</span>';
+      setText("emergencyOverview", "Inactive");
+    }
+
+    if (data) {
+      $("emergency_headline").value = data.headline || "";
+      $("emergency_message").value = data.message || "";
+      $("emergency_priority").value = data.priority || "CRITICAL";
+
+      const updated = data.updatedAt
+        ? new Date(data.updatedAt).toLocaleString()
+        : "Not available";
+
+      setText("emergencyUpdated", "Last updated: " + updated);
+    }
+  }
+
+  async function loadEmergency() {
+    const button = $("refreshEmergencyBtn");
+    button.disabled = true;
+    button.textContent = "Refreshing...";
+
+    try {
+      const data = await apiRequest(EMERGENCY_URL, {
+        method: "GET"
+      });
+
+      const emergency = data.emergency || data;
+      updateEmergencyDisplay(emergency);
+      hideMessage("emergencyMessage");
+    } catch (error) {
+      showMessage(
+        "emergencyMessage",
+        "Could not load emergency status: " + error.message,
+        "error"
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = "Refresh Status";
+    }
+  }
+
+  async function activateEmergency() {
+    const headline = $("emergency_headline").value.trim();
+    const message = $("emergency_message").value.trim();
+    const priority = $("emergency_priority").value;
+
+    if (!headline || !message) {
+      showMessage(
+        "emergencyMessage",
+        "Enter both an emergency headline and message.",
+        "error"
+      );
+      return;
+    }
+
+    if (!window.confirm(
+      "Activate this emergency broadcast? It will be published to the public status API."
+    )) return;
+
+    const button = $("activateEmergencyBtn");
+    button.disabled = true;
+    button.textContent = "Activating...";
+
+    try {
+      const data = await apiRequest(EMERGENCY_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "activate",
+          headline,
+          message,
+          priority
+        })
+      });
+
+      updateEmergencyDisplay(data.emergency || {
+        active: true,
+        headline,
+        message,
+        priority,
+        updatedAt: new Date().toISOString()
+      });
+
+      showMessage(
+        "emergencyMessage",
+        "Emergency broadcast activated successfully.",
+        "success"
+      );
+
+      await loadPublicStatus();
+    } catch (error) {
+      showMessage(
+        "emergencyMessage",
+        "Activation failed: " + error.message,
+        "error"
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = "Activate Emergency";
+    }
+  }
+
+  async function deactivateEmergency() {
+    if (!emergencyActive) {
+      showMessage(
+        "emergencyMessage",
+        "There is no active emergency broadcast to deactivate.",
+        "info"
+      );
+      return;
+    }
+
+    if (!window.confirm(
+      "Deactivate the emergency broadcast? The public emergency status will be cleared."
+    )) return;
+
+    const button = $("deactivateEmergencyBtn");
+    button.disabled = true;
+    button.textContent = "Deactivating...";
+
+    try {
+      const data = await apiRequest(EMERGENCY_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "deactivate"
+        })
+      });
+
+      updateEmergencyDisplay(data.emergency || {
+        active: false,
+        headline: "",
+        message: "",
+        priority: "CRITICAL",
+        updatedAt: new Date().toISOString()
+      });
+
+      showMessage(
+        "emergencyMessage",
+        "Emergency broadcast deactivated.",
+        "success"
+      );
+
+      await loadPublicStatus();
+    } catch (error) {
+      showMessage(
+        "emergencyMessage",
+        "Deactivation failed: " + error.message,
+        "error"
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = "Deactivate Emergency";
+    }
+  }
+
+  async function initialize() {
+    if (initialized) return;
+    initialized = true;
+
+    $("saveSettingsBtn").addEventListener("click", saveSettings);
+    $("activateEmergencyBtn").addEventListener("click", activateEmergency);
+    $("deactivateEmergencyBtn").addEventListener("click", deactivateEmergency);
+    $("refreshEmergencyBtn").addEventListener("click", loadEmergency);
+
+    if (!WORKER_BASE) {
+      showMessage(
+        "globalMessage",
+        "Worker URL is missing. Check liveWorker in admin/config.js.",
+        "error"
+      );
+      setText("workerConnection", "Not configured");
+      return;
+    }
+
+    try {
+      getClient();
+      await getAccessToken();
+
+      await Promise.all([
+        loadSettings(),
+        loadEmergency(),
+        loadPublicStatus()
+      ]);
+    } catch (error) {
+      showMessage(
+        "globalMessage",
+        "Administrator authentication failed: " + error.message,
+        "error"
+      );
+
+      setText("settingsConnection", "Not authenticated");
+    }
+  }
+
+  // Wait for the existing admin authentication guard when it emits its event.
+  // Also initialize after a short delay as a fallback.
+  document.addEventListener("tltv-admin-ready", initialize);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      setTimeout(initialize, 500);
+    }, { once:true });
+  } else {
+    setTimeout(initialize, 500);
+  }
+
+})();
+</script>
+
+</body>
+</html>
