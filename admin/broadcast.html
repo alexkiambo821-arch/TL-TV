@@ -1125,9 +1125,12 @@ button,input,select,textarea { font:inherit; }
     maintenance_message: "TL TV is temporarily undergoing maintenance. Please check back shortly."
   };
 
-  const WORKER_BASE = String(
-    window.TLTV_CONFIG?.liveWorker || ""
-  ).replace(/\/+$/, "");
+const CONFIG =
+  (typeof TLTV_CONFIG !== "undefined" ? TLTV_CONFIG : window.TLTV_CONFIG) || {};
+
+const WORKER_BASE = String(
+  CONFIG.liveWorker || ""
+).replace(/\/+$/, "");
 
   const SETTINGS_URL = WORKER_BASE + "/api/admin/broadcast-settings";
   const PUBLIC_STATUS_URL = WORKER_BASE + "/api/live-status";
