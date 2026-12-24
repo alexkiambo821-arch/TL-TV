@@ -395,6 +395,75 @@ body {
   .player-info {align-items:flex-start}
   .standby-screen {min-height:230px}
 }
+ 
+/* TL TV PUBLIC BROADCAST CONTROL INTEGRATION */
+
+#tltv-emergency-banner {
+  display: none;
+  margin: 20px 0;
+  padding: 22px;
+  border: 1px solid #ff263f;
+  border-left: 5px solid #ff263f;
+  border-radius: 12px;
+  background: linear-gradient(110deg,#35101d,#17182b);
+  color: white;
+}
+
+#tltv-emergency-banner[data-priority="CRITICAL"] {
+  background: linear-gradient(110deg,#57101c,#201326);
+}
+
+#tltv-emergency-banner h2 {
+  margin: 0 0 10px;
+  color: #ff5268;
+}
+
+#tltv-emergency-banner p {
+  margin: 0;
+  line-height: 1.7;
+  color: #f1dce1;
+}
+
+#tltv-maintenance-screen {
+  display: none;
+  position: relative;
+  z-index: 20;
+  margin: 25px 0;
+  padding: 55px 20px;
+  text-align: center;
+  border: 1px solid #34496e;
+  border-radius: 16px;
+  background: linear-gradient(135deg,#101b34,#241326);
+  color: white;
+}
+
+#tltv-maintenance-screen h2 {
+  color: #ff5268;
+  font-size: clamp(25px,4vw,38px);
+}
+
+#tltv-maintenance-screen p {
+  color: #c4cee0;
+  line-height: 1.7;
+}
+
+#tltv-announcement {
+  display: none;
+  margin: 20px 0;
+  padding: 16px 20px;
+  background: #122747;
+  border: 1px solid #168cff;
+  border-radius: 10px;
+  color: white;
+  line-height: 1.6;
+}
+
+#tltv-emergency-banner,
+#tltv-announcement,
+#tltv-maintenance-screen {
+  box-sizing: border-box;
+}
+
 </style>
 </head>
 
@@ -421,6 +490,24 @@ body {
 </nav>
 
 <main class="container">
+
+<div id="tltv-emergency-banner" role="alert" aria-live="assertive">
+  <h2 id="tltv-emergency-headline">TL TV EMERGENCY ANNOUNCEMENT</h2>
+  <p id="tltv-emergency-message"></p>
+</div>
+
+<div id="tltv-announcement" role="status">
+  <strong>CHANNEL ANNOUNCEMENT</strong>
+  <div id="tltv-announcement-message"></div>
+</div>
+
+<div id="tltv-maintenance-screen">
+  <h2>TL TV TEMPORARILY UNAVAILABLE</h2>
+  <p id="tltv-maintenance-message">
+    TL TV is temporarily undergoing maintenance.
+    Please check back shortly.
+  </p>
+</div>
 
 <section class="live-hero">
   <div class="live-brand-mark">
@@ -1373,8 +1460,383 @@ document.getElementById("peakViewers").textContent =
   }
 }
 
-updateViewerStats();
-setInterval(updateViewerStats, 15000);
+/* ==========================================
+   TL TV DIGITAL
+   PUBLIC BROADCAST SETTINGS INTEGRATION
+   ========================================== */
+
+(() => {
+  "use strict";
+
+  const PUBLIC_API =
+    "https://tl-tv-live.alexkiambo821.workers.dev";
+
+  const settingsEndpoint =
+    PUBLIC_API + "/api/public/broadcast-settings";
+
+  const statusEndpoint =
+    PUBLIC_API + "/api/live-status";
+
+  let publicSettings = {};
+  let statusTimer = null;
+  let viewerTimer = null;
+
+  const defaults = {
+    broadcast_title: "TL TV Live",
+    broadcast_description: "",
+    offline_message: "We are currently offline. Please check back soon.",
+    announcement_message: "",
+    channel_identity: "TL TV Kenya",
+    stream_quality: "auto",
+    player_autoplay: true,
+    player_muted: true,
+    default_volume: 80,
+    show_viewer_count: true,
+    show_live_badge: true,
+    show_player_controls: true,
+    allow_fullscreen: true,
+    show_progress_bar: true,
+    low_bandwidth_mode: false,
+    playback_error_message:
+      "The live stream is temporarily unavailable. Please try again shortly.",
+    enable_live_chat: true,
+    enable_sharing: true,
+    show_programme_info: true,
+    show_upcoming_programme: true,
+    show_connection_status: true,
+    auto_refresh_status: true,
+    status_refresh_seconds: 15,
+    viewer_refresh_seconds: 15,
+    maintenance_mode: false,
+    maintenance_message:
+      "TL TV is temporarily undergoing maintenance. Please check back shortly."
+  };
+
+  function getSetting(name) {
+    return publicSettings[name] ?? defaults[name];
+  }
+
+  function setVisible(element, visible) {
+    if (element) {
+      element.style.display = visible ? "" : "none";
+    }
+  }
+
+  function updateChannelIdentity() {
+    const title = getSetting("broadcast_title");
+    const description = getSetting("broadcast_description");
+    const channel = getSetting("channel_identity");
+    const announcement = getSetting("announcement_message");
+
+    document.title = title + " | TL TV";
+
+    const heroHeading = document.querySelector(".live-hero h1");
+
+    if (heroHeading) {
+      heroHeading.textContent = title;
+    }
+
+    const heroDescription =
+      document.querySelector(".live-hero > p");
+
+    if (heroDescription && description) {
+      heroDescription.textContent = description;
+    }
+
+    const channelName =
+      document.querySelector(".player-info strong");
+
+    if (channelName) {
+      channelName.textContent = channel;
+    }
+
+    const announcementBox =
+      document.getElementById("tltv-announcement");
+
+    const announcementText =
+      document.getElementById("tltv-announcement-message");
+
+    if (announcementBox && announcementText) {
+      announcementText.textContent = announcement;
+      announcementBox.style.display =
+        announcement.trim() ? "block" : "none";
+    }
+  }
+
+  function updateViewerDisplay() {
+    const analytics =
+      document.querySelector(".viewer-analytics");
+
+    setVisible(
+      analytics,
+      Boolean(getSetting("show_viewer_count"))
+    );
+  }
+
+  function updateChatDisplay() {
+    const chat =
+      document.getElementById("tltv-live-chat");
+
+    setVisible(
+      chat,
+      Boolean(getSetting("enable_live_chat"))
+    );
+  }
+
+  function updateProgrammeDisplay() {
+    const featured =
+      document.getElementById("featured-programmes");
+
+    if (!featured) return;
+
+    const showCurrent =
+      Boolean(getSetting("show_programme_info"));
+
+    const showUpcoming =
+      Boolean(getSetting("show_upcoming_programme"));
+
+    const currentCard = featured.children[0];
+    const upcomingCard = featured.children[1];
+
+    setVisible(currentCard, showCurrent);
+    setVisible(upcomingCard, showUpcoming);
+  }
+
+  function updateMaintenanceDisplay() {
+    const screen =
+      document.getElementById("tltv-maintenance-screen");
+
+    const message =
+      document.getElementById("tltv-maintenance-message");
+
+    const enabled =
+      Boolean(getSetting("maintenance_mode"));
+
+    if (message) {
+      message.textContent =
+        getSetting("maintenance_message");
+    }
+
+    setVisible(screen, enabled);
+
+    const mainContent =
+      document.querySelector("main.container");
+
+    if (mainContent) {
+      Array.from(mainContent.children).forEach(element => {
+        if (
+          element.id === "tltv-maintenance-screen" ||
+          element.id === "tltv-emergency-banner" ||
+          element.id === "tltv-announcement"
+        ) return;
+
+        element.style.display =
+          enabled ? "none" : "";
+      });
+    }
+  }
+
+  function updateYouTubePlayer() {
+    const iframe =
+      document.querySelector(
+        "#youtube-broadcast iframe"
+      );
+
+    if (!iframe) return;
+
+    const videoId = "fyW1YXhroIU";
+
+    const params = new URLSearchParams({
+      autoplay: getSetting("player_autoplay") ? "1" : "0",
+      mute: getSetting("player_muted") ? "1" : "0",
+      controls: getSetting("show_player_controls") ? "1" : "0",
+      fs: getSetting("allow_fullscreen") ? "1" : "0",
+      playsinline: "1"
+    });
+
+    const desiredURL =
+      "https://www.youtube.com/embed/" +
+      videoId + "?" + params.toString();
+
+    if (iframe.src !== desiredURL) {
+      iframe.src = desiredURL;
+    }
+
+    iframe.allowFullscreen =
+      Boolean(getSetting("allow_fullscreen"));
+  }
+
+  function applySettings() {
+    updateChannelIdentity();
+    updateViewerDisplay();
+    updateChatDisplay();
+    updateProgrammeDisplay();
+    updateMaintenanceDisplay();
+    updateYouTubePlayer();
+  }
+
+  async function loadPublicSettings() {
+    try {
+      const response = await fetch(settingsEndpoint, {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          "Public settings request failed: " + response.status
+        );
+      }
+
+      const result = await response.json();
+
+      if (!result.success || !result.settings) {
+        throw new Error("Invalid broadcast settings response");
+      }
+
+      publicSettings = {
+        ...defaults,
+        ...result.settings
+      };
+
+      applySettings();
+
+      const statusInterval = Math.max(
+        5,
+        Math.min(120, Number(
+          getSetting("status_refresh_seconds")
+        ) || 15)
+      );
+
+      if (statusTimer) clearInterval(statusTimer);
+
+      if (getSetting("auto_refresh_status")) {
+        statusTimer = setInterval(
+          loadPublicStatus,
+          statusInterval * 1000
+        );
+      }
+
+      console.info(
+        "TL TV: Public broadcast settings loaded."
+      );
+
+    } catch (error) {
+      console.error(
+        "TL TV settings integration error:",
+        error
+      );
+    }
+  }
+
+  function updateEmergency(data) {
+    const banner =
+      document.getElementById("tltv-emergency-banner");
+
+    const headline =
+      document.getElementById("tltv-emergency-headline");
+
+    const message =
+      document.getElementById("tltv-emergency-message");
+
+    const emergency = data?.emergency;
+
+    if (!banner || !emergency) return;
+
+    if (emergency.active === true) {
+      headline.textContent =
+        emergency.headline || "TL TV EMERGENCY ANNOUNCEMENT";
+
+      message.textContent =
+        emergency.message || "";
+
+      banner.dataset.priority =
+        emergency.priority || "NORMAL";
+
+      banner.style.display = "block";
+    } else {
+      banner.style.display = "none";
+    }
+  }
+
+  async function loadPublicStatus() {
+    try {
+      const response = await fetch(statusEndpoint, {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("Live status request failed");
+      }
+
+      const data = await response.json();
+
+      updateEmergency(data);
+
+    } catch (error) {
+      console.error(
+        "TL TV public status error:",
+        error
+      );
+    }
+  }
+
+  function configureViewerRefresh() {
+    const interval = Math.max(
+      5,
+      Math.min(
+        120,
+        Number(getSetting("viewer_refresh_seconds")) || 15
+      )
+    );
+
+    if (viewerTimer) {
+      clearInterval(viewerTimer);
+    }
+
+    if (typeof updateViewerStats === "function") {
+      updateViewerStats();
+
+      viewerTimer = setInterval(
+        updateViewerStats,
+        interval * 1000
+      );
+    }
+  }
+
+  function configureFacebookDisplay() {
+    const status =
+      document.getElementById("broadcast-status");
+
+    if (!status) return;
+
+    setVisible(
+      status,
+      Boolean(getSetting("show_live_badge")) &&
+      Boolean(getSetting("show_connection_status"))
+    );
+  }
+
+  async function initialize() {
+    await loadPublicSettings();
+
+    await loadPublicStatus();
+
+    configureFacebookDisplay();
+
+    configureViewerRefresh();
+
+    console.info(
+      "TL TV: Public broadcast integration initialized."
+    );
+  }
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initialize
+  );
+
+})();
+
 </script>
 
 </body>
