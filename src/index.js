@@ -1485,6 +1485,25 @@ export default {
         }, 200, cors);
       }
 
+      // EMERGENCY BROADCAST ADMIN API
+      if (pathname === "/api/admin/emergency-broadcast") {
+        try {
+          return await handleEmergencyBroadcast(
+            request,
+            env,
+            cors
+          );
+        } catch (error) {
+          console.error("Emergency Broadcast API error:", error);
+
+          return jsonResponse(
+            { error: error.message || "Emergency Broadcast operation failed." },
+            error.status || 500,
+            cors
+          );
+        }
+      }
+
       // ADMINISTRATOR MANAGEMENT
       if (
         pathname === "/api/admin/users" ||
@@ -1639,18 +1658,35 @@ export default {
           );
         }
 
-        const saved = await env.LIVE_STATUS.get("broadcast");
+      
+        const [savedBroadcast, savedEmergency] = await Promise.all([
+          env.LIVE_STATUS.get("broadcast"),
+          env.LIVE_STATUS.get("emergency")
+        ]);
 
-        return jsonResponse(
-          saved ? JSON.parse(saved) : {
-            live: false,
-            status: "OFF_AIR",
-            videoId: null
-          },
-          200,
-          cors
-        );
-      }
+        let broadcast = {
+          live: false,
+          status: "OFF_AIR",
+          videoId: null
+        };
+
+        let emergency = { ...DEFAULT_EMERGENCY };
+
+        if (savedBroadcast) {
+          broadcast = JSON.parse(savedBroadcast);
+        }
+
+        if (savedEmergency) {
+          emergency = {
+            ...DEFAULT_EMERGENCY,
+            ...JSON.parse(savedEmergency)
+          };
+        }
+
+        return jsonResponse({
+          ...broadcast,
+          emergency
+        }, 200, cors);
 
       // META WEBHOOK VERIFICATION
       if (
@@ -1800,3 +1836,179 @@ export default {
     }
   }
 };
+
+// ==========================================
+// TL TV EMERGENCY BROADCAST SYSTEM
+// ==========================================
+
+const DEFAULT_EMERGENCY = {
+  active: false,
+  headline: "",
+  message: "",
+  priority: "CRITICAL",
+  updatedAt: null,
+  updatedBy: null
+};
+
+async function verifyEmergencyPermission(request, env) {
+  const user = await verifyAdmin(request, env);
+
+  const rows = await adminSupabaseRequest(
+    env,
+    "/rest/v1/tltv_admin_roles?user_id=eq." +
+      encodeURIComponent(user.id) +
+      "&select=role"
+  );
+
+  const allowedEmergencyRoles = [
+    "super_admin",
+    "administrator",
+    "broadcast_operator"
+  ];
+
+  const hasPermission = Array.isArray(rows) &&
+    rows.some(row => allowedEmergencyRoles.includes(row.role));
+
+  if (!hasPermission) {
+    const error = new Error(
+      "You do not have permission to control Emergency Broadcast."
+    );
+    error.status = 403;
+    throw error;
+  }
+
+  return user;
+}
+
+async function handleEmergencyBroadcast(request, env, cors) {
+  if (!env.LIVE_STATUS) {
+    return jsonResponse(
+      { error: "LIVE_STATUS KV binding is missing." },
+      500,
+      cors
+    );
+  }
+
+  if (request.method !== "GET" && request.method !== "POST") {
+    return jsonResponse(
+      { error: "Method not allowed." },
+      405,
+      { ...cors, "Allow": "GET, POST" }
+    );
+  }
+
+  const user = await verifyEmergencyPermission(request, env);
+
+  if (request.method === "GET") {
+    const saved = await env.LIVE_STATUS.get("emergency");
+
+    let emergency = DEFAULT_EMERGENCY;
+
+    if (saved) {
+      try {
+        emergency = {
+          ...DEFAULT_EMERGENCY,
+          ...JSON.parse(saved)
+        };
+      } catch {
+        throw new Error("Saved emergency broadcast data is invalid.");
+      }
+    }
+
+    return jsonResponse(
+      { success: true, emergency },
+      200,
+      cors
+    );
+  }
+
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse(
+      { error: "Invalid JSON request." },
+      400,
+      cors
+    );
+  }
+
+  const action = String(body.action || "").toLowerCase();
+
+  if (action === "deactivate") {
+    const emergency = {
+      ...DEFAULT_EMERGENCY,
+      active: false,
+      updatedAt: new Date().toISOString(),
+      updatedBy: user.email || user.id
+    };
+
+    await env.LIVE_STATUS.put(
+      "emergency",
+      JSON.stringify(emergency)
+    );
+
+    return jsonResponse({
+      success: true,
+      message: "Emergency Broadcast deactivated.",
+      emergency
+    }, 200, cors);
+  }
+
+  if (action !== "activate") {
+    return jsonResponse(
+      { error: "Action must be activate or deactivate." },
+      400,
+      cors
+    );
+  }
+
+  const headline = String(body.headline || "").trim();
+  const message = String(body.message || "").trim();
+  const priority = String(body.priority || "CRITICAL").toUpperCase();
+
+  if (!headline || headline.length > 120) {
+    return jsonResponse(
+      { error: "Enter an emergency headline of up to 120 characters." },
+      400,
+      cors
+    );
+  }
+
+  if (!message || message.length > 2000) {
+    return jsonResponse(
+      { error: "Enter an emergency message of up to 2,000 characters." },
+      400,
+      cors
+    );
+  }
+
+  if (!["CRITICAL", "HIGH", "NORMAL"].includes(priority)) {
+    return jsonResponse(
+      { error: "Invalid emergency priority." },
+      400,
+      cors
+    );
+  }
+
+  const emergency = {
+    active: true,
+    headline,
+    message,
+    priority,
+    updatedAt: new Date().toISOString(),
+    updatedBy: user.email || user.id
+  };
+
+  await env.LIVE_STATUS.put(
+    "emergency",
+    JSON.stringify(emergency)
+  );
+
+  return jsonResponse({
+    success: true,
+    message: "Emergency Broadcast activated successfully.",
+    emergency
+  }, 200, cors);
+}
