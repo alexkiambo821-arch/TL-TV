@@ -799,6 +799,50 @@ h2 { font-size:16px; }
     flex-direction:column;
   }
 }
+  .incident-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.incident-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.incident-test-btn,
+.incident-refresh-btn,
+.incident-resolve-btn {
+  border: 1px solid rgba(199, 166, 106, 0.35);
+  background: rgba(199, 166, 106, 0.12);
+  color: #c7a66a;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.incident-resolve-btn {
+  margin-top: 12px;
+}
+
+.incident-status-message {
+  color: #c7a66a;
+  font-size: 13px;
+  margin: 10px 0;
+}
+
+.incident-item {
+  padding: 16px;
+  margin: 12px 0;
+  border: 1px solid rgba(199, 166, 106, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
 </style>
 </head>
 
@@ -922,13 +966,37 @@ h2 { font-size:16px; }
 
   <!-- INCIDENT CENTRE -->
 
-  <div class="incident-panel">
+ <!-- INCIDENT CENTRE -->
+
+<div class="incident-panel">
+  <div class="incident-panel-header">
     <h3>⚠ INCIDENT CENTRE</h3>
 
-    <div class="incident-empty" id="master-incidents">
-      Connecting to incident monitoring...
+    <div class="incident-actions">
+      <button
+        type="button"
+        class="incident-test-btn"
+        onclick="createTLTVTestIncident()"
+      >
+        + TEST INCIDENT
+      </button>
+
+      <button
+        type="button"
+        class="incident-refresh-btn"
+        onclick="loadTLTVIncidents()"
+      >
+        ↻ REFRESH
+      </button>
     </div>
   </div>
+
+  <div class="incident-status-message" id="incident-action-message"></div>
+
+  <div class="incident-empty" id="master-incidents">
+    Connecting to incident monitoring...
+  </div>
+</div>
 
   <!-- BROADCAST SETTINGS -->
 
@@ -1772,6 +1840,84 @@ async function loadTLTVAnalytics() {
    INCIDENT CENTRE
 ========================================== */
 
+
+async function createTLTVTestIncident() {
+  const message = document.getElementById("incident-action-message");
+
+  try {
+    message.textContent = "Creating test incident...";
+
+    const token = await getTLTVAdminToken();
+
+    const response = await fetch(
+      getAPIBase() + "/api/admin/incidents",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({ action: "test" })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Unable to create test incident.");
+    }
+
+    message.textContent = "Test incident created successfully.";
+    await loadTLTVIncidents();
+
+  } catch (error) {
+    console.error("Test incident error:", error);
+    message.textContent = "TEST FAILED: " + error.message;
+  }
+}
+
+async function resolveTLTVIncident(id) {
+  const message = document.getElementById("incident-action-message");
+
+  if (!confirm("Resolve this incident?")) return;
+
+  try {
+    message.textContent = "Resolving incident...";
+
+    const token = await getTLTVAdminToken();
+
+    const response = await fetch(
+      getAPIBase() + "/api/admin/incidents",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          action: "resolve",
+          id: id
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Unable to resolve incident.");
+    }
+
+    message.textContent = "Incident resolved.";
+    await loadTLTVIncidents();
+
+  } catch (error) {
+    console.error("Resolve incident error:", error);
+    message.textContent = "RESOLUTION FAILED: " + error.message;
+  }
+}
+
 async function loadTLTVIncidents() {
   const container = document.getElementById("master-incidents");
 
@@ -1783,21 +1929,19 @@ async function loadTLTVIncidents() {
     const response = await fetch(
       getAPIBase() + "/api/admin/incidents",
       {
-        method:"GET",
-        headers:{
-          "Authorization":"Bearer " + token,
-          "Accept":"application/json"
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Accept": "application/json"
         },
-        cache:"no-store"
+        cache: "no-store"
       }
     );
 
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-      throw new Error(
-        result.error || "Incident API returned HTTP " + response.status
-      );
+      throw new Error(result.error || "Incident API returned HTTP " + response.status);
     }
 
     if (!Array.isArray(result.incidents) || result.incidents.length === 0) {
@@ -1814,13 +1958,8 @@ async function loadTLTVIncidents() {
     }
 
     container.innerHTML = result.incidents.map(incident => {
-      const severity = String(
-        incident.severity || "warning"
-      ).toLowerCase();
-
-      const status = String(
-        incident.status || "open"
-      ).toLowerCase();
+      const severity = String(incident.severity || "warning").toLowerCase();
+      const status = String(incident.status || "open").toLowerCase();
 
       const started = incident.started_at
         ? new Date(incident.started_at).toLocaleString()
@@ -1830,14 +1969,21 @@ async function loadTLTVIncidents() {
         ? new Date(incident.resolved_at).toLocaleString()
         : "";
 
+      const resolveButton =
+        status === "open"
+          ? `<button
+               type="button"
+               class="incident-resolve-btn"
+               onclick="resolveTLTVIncident('${String(incident.id).replace(/[^0-9]/g, "")}')">
+               RESOLVE INCIDENT
+             </button>`
+          : "";
+
       return `
         <div class="incident-item">
-
           <div class="incident-item-header">
             <strong>
-              ${escapeIncidentText(
-                incident.title || "Untitled incident"
-              )}
+              ${escapeIncidentText(incident.title || "Untitled incident")}
             </strong>
 
             <span class="incident-severity ${escapeIncidentText(severity)}">
@@ -1862,6 +2008,7 @@ async function loadTLTVIncidents() {
             </div>
           ` : ""}
 
+          ${resolveButton}
         </div>
       `;
     }).join("");
