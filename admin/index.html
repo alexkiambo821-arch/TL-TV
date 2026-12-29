@@ -1467,22 +1467,26 @@ async function loadTLTVAnalytics() {
 // TL TV INCIDENT CENTRE
 // ==========================================
 
+
 async function loadTLTVIncidents() {
   const container = document.getElementById("master-incidents");
 
   if (!container) return;
 
   try {
-    if (!window.supabase?.auth) {
-      throw new Error("Supabase authentication client is unavailable.");
+    const client = window.TLTV_ADMIN?.supabase;
+
+    if (!client?.auth) {
+      throw new Error("Administrator Supabase connection is unavailable.");
     }
 
-    const {
-      data: { session },
-      error: sessionError
-    } = await window.supabase.auth.getSession();
+    const { data, error } = await client.auth.getSession();
 
-    if (sessionError || !session?.access_token) {
+    if (error) throw error;
+
+    const token = data.session?.access_token;
+
+    if (!token) {
       throw new Error("Administrator session unavailable. Please sign in again.");
     }
 
@@ -1491,7 +1495,7 @@ async function loadTLTVIncidents() {
       {
         method: "GET",
         headers: {
-          "Authorization": "Bearer " + session.access_token,
+          "Authorization": "Bearer " + token,
           "Accept": "application/json"
         },
         cache: "no-store"
@@ -1515,13 +1519,8 @@ async function loadTLTVIncidents() {
     }
 
     container.innerHTML = result.incidents.map(incident => {
-      const severity = String(
-        incident.severity || "warning"
-      ).toLowerCase();
-
-      const status = String(
-        incident.status || "open"
-      ).toLowerCase();
+      const severity = String(incident.severity || "warning").toLowerCase();
+      const status = String(incident.status || "open").toLowerCase();
 
       const started = incident.started_at
         ? new Date(incident.started_at).toLocaleString()
@@ -1540,6 +1539,37 @@ async function loadTLTVIncidents() {
               ${escapeIncidentText(severity.toUpperCase())}
             </span>
           </div>
+
+          <p>${escapeIncidentText(
+            incident.description || "No additional details."
+          )}</p>
+
+          <div class="incident-meta">
+            <span>${escapeIncidentText(status.toUpperCase())}</span>
+            <span>Started: ${escapeIncidentText(started)}</span>
+          </div>
+
+          ${resolved ? `
+            <div class="incident-meta">
+              <span>Resolved: ${escapeIncidentText(resolved)}</span>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    console.error("Incident Centre error:", error);
+
+    container.innerHTML = `
+      <div class="incident-empty">
+        <strong>INCIDENT DATA UNAVAILABLE</strong>
+        <p>${escapeIncidentText(error.message || "Unable to retrieve incident records.")}</p>
+      </div>
+    `;
+  }
+}
+
 
           <p>${escapeIncidentText(
             incident.description || "No additional details."
