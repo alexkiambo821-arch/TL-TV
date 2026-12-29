@@ -5,6 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080e1a">
+  <meta name="description" content="TL TV Digital Administration">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TL TV Admin">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>TL TV Digital | Admin Control</title>
 
 <style>
@@ -429,6 +437,22 @@ h1 { font-size:25px; margin:0 0 7px; }
   .settings-content { padding:13px; }
   .settings-accordion summary { padding:14px; }
 }
+  .install-app-btn {
+  display: none;
+  padding: 11px 15px;
+  border: 1px solid #26354b;
+  border-radius: 8px;
+  background: #16243a;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.install-app-btn.visible {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 </style>
 </head>
 
@@ -474,6 +498,9 @@ h1 { font-size:25px; margin:0 0 7px; }
     <h1>Control Centre</h1>
     <div class="muted">Welcome to TL TV Digital administration.</div>
   </div>
+  <button id="install-app-btn" class="install-app-btn" type="button">
+  ⬇ INSTALL ADMIN APP
+</button>
   <div class="status">● SYSTEM ONLINE</div>
 </header>
 
@@ -1326,7 +1353,55 @@ window.addEventListener("tltv-admin-ready", () => {
   setInterval(loadSystemActivity, 30000);
 
 });
+/* TL TV ADMIN APP INSTALLATION */
 
+let deferredInstallPrompt = null;
+
+const installAppButton = document.getElementById("install-app-btn");
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+
+  deferredInstallPrompt = event;
+
+  if (installAppButton) {
+    installAppButton.classList.add("visible");
+  }
+});
+
+if (installAppButton) {
+  installAppButton.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+
+    deferredInstallPrompt.prompt();
+
+    await deferredInstallPrompt.userChoice;
+
+    deferredInstallPrompt = null;
+
+    installAppButton.classList.remove("visible");
+  });
+}
+
+window.addEventListener("appinstalled", () => {
+  if (installAppButton) {
+    installAppButton.classList.remove("visible");
+  }
+
+  deferredInstallPrompt = null;
+});
+
+/* REGISTER SERVICE WORKER */
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js", {
+      scope: "./"
+    }).catch(error => {
+      console.error("PWA registration failed:", error);
+    });
+  });
+}
 </script>
 
 <script src="auth-guard.js"></script>
