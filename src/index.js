@@ -102,6 +102,7 @@ const GITHUB_OWNER = "alexkiambo821-arch";
 const GITHUB_REPO = "TL-TV";
 const GITHUB_BRANCH = "main";
 const PROGRAMME_FOLDER = "programmes";
+const NEWS_FOLDER = "news";
 
 const ALLOWED_ROLES = [
   "super_admin",
@@ -179,7 +180,6 @@ async function verifyAdmin(request, env) {
 
   const baseUrl = env.SUPABASE_URL.trim().replace(/\/+$/, "");
 
-  // Verify the Supabase access token.
   const authResponse = await fetch(
     baseUrl + "/auth/v1/user",
     {
@@ -208,7 +208,6 @@ async function verifyAdmin(request, env) {
     throw error;
   }
 
-  // Check the user's TL TV administrator role.
   const roleUrl = new URL(
     baseUrl + "/rest/v1/tltv_admin_roles"
   );
@@ -462,7 +461,6 @@ function updateProgrammeMarkdown(original, updates) {
 
     lines[index] = replacement;
 
-    // Remove old multiline value belonging to this field.
     let next = index + 1;
 
     while (
@@ -627,7 +625,6 @@ async function handleProgrammes(request, env, pathname, cors) {
 
   const method = request.method;
 
-  // GET ALL PROGRAMMES
   if (pathname === "/api/programmes" && method === "GET") {
     return jsonResponse(
       await getAllProgrammes(env),
@@ -636,7 +633,6 @@ async function handleProgrammes(request, env, pathname, cors) {
     );
   }
 
-  // ADD PROGRAMME
   if (pathname === "/api/programmes" && method === "POST") {
     const input = validateProgramme(await request.json());
     const slug = createSlug(input.title);
@@ -670,8 +666,8 @@ async function handleProgrammes(request, env, pathname, cors) {
       message: "Programme created successfully.",
       slug
     }, 201, cors);
+  }
 
- }
   if (pathname === "/api/programmes") {
     return jsonResponse(
       { error: "Method not allowed." },
@@ -680,7 +676,6 @@ async function handleProgrammes(request, env, pathname, cors) {
     );
   }
 
-  // INDIVIDUAL PROGRAMME
   const match = pathname.match(
     /^\/api\/programmes\/([a-z0-9-]+)$/
   );
@@ -705,7 +700,6 @@ async function handleProgrammes(request, env, pathname, cors) {
 
   const existing = await getProgrammeFile(slug, env);
 
-  // GET ONE PROGRAMME
   if (method === "GET") {
     return jsonResponse(
       parseProgrammeMarkdown(existing.content, slug),
@@ -714,7 +708,6 @@ async function handleProgrammes(request, env, pathname, cors) {
     );
   }
 
-  // UPDATE PROGRAMME
   if (method === "PUT") {
     const input = validateProgramme(await request.json());
 
@@ -737,7 +730,6 @@ async function handleProgrammes(request, env, pathname, cors) {
     }, 200, cors);
   }
 
-  // ACTIVATE / DEACTIVATE
   if (method === "PATCH") {
     const input = await request.json();
 
@@ -769,7 +761,6 @@ async function handleProgrammes(request, env, pathname, cors) {
     }, 200, cors);
   }
 
-  // DELETE PROGRAMME
   if (method === "DELETE") {
     await githubRequest(
       "/contents" + programmePath(slug),
@@ -797,11 +788,10 @@ async function handleProgrammes(request, env, pathname, cors) {
     { ...cors, "Allow": "GET, PUT, PATCH, DELETE" }
   );
 }
+
 // ==========================================
 // TL TV NEWS MANAGEMENT API
 // ==========================================
-
-const NEWS_FOLDER = "news";
 
 function newsPath(slug) {
   if (!validateSlug(slug)) {
@@ -906,10 +896,7 @@ function validateNews(data) {
 
   const date = String(data.date || "").trim();
 
-  if (
-    date &&
-    !/^\d{4}-\d{2}-\d{2}$/.test(date)
-  ) {
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new Error("Publication date must use YYYY-MM-DD.");
   }
 
@@ -1022,12 +1009,10 @@ async function handleNews(request, env, pathname, cors) {
 
   const method = request.method;
 
-  // GET ALL NEWS
   if (pathname === "/api/news" && method === "GET") {
     return jsonResponse(await getAllNews(env), 200, cors);
   }
 
-  // CREATE NEWS
   if (pathname === "/api/news" && method === "POST") {
     const input = validateNews(await request.json());
     const slug = createSlug(input.title);
@@ -1073,7 +1058,6 @@ async function handleNews(request, env, pathname, cors) {
     );
   }
 
-  // INDIVIDUAL NEWS ARTICLE
   const match = pathname.match(
     /^\/api\/news\/([a-z0-9-]+)$/
   );
@@ -1098,7 +1082,6 @@ async function handleNews(request, env, pathname, cors) {
 
   const existing = await getNewsFile(slug, env);
 
-  // GET ONE ARTICLE
   if (method === "GET") {
     return jsonResponse(
       parseNewsMarkdown(existing.content, slug),
@@ -1107,7 +1090,6 @@ async function handleNews(request, env, pathname, cors) {
     );
   }
 
-  // UPDATE ARTICLE
   if (method === "PUT") {
     const input = validateNews(await request.json());
 
@@ -1125,7 +1107,6 @@ async function handleNews(request, env, pathname, cors) {
     }, 200, cors);
   }
 
-  // DELETE ARTICLE
   if (method === "DELETE") {
     await githubRequest(
       "/contents" + newsPath(slug),
@@ -1153,6 +1134,7 @@ async function handleNews(request, env, pathname, cors) {
     { ...cors, "Allow": "GET, PUT, DELETE" }
   );
 }
+
 // ==========================================
 // TL TV DIGITAL - ADMINISTRATOR MANAGEMENT
 // ==========================================
@@ -1181,13 +1163,13 @@ async function adminSupabaseRequest(env, path, options = {}) {
     }
   });
 
-  const text = await response.text();
+  const responseText = await response.text();
   let data = {};
 
   try {
-    data = text ? JSON.parse(text) : {};
+    data = responseText ? JSON.parse(responseText) : {};
   } catch {
-    data = { message: text };
+    data = { message: responseText };
   }
 
   if (!response.ok) {
@@ -1203,6 +1185,131 @@ async function adminSupabaseRequest(env, path, options = {}) {
   return data;
 }
 
+// ==========================================
+// TL TV AUTOMATIC BROADCAST INCIDENT SYSTEM
+// ==========================================
+
+async function recordBroadcastIncident(
+  env,
+  previousBroadcast,
+  nextBroadcast
+) {
+  try {
+    const incidentType = "broadcast_offline";
+
+    // When broadcast returns LIVE, resolve any open incident.
+    if (nextBroadcast.live === true) {
+      const openIncidents = await adminSupabaseRequest(
+        env,
+        "/rest/v1/tltv_incidents" +
+          "?incident_type=eq." + incidentType +
+          "&status=eq.open" +
+          "&select=id,started_at" +
+          "&order=started_at.desc" +
+          "&limit=1"
+      );
+
+      const existingIncident = Array.isArray(openIncidents)
+        ? openIncidents[0]
+        : null;
+
+      if (existingIncident) {
+        await adminSupabaseRequest(
+          env,
+          "/rest/v1/tltv_incidents?id=eq." +
+            encodeURIComponent(existingIncident.id) +
+            "&status=eq.open",
+          {
+            method: "PATCH",
+            headers: {
+              "Prefer": "return=representation"
+            },
+            body: JSON.stringify({
+              status: "resolved",
+              resolved_at: new Date().toISOString()
+            })
+          }
+        );
+
+        console.log(
+          "TL TV INCIDENT RESOLVED: Broadcast is LIVE again."
+        );
+      }
+
+      return;
+    }
+
+    // Only create an incident when the previous known state was LIVE.
+    if (
+      previousBroadcast?.live !== true ||
+      nextBroadcast.live !== false
+    ) {
+      return;
+    }
+
+    // Check whether an open incident already exists.
+    const openIncidents = await adminSupabaseRequest(
+      env,
+      "/rest/v1/tltv_incidents" +
+        "?incident_type=eq." + incidentType +
+        "&status=eq.open" +
+        "&select=id,started_at" +
+        "&order=started_at.desc" +
+        "&limit=1"
+    );
+
+    const existingIncident = Array.isArray(openIncidents)
+      ? openIncidents[0]
+      : null;
+
+    if (existingIncident) {
+      console.log(
+        "TL TV INCIDENT: An open broadcast incident already exists."
+      );
+
+      return;
+    }
+
+    // Create a new critical broadcast incident.
+    await adminSupabaseRequest(
+      env,
+      "/rest/v1/tltv_incidents",
+      {
+        method: "POST",
+        headers: {
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify({
+          incident_type: incidentType,
+          severity: "critical",
+          title: "TL TV Broadcast Went Offline",
+          description:
+            "Facebook reported that the TL TV live broadcast stopped. " +
+            "The broadcast was previously confirmed as LIVE. " +
+            "Video ID: " + (nextBroadcast.videoId || "Unknown"),
+          status: "open",
+          started_at: new Date().toISOString()
+        })
+      }
+    );
+
+    console.log(
+      "TL TV INCIDENT CREATED: Broadcast went offline."
+    );
+
+  } catch (error) {
+    // Incident recording must never break the Meta webhook.
+    console.error(
+      "TL TV automatic incident recording failed:",
+      error
+    );
+  }
+}
+
+// ==========================================
+// TL TV SUPER ADMINISTRATOR MANAGEMENT
+// ==========================================
+
 async function verifySuperAdmin(request, env) {
   const user = await verifyAdmin(request, env);
 
@@ -1213,7 +1320,10 @@ async function verifySuperAdmin(request, env) {
       "&select=user_id,role"
   );
 
-  if (!Array.isArray(rows) || !rows.some(row => row.role === "super_admin")) {
+  if (
+    !Array.isArray(rows) ||
+    !rows.some(row => row.role === "super_admin")
+  ) {
     const error = new Error("Super administrator permission is required.");
     error.status = 403;
     throw error;
@@ -1243,7 +1353,6 @@ async function handleAdminUsers(request, env, pathname, cors) {
 
   const method = request.method;
 
-  // GET: List administrators
   if (pathname === "/api/admin/users" && method === "GET") {
     const [roles, users] = await Promise.all([
       getAdminRoleRows(env),
@@ -1278,18 +1387,25 @@ async function handleAdminUsers(request, env, pathname, cors) {
     );
   }
 
-  // POST: Invite administrator
   if (pathname === "/api/admin/users/invite" && method === "POST") {
     const body = await request.json();
     const email = String(body.email || "").trim().toLowerCase();
     const role = String(body.role || "");
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return jsonResponse({ error: "Enter a valid email address." }, 400, cors);
+      return jsonResponse(
+        { error: "Enter a valid email address." },
+        400,
+        cors
+      );
     }
 
     if (!ADMIN_MANAGEMENT_ROLES.includes(role)) {
-      return jsonResponse({ error: "Invalid administrator role." }, 400, cors);
+      return jsonResponse(
+        { error: "Invalid administrator role." },
+        400,
+        cors
+      );
     }
 
     const redirectTo =
@@ -1312,7 +1428,9 @@ async function handleAdminUsers(request, env, pathname, cors) {
     const invitedUserId = invited.id || invited.user?.id;
 
     if (!invitedUserId) {
-      throw new Error("Invitation was sent, but Supabase did not return the new user ID.");
+      throw new Error(
+        "Invitation was sent, but Supabase did not return the new user ID."
+      );
     }
 
     await adminSupabaseRequest(
@@ -1336,7 +1454,6 @@ async function handleAdminUsers(request, env, pathname, cors) {
     }, 200, cors);
   }
 
-  // PATCH / DELETE: Update or revoke administrator
   const match = pathname.match(
     /^\/api\/admin\/users\/([0-9a-f-]{36})$/i
   );
@@ -1352,7 +1469,11 @@ async function handleAdminUsers(request, env, pathname, cors) {
     );
 
     if (!targetRows.length) {
-      return jsonResponse({ error: "Administrator not found." }, 404, cors);
+      return jsonResponse(
+        { error: "Administrator not found." },
+        404,
+        cors
+      );
     }
 
     const targetRole = targetRows[0].role;
@@ -1368,7 +1489,11 @@ async function handleAdminUsers(request, env, pathname, cors) {
       const newRole = String(body.role || "");
 
       if (!ADMIN_MANAGEMENT_ROLES.includes(newRole)) {
-        return jsonResponse({ error: "Invalid administrator role." }, 400, cors);
+        return jsonResponse(
+          { error: "Invalid administrator role." },
+          400,
+          cors
+        );
       }
 
       await adminSupabaseRequest(
@@ -1410,7 +1535,11 @@ async function handleAdminUsers(request, env, pathname, cors) {
     }
   }
 
-  return jsonResponse({ error: "Administrator endpoint not found." }, 404, cors);
+  return jsonResponse(
+    { error: "Administrator endpoint not found." },
+    404,
+    cors
+  );
 }
 
 // ==========================================
@@ -1450,453 +1579,6 @@ async function handleAdminIncidents(request, env, pathname, cors) {
     incidents
   }, 200, cors);
 }
-
- // MAIN CLOUDFLARE WORKER
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const pathname = url.pathname;
-    const cors = getCorsHeaders(request);
-
-    try {
-      // API PREFLIGHT
-      if (
-        pathname.startsWith("/api/") &&
-        request.method === "OPTIONS"
-      ) {
-        return new Response(null, {
-          status: 204,
-          headers: cors
-        });
-      }
-
-      // PUBLIC PROGRAMMES AND NEWS
-      if (
-        pathname === "/api/public/programmes" ||
-        pathname === "/api/public/news"
-      ) {
-        if (request.method !== "GET") {
-          return jsonResponse(
-            { error: "Method not allowed." },
-            405,
-            { ...cors, "Allow": "GET" }
-          );
-        }
-
-        if (pathname === "/api/public/programmes") {
-          const programmes = await getAllProgrammes(env);
-
-          const published = programmes
-            .filter(programme => programme.is_active === true)
-            .map(programme => ({
-              slug: programme.slug,
-              title: programme.title,
-              day: programme.day,
-              start_time: programme.start_time,
-              end_time: programme.end_time,
-              hosts: programme.hosts,
-              description: programme.description
-            }));
-
-          return jsonResponse({
-            success: true,
-            count: published.length,
-            programmes: published
-          }, 200, cors);
-        }
-
-        const articles = await getAllNews(env);
-
-        const publishedNews = articles.map(article => ({
-          slug: article.slug,
-          title: article.title,
-          category: article.category,
-          date: article.date,
-          image: article.image,
-          summary: article.summary
-        }));
-
-        return jsonResponse({
-          success: true,
-          count: publishedNews.length,
-          news: publishedNews
-        }, 200, cors);
-      }
-
-      // EMERGENCY BROADCAST ADMIN API
-      if (pathname === "/api/admin/emergency-broadcast") {
-        try {
-          return await handleEmergencyBroadcast(
-            request,
-            env,
-            cors
-          );
-        } catch (error) {
-          console.error("Emergency Broadcast API error:", error);
-
-          return jsonResponse(
-            { error: error.message || "Emergency Broadcast operation failed." },
-            error.status || 500,
-            cors
-          );
-        }
-      }
-
-// INCIDENT CENTRE API
-if (pathname === "/api/admin/incidents") {
-  try {
-    return await handleAdminIncidents(
-      request,
-      env,
-      pathname,
-      cors
-    );
-  } catch (error) {
-    console.error("Incident Centre API error:", error);
-
-    return jsonResponse(
-      {
-        error: error.message || "Unable to load incidents."
-      },
-      error.status || 500,
-      cors
-    );
-  }
-}
-
-      // ADMINISTRATOR MANAGEMENT
-      if (
-        pathname === "/api/admin/users" ||
-        pathname.startsWith("/api/admin/users/")
-      ) {
-        return await handleAdminUsers(
-          request,
-          env,
-          pathname,
-          cors
-        );
-      }
-
-      // NEWS MANAGEMENT API
-      if (
-        pathname === "/api/news" ||
-        pathname.startsWith("/api/news/")
-      ) {
-        return await handleNews(
-          request,
-          env,
-          pathname,
-          cors
-        );
-      }
-
-      // FACEBOOK DATA DELETION STATUS
-      if (pathname === "/api/data-deletion-status") {
-        if (request.method !== "GET") {
-          return jsonResponse(
-            { error: "Method not allowed." },
-            405,
-            cors
-          );
-        }
-
-        if (!env.LIVE_STATUS) {
-          return jsonResponse(
-            { error: "LIVE_STATUS KV binding is missing." },
-            500,
-            cors
-          );
-        }
-
-        const code = url.searchParams.get("code");
-
-        if (!code || !/^[A-F0-9]{32}$/.test(code)) {
-          return jsonResponse(
-            { error: "Invalid confirmation code." },
-            400,
-            cors
-          );
-        }
-
-        const saved = await env.LIVE_STATUS.get(
-          "deletion:" + code
-        );
-
-        if (!saved) {
-          return jsonResponse(
-            { error: "Request not found." },
-            404,
-            cors
-          );
-        }
-
-        return jsonResponse(JSON.parse(saved), 200, cors);
-      }
-
-      // FACEBOOK DATA DELETION CALLBACK
-      if (pathname === "/api/data-deletion") {
-        if (request.method !== "POST") {
-          return jsonResponse(
-            { error: "Method not allowed. Use POST." },
-            405,
-            { ...cors, "Allow": "POST" }
-          );
-        }
-
-        if (!env.LIVE_STATUS) {
-          return jsonResponse(
-            { error: "LIVE_STATUS KV binding is missing." },
-            500,
-            cors
-          );
-        }
-
-        let form;
-
-        try {
-          form = await request.formData();
-        } catch {
-          return jsonResponse(
-            { error: "Invalid request format." },
-            400,
-            cors
-          );
-        }
-
-        const signedRequest = form.get("signed_request");
-
-        const payload = await verifyDeletionRequest(
-          signedRequest,
-          env.META_APP_SECRET
-        );
-
-        if (!payload) {
-          return jsonResponse(
-            { error: "Invalid signed request." },
-            400,
-            cors
-          );
-        }
-
-        const code = crypto.randomUUID()
-          .replace(/-/g, "")
-          .toUpperCase();
-
-        await env.LIVE_STATUS.put(
-          "deletion:" + code,
-          JSON.stringify({
-            status: "completed",
-            message: "No Facebook user profile data is stored by this Worker.",
-            confirmation_code: code,
-            completed_at: new Date().toISOString()
-          }),
-          { expirationTtl: 7776000 }
-        );
-
-        return jsonResponse({
-          url: url.origin +
-            "/api/data-deletion-status?code=" + code,
-          confirmation_code: code
-        }, 200, cors);
-      }
-
-      // PUBLIC FACEBOOK LIVE STATUS
-      if (pathname === "/api/live-status") {
-        if (request.method !== "GET") {
-          return jsonResponse(
-            { error: "Method not allowed." },
-            405,
-            cors
-          );
-        }
-
-        if (!env.LIVE_STATUS) {
-          return jsonResponse(
-            { error: "LIVE_STATUS KV binding is missing." },
-            500,
-            cors
-          );
-        }
-
-      
-        const [savedBroadcast, savedEmergency] = await Promise.all([
-          env.LIVE_STATUS.get("broadcast"),
-          env.LIVE_STATUS.get("emergency")
-        ]);
-
-        let broadcast = {
-          live: false,
-          status: "OFF_AIR",
-          videoId: null
-        };
-
-        let emergency = { ...DEFAULT_EMERGENCY };
-
-        if (savedBroadcast) {
-          broadcast = JSON.parse(savedBroadcast);
-        }
-
-        if (savedEmergency) {
-          emergency = {
-            ...DEFAULT_EMERGENCY,
-            ...JSON.parse(savedEmergency)
-          };
-        }
-
-              return jsonResponse({
-          ...broadcast,
-          emergency
-        }, 200, cors);
-      }
-
-      // META WEBHOOK VERIFICATION
-      if (
-        pathname === "/api/meta-webhook" &&
-        request.method === "GET"
-      ) {
-        const mode = url.searchParams.get("hub.mode");
-        const token = url.searchParams.get("hub.verify_token");
-        const challenge = url.searchParams.get("hub.challenge");
-
-        if (
-          mode === "subscribe" &&
-          token === env.WEBHOOK_VERIFY_TOKEN &&
-          challenge
-        ) {
-          return new Response(challenge, {
-            status: 200,
-            headers: {
-              "Content-Type": "text/plain",
-              ...cors
-            }
-          });
-        }
-
-        return new Response("Verification failed", {
-          status: 403,
-          headers: cors
-        });
-      }
-
-      // META WEBHOOK EVENTS
-      if (
-        pathname === "/api/meta-webhook" &&
-        request.method === "POST"
-      ) {
-        if (!env.LIVE_STATUS) {
-          return new Response("LIVE_STATUS KV binding is missing", {
-            status: 500,
-            headers: cors
-          });
-        }
-
-        const body = await request.text();
-
-        const valid = await verifySignature(
-          body,
-          request.headers.get("x-hub-signature-256"),
-          env.META_APP_SECRET
-        );
-
-        if (!valid) {
-          return new Response("Invalid signature", {
-            status: 401,
-            headers: cors
-          });
-        }
-
-        let payload;
-
-        try {
-          payload = JSON.parse(body);
-        } catch {
-          return new Response("Invalid JSON", {
-            status: 400,
-            headers: cors
-          });
-        }
-
-        if (payload.object === "page") {
-          for (const entry of payload.entry || []) {
-            for (const change of entry.changes || []) {
-              if (change.field !== "live_videos") continue;
-
-              const video = change.value || {};
-              const status = String(
-                video.status || ""
-              ).toUpperCase();
-
-              const live = status === "LIVE_NOW";
-
-              await env.LIVE_STATUS.put(
-                "broadcast",
-                JSON.stringify({
-                  live,
-                  status: live ? "LIVE" : "OFF_AIR",
-                  videoId: video.id || null,
-                  updatedAt: new Date().toISOString()
-                })
-              );
-            }
-          }
-        }
-
-        return new Response("EVENT_RECEIVED", {
-          status: 200,
-          headers: cors
-        });
-      }
-
-      // PROGRAMME MANAGEMENT API
-      if (
-        pathname === "/api/programmes" ||
-        pathname.startsWith("/api/programmes/")
-      ) {
-        try {
-          return await handleProgrammes(
-            request,
-            env,
-            pathname,
-            cors
-          );
-        } catch (error) {
-          console.error("Programme API error:", error);
-
-          const status = error.status || 500;
-
-          return jsonResponse(
-            {
-              error: status === 500 && !error.status
-                ? "Programme operation failed: " + error.message
-                : error.message
-            },
-            status,
-            cors
-          );
-        }
-      }
-
-      // WEBSITE FILES
-      if (env.ASSETS) {
-        return env.ASSETS.fetch(request);
-      }
-
-      return new Response("TL TV Live Worker is running", {
-        status: 200,
-        headers: cors
-      });
-
-    } catch (error) {
-      console.error("Worker error:", error);
-
-      return jsonResponse(
-        { error: error.message || "Internal Worker error." },
-        error.status || 500,
-        cors
-      );
-    }
-  }
-};
 
 // ==========================================
 // TL TV EMERGENCY BROADCAST SYSTEM
@@ -2073,3 +1755,528 @@ async function handleEmergencyBroadcast(request, env, cors) {
     emergency
   }, 200, cors);
 }
+
+// ==========================================
+// MAIN CLOUDFLARE WORKER
+// ==========================================
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const pathname = url.pathname;
+    const cors = getCorsHeaders(request);
+
+    try {
+      // API PREFLIGHT
+      if (
+        pathname.startsWith("/api/") &&
+        request.method === "OPTIONS"
+      ) {
+        return new Response(null, {
+          status: 204,
+          headers: cors
+        });
+      }
+
+      // PUBLIC PROGRAMMES AND NEWS
+      if (
+        pathname === "/api/public/programmes" ||
+        pathname === "/api/public/news"
+      ) {
+        if (request.method !== "GET") {
+          return jsonResponse(
+            { error: "Method not allowed." },
+            405,
+            { ...cors, "Allow": "GET" }
+          );
+        }
+
+        if (pathname === "/api/public/programmes") {
+          const programmes = await getAllProgrammes(env);
+
+          const published = programmes
+            .filter(programme => programme.is_active === true)
+            .map(programme => ({
+              slug: programme.slug,
+              title: programme.title,
+              day: programme.day,
+              start_time: programme.start_time,
+              end_time: programme.end_time,
+              hosts: programme.hosts,
+              description: programme.description
+            }));
+
+          return jsonResponse({
+            success: true,
+            count: published.length,
+            programmes: published
+          }, 200, cors);
+        }
+
+        const articles = await getAllNews(env);
+
+        const publishedNews = articles.map(article => ({
+          slug: article.slug,
+          title: article.title,
+          category: article.category,
+          date: article.date,
+          image: article.image,
+          summary: article.summary
+        }));
+
+        return jsonResponse({
+          success: true,
+          count: publishedNews.length,
+          news: publishedNews
+        }, 200, cors);
+      }
+
+      // EMERGENCY BROADCAST ADMIN API
+      if (pathname === "/api/admin/emergency-broadcast") {
+        try {
+          return await handleEmergencyBroadcast(
+            request,
+            env,
+            cors
+          );
+        } catch (error) {
+          console.error("Emergency Broadcast API error:", error);
+
+          return jsonResponse(
+            {
+              error: error.message ||
+                "Emergency Broadcast operation failed."
+            },
+            error.status || 500,
+            cors
+          );
+        }
+      }
+
+      // INCIDENT CENTRE API
+      if (pathname === "/api/admin/incidents") {
+        try {
+          return await handleAdminIncidents(
+            request,
+            env,
+            pathname,
+            cors
+          );
+        } catch (error) {
+          console.error("Incident Centre API error:", error);
+
+          return jsonResponse(
+            {
+              error: error.message || "Unable to load incidents."
+            },
+            error.status || 500,
+            cors
+          );
+        }
+      }
+
+      // ADMINISTRATOR MANAGEMENT
+      if (
+        pathname === "/api/admin/users" ||
+        pathname.startsWith("/api/admin/users/")
+      ) {
+        return await handleAdminUsers(
+          request,
+          env,
+          pathname,
+          cors
+        );
+      }
+
+      // NEWS MANAGEMENT API
+      if (
+        pathname === "/api/news" ||
+        pathname.startsWith("/api/news/")
+      ) {
+        return await handleNews(
+          request,
+          env,
+          pathname,
+          cors
+        );
+      }
+
+      // FACEBOOK DATA DELETION STATUS
+      if (pathname === "/api/data-deletion-status") {
+        if (request.method !== "GET") {
+          return jsonResponse(
+            { error: "Method not allowed." },
+            405,
+            cors
+          );
+        }
+
+        if (!env.LIVE_STATUS) {
+          return jsonResponse(
+            { error: "LIVE_STATUS KV binding is missing." },
+            500,
+            cors
+          );
+        }
+
+        const code = url.searchParams.get("code");
+
+        if (!code || !/^[A-F0-9]{32}$/.test(code)) {
+          return jsonResponse(
+            { error: "Invalid confirmation code." },
+            400,
+            cors
+          );
+        }
+
+        const saved = await env.LIVE_STATUS.get(
+          "deletion:" + code
+        );
+
+        if (!saved) {
+          return jsonResponse(
+            { error: "Request not found." },
+            404,
+            cors
+          );
+        }
+
+        return jsonResponse(JSON.parse(saved), 200, cors);
+      }
+
+      // FACEBOOK DATA DELETION CALLBACK
+      if (pathname === "/api/data-deletion") {
+        if (request.method !== "POST") {
+          return jsonResponse(
+            { error: "Method not allowed. Use POST." },
+            405,
+            { ...cors, "Allow": "POST" }
+          );
+        }
+
+        if (!env.LIVE_STATUS) {
+          return jsonResponse(
+            { error: "LIVE_STATUS KV binding is missing." },
+            500,
+            cors
+          );
+        }
+
+        let form;
+
+        try {
+          form = await request.formData();
+        } catch {
+          return jsonResponse(
+            { error: "Invalid request format." },
+            400,
+            cors
+          );
+        }
+
+        const signedRequest = form.get("signed_request");
+
+        const payload = await verifyDeletionRequest(
+          signedRequest,
+          env.META_APP_SECRET
+        );
+
+        if (!payload) {
+          return jsonResponse(
+            { error: "Invalid signed request." },
+            400,
+            cors
+          );
+        }
+
+        const code = crypto.randomUUID()
+          .replace(/-/g, "")
+          .toUpperCase();
+
+        await env.LIVE_STATUS.put(
+          "deletion:" + code,
+          JSON.stringify({
+            status: "completed",
+            message: "No Facebook user profile data is stored by this Worker.",
+            confirmation_code: code,
+            completed_at: new Date().toISOString()
+          }),
+          { expirationTtl: 7776000 }
+        );
+
+        return jsonResponse({
+          url: url.origin +
+            "/api/data-deletion-status?code=" + code,
+          confirmation_code: code
+        }, 200, cors);
+      }
+
+      // PUBLIC FACEBOOK LIVE STATUS
+      if (pathname === "/api/live-status") {
+        if (request.method !== "GET") {
+          return jsonResponse(
+            { error: "Method not allowed." },
+            405,
+            cors
+          );
+        }
+
+        if (!env.LIVE_STATUS) {
+          return jsonResponse(
+            { error: "LIVE_STATUS KV binding is missing." },
+            500,
+            cors
+          );
+        }
+
+        const [savedBroadcast, savedEmergency] = await Promise.all([
+          env.LIVE_STATUS.get("broadcast"),
+          env.LIVE_STATUS.get("emergency")
+        ]);
+
+        let broadcast = {
+          live: false,
+          status: "OFF_AIR",
+          videoId: null
+        };
+
+        let emergency = { ...DEFAULT_EMERGENCY };
+
+        if (savedBroadcast) {
+          try {
+            broadcast = JSON.parse(savedBroadcast);
+          } catch {
+            console.error("Saved broadcast status is invalid.");
+          }
+        }
+
+        if (savedEmergency) {
+          try {
+            emergency = {
+              ...DEFAULT_EMERGENCY,
+              ...JSON.parse(savedEmergency)
+            };
+          } catch {
+            console.error("Saved emergency status is invalid.");
+          }
+        }
+
+        return jsonResponse({
+          ...broadcast,
+          emergency
+        }, 200, cors);
+      }
+
+      // META WEBHOOK VERIFICATION
+      if (
+        pathname === "/api/meta-webhook" &&
+        request.method === "GET"
+      ) {
+        const mode = url.searchParams.get("hub.mode");
+        const token = url.searchParams.get("hub.verify_token");
+        const challenge = url.searchParams.get("hub.challenge");
+
+        if (
+          mode === "subscribe" &&
+          token === env.WEBHOOK_VERIFY_TOKEN &&
+          challenge
+        ) {
+          return new Response(challenge, {
+            status: 200,
+            headers: {
+              "Content-Type": "text/plain",
+              ...cors
+            }
+          });
+        }
+
+        return new Response("Verification failed", {
+          status: 403,
+          headers: cors
+        });
+      }
+
+      // META WEBHOOK EVENTS AND AUTOMATIC INCIDENT DETECTION
+      if (
+        pathname === "/api/meta-webhook" &&
+        request.method === "POST"
+      ) {
+        if (!env.LIVE_STATUS) {
+          return new Response(
+            "LIVE_STATUS KV binding is missing",
+            {
+              status: 500,
+              headers: cors
+            }
+          );
+        }
+
+        const body = await request.text();
+
+        const valid = await verifySignature(
+          body,
+          request.headers.get("x-hub-signature-256"),
+          env.META_APP_SECRET
+        );
+
+        if (!valid) {
+          return new Response("Invalid signature", {
+            status: 401,
+            headers: cors
+          });
+        }
+
+        let payload;
+
+        try {
+          payload = JSON.parse(body);
+        } catch {
+          return new Response("Invalid JSON", {
+            status: 400,
+            headers: cors
+          });
+        }
+
+        if (payload.object === "page") {
+          for (const entry of payload.entry || []) {
+            for (const change of entry.changes || []) {
+              if (change.field !== "live_videos") continue;
+
+              const video = change.value || {};
+
+              const status = String(
+                video.status || ""
+              ).toUpperCase();
+
+              // Recognised Facebook live status values.
+              const liveStatuses = [
+                "LIVE_NOW"
+              ];
+
+              const offlineStatuses = [
+                "VOD",
+                "LIVE_STOPPED",
+                "LIVE_COMPLETE",
+                "ENDED",
+                "STOPPED",
+                "OFF_AIR"
+              ];
+
+              const isLive = liveStatuses.includes(status);
+              const isOffline = offlineStatuses.includes(status);
+
+              // Ignore unknown statuses instead of falsely
+              // marking a broadcast as offline.
+              if (!isLive && !isOffline) {
+                console.log(
+                  "Ignoring unrecognised Facebook live status:",
+                  status || "EMPTY"
+                );
+                continue;
+              }
+
+              // Read previous broadcast state.
+              const savedPrevious = await env.LIVE_STATUS.get(
+                "broadcast"
+              );
+
+              let previousBroadcast = null;
+
+              if (savedPrevious) {
+                try {
+                  previousBroadcast = JSON.parse(savedPrevious);
+                } catch {
+                  console.error(
+                    "Previous broadcast status could not be parsed."
+                  );
+                }
+              }
+
+              // Build the next broadcast state.
+              const nextBroadcast = {
+                live: isLive,
+                status: isLive ? "LIVE" : "OFF_AIR",
+                videoId: video.id || null,
+                updatedAt: new Date().toISOString()
+              };
+
+              // Create or resolve incident when required.
+              await recordBroadcastIncident(
+                env,
+                previousBroadcast,
+                nextBroadcast
+              );
+
+              // Always update public status, even if incident
+              // recording fails.
+              await env.LIVE_STATUS.put(
+                "broadcast",
+                JSON.stringify(nextBroadcast)
+              );
+
+              console.log(
+                "TL TV broadcast status updated:",
+                nextBroadcast.status,
+                "Video:",
+                nextBroadcast.videoId || "Unknown"
+              );
+            }
+          }
+        }
+
+        return new Response("EVENT_RECEIVED", {
+          status: 200,
+          headers: cors
+        });
+      }
+
+      // PROGRAMME MANAGEMENT API
+      if (
+        pathname === "/api/programmes" ||
+        pathname.startsWith("/api/programmes/")
+      ) {
+        try {
+          return await handleProgrammes(
+            request,
+            env,
+            pathname,
+            cors
+          );
+        } catch (error) {
+          console.error("Programme API error:", error);
+
+          const status = error.status || 500;
+
+          return jsonResponse(
+            {
+              error: status === 500 && !error.status
+                ? "Programme operation failed: " + error.message
+                : error.message
+            },
+            status,
+            cors
+          );
+        }
+      }
+
+      // WEBSITE FILES
+      if (env.ASSETS) {
+        return env.ASSETS.fetch(request);
+      }
+
+      return new Response("TL TV Live Worker is running", {
+        status: 200,
+        headers: cors
+      });
+
+    } catch (error) {
+      console.error("Worker error:", error);
+
+      return jsonResponse(
+        { error: error.message || "Internal Worker error." },
+        error.status || 500,
+        cors
+      );
+    }
+  }
+};
