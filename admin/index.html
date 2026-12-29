@@ -1906,7 +1906,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* AUTHENTICATION READY */
 
+/* AUTHENTICATION READY */
+
 window.addEventListener("tltv-admin-ready", () => {
+
+  console.log("TL TV ADMIN READY EVENT FIRED");
+
+  console.log("Admin connection:", !!window.TLTV_ADMIN?.supabase);
+
+  console.log("Starting dashboard services...");
 
   loadUpcomingProgrammes();
   loadTLTVAnalytics();
