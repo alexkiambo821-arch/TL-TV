@@ -1,14 +1,19 @@
 {
   "id": "/admin/",
-  "name": "TL TV Admin",
+  "name": "TL TV Digital Administration",
   "short_name": "TL Admin",
-  "description": "TL TV Digital Administration and Broadcast Control",
+  "description": "TL TV Digital Broadcast and Administration Control Centre",
   "start_url": "/admin/",
   "scope": "/admin/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#080e1a",
   "theme_color": "#080e1a",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "/app/assets/icon-192.png",
