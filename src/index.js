@@ -1557,29 +1557,95 @@ async function handleAdminIncidents(request, env, pathname, cors) {
     );
   }
 
-  if (request.method !== "GET") {
-    return jsonResponse(
-      { error: "Method not allowed." },
-      405,
-      { ...cors, "Allow": "GET" }
+  if (request.method === "GET") {
+    const incidents = await adminSupabaseRequest(
+      env,
+      "/rest/v1/tltv_incidents" +
+        "?select=id,incident_type,severity,title,description,status,started_at,resolved_at,created_at" +
+        "&order=started_at.desc" +
+        "&limit=25"
     );
+
+    return jsonResponse({
+      success: true,
+      count: incidents.length,
+      incidents
+    }, 200, cors);
   }
 
-  const incidents = await adminSupabaseRequest(
-    env,
-    "/rest/v1/tltv_incidents" +
-      "?select=id,incident_type,severity,title,description,status,started_at,resolved_at,created_at" +
-      "&order=started_at.desc" +
-      "&limit=25"
-  );
+  if (request.method === "POST") {
+    const body = await request.json();
+
+    if (body.action === "test") {
+      const created = await adminSupabaseRequest(
+        env,
+        "/rest/v1/tltv_incidents",
+        {
+          method: "POST",
+          headers: {
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({
+            incident_type: "system_test",
+            severity: "info",
+            title: "TL TV Incident Centre Test",
+            description: "This is a test incident created by an authenticated administrator. It does not indicate that the broadcast has stopped.",
+            status: "open",
+            started_at: new Date().toISOString()
+          })
+        }
+      );
+
+      return jsonResponse({
+        success: true,
+        message: "Test incident created.",
+        incident: Array.isArray(created) ? created[0] : created
+      }, 201, cors);
+    }
+
+    if (body.action === "resolve") {
+      if (!body.id) {
+        return jsonResponse({
+          error: "Incident ID is required."
+        }, 400, cors);
+      }
+
+      const resolved = await adminSupabaseRequest(
+        env,
+        "/rest/v1/tltv_incidents?id=eq." +
+          encodeURIComponent(body.id) +
+          "&status=eq.open",
+        {
+          method: "PATCH",
+          headers: {
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({
+            status: "resolved",
+            resolved_at: new Date().toISOString()
+          })
+        }
+      );
+
+      return jsonResponse({
+        success: true,
+        message: "Incident resolved.",
+        incident: Array.isArray(resolved) ? resolved[0] : resolved
+      }, 200, cors);
+    }
+
+    return jsonResponse({
+      error: "Invalid incident action."
+    }, 400, cors);
+  }
 
   return jsonResponse({
-    success: true,
-    count: incidents.length,
-    incidents
-  }, 200, cors);
+    error: "Method not allowed."
+  }, 405, {
+    ...cors,
+    "Allow": "GET, POST"
+  });
 }
-
 // ==========================================
 // TL TV EMERGENCY BROADCAST SYSTEM
 // ==========================================
