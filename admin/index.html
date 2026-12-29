@@ -763,6 +763,66 @@ h1 { font-size:25px; margin:0 0 7px; }
   align-items: center;
   gap: 8px;
 }
+  
+.incident-item {
+  padding: 16px;
+  margin-bottom: 12px;
+  background: rgba(255,255,255,0.035);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-left: 3px solid #d69b35;
+  border-radius: 10px;
+}
+
+.incident-item-header,
+.incident-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.incident-item p {
+  margin: 10px 0;
+  color: #aab5c5;
+  font-size: 13px;
+}
+
+.incident-meta {
+  color: #8190a5;
+  font-size: 11px;
+}
+
+.incident-severity {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: rgba(214,155,53,0.15);
+  color: #e6b75e;
+}
+
+.incident-severity.critical {
+  background: rgba(220,50,65,0.16);
+  color: #ff6575;
+}
+
+.incident-severity.high {
+  background: rgba(220,100,50,0.16);
+  color: #ff9a65;
+}
+
+.incident-severity.info {
+  background: rgba(60,140,220,0.16);
+  color: #72b7ff;
+}
+
+.incident-empty {
+  padding: 18px;
+  text-align: center;
+  color: #9ba8ba;
+}
+
 </style>
 </head>
 
@@ -1402,22 +1462,153 @@ async function loadTLTVAnalytics() {
 
 /* AUTOMATIC BROADCAST STATUS */
 
+
+// ==========================================
+// TL TV INCIDENT CENTRE
+// ==========================================
+
+async function loadTLTVIncidents() {
+  const container = document.getElementById("master-incidents");
+
+  if (!container) return;
+
+  try {
+    if (!window.supabase?.auth) {
+      throw new Error("Supabase authentication client is unavailable.");
+    }
+
+    const {
+      data: { session },
+      error: sessionError
+    } = await window.supabase.auth.getSession();
+
+    if (sessionError || !session?.access_token) {
+      throw new Error("Administrator session unavailable. Please sign in again.");
+    }
+
+    const response = await fetch(
+      `${window.TLTV_CONFIG.API_BASE_URL}/api/admin/incidents`,
+      {
+        method: "GET",
+        headers: {
+          "Authorization": "Bearer " + session.access_token,
+          "Accept": "application/json"
+        },
+        cache: "no-store"
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Unable to load incidents.");
+    }
+
+    if (!Array.isArray(result.incidents) || result.incidents.length === 0) {
+      container.innerHTML = `
+        <div class="incident-empty">
+          <strong>NO INCIDENTS RECORDED</strong>
+          <p>No monitoring incidents have been recorded yet.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = result.incidents.map(incident => {
+      const severity = String(
+        incident.severity || "warning"
+      ).toLowerCase();
+
+      const status = String(
+        incident.status || "open"
+      ).toLowerCase();
+
+      const started = incident.started_at
+        ? new Date(incident.started_at).toLocaleString()
+        : "Unknown";
+
+      const resolved = incident.resolved_at
+        ? new Date(incident.resolved_at).toLocaleString()
+        : "";
+
+      return `
+        <div class="incident-item">
+          <div class="incident-item-header">
+            <strong>${escapeIncidentText(incident.title || "Untitled incident")}</strong>
+
+            <span class="incident-severity ${escapeIncidentText(severity)}">
+              ${escapeIncidentText(severity.toUpperCase())}
+            </span>
+          </div>
+
+          <p>${escapeIncidentText(
+            incident.description || "No additional details."
+          )}</p>
+
+          <div class="incident-meta">
+            <span>${escapeIncidentText(status.toUpperCase())}</span>
+            <span>Started: ${escapeIncidentText(started)}</span>
+          </div>
+
+          ${resolved ? `
+            <div class="incident-meta">
+              <span>Resolved: ${escapeIncidentText(resolved)}</span>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }).join("");
+
+  } catch (error) {
+    console.error("Incident Centre error:", error);
+
+    container.innerHTML = `
+      <div class="incident-empty">
+        <strong>INCIDENT DATA UNAVAILABLE</strong>
+        <p>${escapeIncidentText(
+          error.message || "Unable to retrieve incident records."
+        )}</p>
+      </div>
+    `;
+  }
+}
+
+// ==========================================
+// INCIDENT TEXT SECURITY
+// ==========================================
+
+function escapeIncidentText(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+// ==========================================
+// TL TV BROADCAST STATUS MONITOR
+// ==========================================
+
 async function loadTLTVBroadcastStatus() {
   try {
     const response = await fetch(
       `${window.TLTV_CONFIG.API_BASE_URL}/api/live-status`,
-      { cache:"no-store" }
+      { cache: "no-store" }
     );
 
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
-setOperationStatus(
-  "ops-worker-status",
-  "online",
-  "RESPONDING",
-  "Cloudflare Worker responded successfully."
-);
+
+    setOperationStatus(
+      "ops-worker-status",
+      "online",
+      "RESPONDING",
+      "Cloudflare Worker responded successfully."
+    );
+
     const data = await response.json();
 
     const isLive =
@@ -1425,54 +1616,62 @@ setOperationStatus(
       String(data.status || "").toUpperCase() === "LIVE";
 
     const status = isLive ? "LIVE" : "OFFLINE";
+
     setOperationStatus(
-  "ops-broadcast-status",
-  isLive ? "online" : "warning",
-  isLive ? "LIVE" : "OFF AIR",
-  isLive
-    ? "The server currently reports an active broadcast."
-    : "The Worker responded, but no active broadcast is currently reported."
-);
+      "ops-broadcast-status",
+      isLive ? "online" : "warning",
+      isLive ? "LIVE" : "OFF AIR",
+      isLive
+        ? "The server currently reports an active broadcast."
+        : "The Worker responded, but no active broadcast is currently reported."
+    );
 
-updateOperationsLastCheck();
+    updateOperationsLastCheck();
+
     const masterIndicator =
-  document.getElementById("master-live-indicator");
+      document.getElementById("master-live-indicator");
 
-const masterLabel =
-  document.getElementById("master-live-label");
+    const masterLabel =
+      document.getElementById("master-live-label");
 
-const masterTitle =
-  document.getElementById("master-screen-title");
+    const masterTitle =
+      document.getElementById("master-screen-title");
 
-const masterDescription =
-  document.getElementById("master-screen-description");
+    const masterDescription =
+      document.getElementById("master-screen-description");
 
-if (masterIndicator) {
-  masterIndicator.className =
-    "master-live " + (isLive ? "" : "offline");
-}
+    if (masterIndicator) {
+      masterIndicator.className =
+        "master-live " + (isLive ? "" : "offline");
+    }
 
-if (masterLabel) {
-  masterLabel.textContent = isLive ? "ON AIR" : "OFF AIR";
-}
+    if (masterLabel) {
+      masterLabel.textContent = isLive ? "ON AIR" : "OFF AIR";
+    }
 
-if (masterTitle) {
-  masterTitle.textContent = isLive
-    ? "TL TV IS ON AIR"
-    : "BROADCAST IS OFFLINE";
-}
+    if (masterTitle) {
+      masterTitle.textContent = isLive
+        ? "TL TV IS ON AIR"
+        : "BROADCAST IS OFFLINE";
+    }
 
-if (masterDescription) {
-  masterDescription.textContent = isLive
-    ? "The server reports an active live broadcast."
-    : "No active live broadcast is currently reported.";
-}
+    if (masterDescription) {
+      masterDescription.textContent = isLive
+        ? "The server reports an active live broadcast."
+        : "No active live broadcast is currently reported.";
+    }
+
     const color = isLive ? "green" : "red";
     const currentTime = new Date().toLocaleTimeString();
 
-    const controlStatus = document.getElementById("broadcast-control-status");
-    const controlConnection = document.getElementById("broadcast-control-connection");
-    const controlUpdated = document.getElementById("broadcast-control-updated");
+    const controlStatus =
+      document.getElementById("broadcast-control-status");
+
+    const controlConnection =
+      document.getElementById("broadcast-control-connection");
+
+    const controlUpdated =
+      document.getElementById("broadcast-control-updated");
 
     if (controlStatus) {
       controlStatus.textContent = status;
@@ -1487,15 +1686,19 @@ if (masterDescription) {
       controlUpdated.textContent = currentTime;
     }
 
-    const overviewStatus = document.getElementById("overview-broadcast");
+    const overviewStatus =
+      document.getElementById("overview-broadcast");
 
     if (overviewStatus) {
       overviewStatus.textContent = status;
       overviewStatus.className = "number " + color;
     }
 
-    const dashboardStatus = document.getElementById("analytics-broadcast");
-    const dashboardTime = document.getElementById("analytics-broadcast-time");
+    const dashboardStatus =
+      document.getElementById("analytics-broadcast");
+
+    const dashboardTime =
+      document.getElementById("analytics-broadcast-time");
 
     if (dashboardStatus) {
       dashboardStatus.textContent = status;
@@ -1508,24 +1711,31 @@ if (masterDescription) {
 
   } catch (error) {
     console.error("Broadcast status error:", error);
-setOperationStatus(
-  "ops-worker-status",
-  "offline",
-  "UNREACHABLE",
-  "Cloudflare Worker could not be reached: " + error.message
-);
 
-setOperationStatus(
-  "ops-broadcast-status",
-  "warning",
-  "UNKNOWN",
-  "Broadcast status cannot be verified because the server check failed."
-);
+    setOperationStatus(
+      "ops-worker-status",
+      "offline",
+      "UNREACHABLE",
+      "Cloudflare Worker could not be reached: " + error.message
+    );
 
-updateOperationsLastCheck();
-    const controlStatus = document.getElementById("broadcast-control-status");
-    const controlConnection = document.getElementById("broadcast-control-connection");
-    const controlUpdated = document.getElementById("broadcast-control-updated");
+    setOperationStatus(
+      "ops-broadcast-status",
+      "warning",
+      "UNKNOWN",
+      "Broadcast status cannot be verified because the server check failed."
+    );
+
+    updateOperationsLastCheck();
+
+    const controlStatus =
+      document.getElementById("broadcast-control-status");
+
+    const controlConnection =
+      document.getElementById("broadcast-control-connection");
+
+    const controlUpdated =
+      document.getElementById("broadcast-control-updated");
 
     if (controlStatus) {
       controlStatus.textContent = "UNKNOWN";
@@ -1540,9 +1750,14 @@ updateOperationsLastCheck();
       controlUpdated.textContent = "Unable to check status";
     }
 
-    const overviewStatus = document.getElementById("overview-broadcast");
-    const dashboardStatus = document.getElementById("analytics-broadcast");
-    const dashboardTime = document.getElementById("analytics-broadcast-time");
+    const overviewStatus =
+      document.getElementById("overview-broadcast");
+
+    const dashboardStatus =
+      document.getElementById("analytics-broadcast");
+
+    const dashboardTime =
+      document.getElementById("analytics-broadcast-time");
 
     if (overviewStatus) {
       overviewStatus.textContent = "UNKNOWN";
@@ -1557,33 +1772,34 @@ updateOperationsLastCheck();
     if (dashboardTime) {
       dashboardTime.textContent = "Connection error";
     }
+
     const masterIndicator =
-  document.getElementById("master-live-indicator");
+      document.getElementById("master-live-indicator");
 
-const masterLabel =
-  document.getElementById("master-live-label");
+    const masterLabel =
+      document.getElementById("master-live-label");
 
-const masterTitle =
-  document.getElementById("master-screen-title");
+    const masterTitle =
+      document.getElementById("master-screen-title");
 
-const masterDescription =
-  document.getElementById("master-screen-description");
+    const masterDescription =
+      document.getElementById("master-screen-description");
 
-if (masterIndicator) {
-  masterIndicator.className = "master-live unknown";
-}
+    if (masterIndicator) {
+      masterIndicator.className = "master-live unknown";
+    }
 
-if (masterLabel) {
-  masterLabel.textContent = "CONNECTION UNKNOWN";
-}
+    if (masterLabel) {
+      masterLabel.textContent = "CONNECTION UNKNOWN";
+    }
 
-if (masterTitle) {
-  masterTitle.textContent = "STATUS UNAVAILABLE";
-}
+    if (masterTitle) {
+      masterTitle.textContent = "STATUS UNAVAILABLE";
+    }
 
-if (masterDescription) {
-  masterDescription.textContent =
-    "Unable to retrieve broadcast status. Check the server connection.";
+    if (masterDescription) {
+      masterDescription.textContent =
+        "Unable to retrieve broadcast status. Check the server connection.";
     }
   }
 }
