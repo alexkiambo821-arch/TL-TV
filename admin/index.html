@@ -577,6 +577,124 @@ h1 { font-size:25px; margin:0 0 7px; }
   border-radius:7px;
 }
 
+/* =================================
+   TECHNICAL OPERATIONS CENTRE
+================================= */
+
+.operations-panel {
+  background: #101b2d;
+  border: 1px solid #26354b;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 22px;
+}
+
+.operations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.operations-header h2 {
+  font-size: 15px;
+  letter-spacing: 1px;
+  margin: 0 0 6px;
+}
+
+.operations-header p {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.refresh-indicator {
+  color: #48dfa7;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.operations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 13px;
+}
+
+.operation-card {
+  background: #0b1423;
+  border: 1px solid #26354b;
+  border-radius: 10px;
+  padding: 17px;
+  min-width: 0;
+}
+
+.operation-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+
+.operation-name {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.operation-status {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: #263044;
+  color: #b5c1d3;
+}
+
+.operation-status.online {
+  background: #123b30;
+  color: #48dfa7;
+}
+
+.operation-status.offline {
+  background: #421c27;
+  color: #ff6476;
+}
+
+.operation-status.warning {
+  background: #3c321b;
+  color: #f2c66d;
+}
+
+.operation-description {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.operations-footer {
+  border-top: 1px solid var(--border);
+  margin-top: 17px;
+  padding-top: 13px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+@media(max-width:650px) {
+  .operations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .operations-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 @media(max-width:750px) {
   .master-grid {
     grid-template-columns:1fr;
@@ -774,6 +892,80 @@ h1 { font-size:25px; margin:0 0 7px; }
     <div class="incident-empty" id="master-incidents">
       No incident monitoring events have been connected yet.
     </div>
+  </div>
+
+</section>
+
+<!-- TECHNICAL OPERATIONS CENTRE -->
+
+<section class="operations-panel">
+
+  <div class="operations-header">
+    <div>
+      <h2>TECHNICAL OPERATIONS</h2>
+      <p>INFRASTRUCTURE · CONNECTIONS · SYSTEM HEALTH</p>
+    </div>
+
+    <div class="refresh-indicator">
+      ● AUTO REFRESH · 15 SECONDS
+    </div>
+  </div>
+
+  <div class="operations-grid">
+
+    <div class="operation-card">
+      <div class="operation-top">
+        <span class="operation-name">CLOUDFLARE WORKER</span>
+        <span class="operation-status warning"
+              id="ops-worker-status">CHECKING</span>
+      </div>
+      <div class="operation-description"
+           id="ops-worker-description">
+        Waiting for server response.
+      </div>
+    </div>
+
+    <div class="operation-card">
+      <div class="operation-top">
+        <span class="operation-name">ANALYTICS API</span>
+        <span class="operation-status warning"
+              id="ops-analytics-status">CHECKING</span>
+      </div>
+      <div class="operation-description"
+           id="ops-analytics-description">
+        Waiting for analytics query.
+      </div>
+    </div>
+
+    <div class="operation-card">
+      <div class="operation-top">
+        <span class="operation-name">BROADCAST CONNECTION</span>
+        <span class="operation-status warning"
+              id="ops-broadcast-status">CHECKING</span>
+      </div>
+      <div class="operation-description"
+           id="ops-broadcast-description">
+        Waiting for the latest broadcast status.
+      </div>
+    </div>
+
+    <div class="operation-card">
+      <div class="operation-top">
+        <span class="operation-name">BROADCAST PC</span>
+        <span class="operation-status warning"
+              id="ops-pc-status">NOT CONNECTED</span>
+      </div>
+      <div class="operation-description"
+           id="ops-pc-description">
+        A computer monitoring agent has not yet been installed.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="operations-footer">
+    <span>TL TV DIGITAL · SYSTEM MONITOR</span>
+    <span id="ops-last-check">Awaiting first check</span>
   </div>
 
 </section>
@@ -1115,7 +1307,32 @@ async function loadSystemActivity() {
     `;
   }
 }
+/* TECHNICAL OPERATIONS STATUS */
 
+function setOperationStatus(id, state, label, description) {
+  const status = document.getElementById(id);
+  const descriptionElement = document.getElementById(
+    id.replace("-status", "-description")
+  );
+
+  if (status) {
+    status.className = "operation-status " + state;
+    status.textContent = label;
+  }
+
+  if (descriptionElement) {
+    descriptionElement.textContent = description;
+  }
+}
+
+function updateOperationsLastCheck() {
+  const element = document.getElementById("ops-last-check");
+
+  if (element) {
+    element.textContent =
+      "Last checked: " + new Date().toLocaleTimeString();
+  }
+}
 /* TL TV DIGITAL ANALYTICS */
 
 async function loadTLTVAnalytics() {
@@ -1134,7 +1351,12 @@ async function loadTLTVAnalytics() {
     if (!data) {
       throw new Error("No analytics data returned.");
     }
-
+setOperationStatus(
+  "ops-analytics-status",
+  "online",
+  "OPERATIONAL",
+  "Supabase analytics query completed successfully."
+);
     const live = Number(data.watching_now ?? 0);
     const visitors = Number(data.total_visitors ?? 0);
     const peak = Number(data.peak_viewers ?? 0);
@@ -1153,9 +1375,15 @@ async function loadTLTVAnalytics() {
     document.getElementById("analytics-updated").textContent =
       new Date().toLocaleTimeString();
 
-  } catch (error) {
-    console.error("TL TV Analytics Error:", error);
-  }
+ } catch (error) {
+  console.error("TL TV Analytics Error:", error);
+
+  setOperationStatus(
+    "ops-analytics-status",
+    "offline",
+    "ERROR",
+    "Analytics query failed: " + error.message
+  );
 }
 
 /* AUTOMATIC BROADCAST STATUS */
@@ -1170,7 +1398,12 @@ async function loadTLTVBroadcastStatus() {
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
-
+setOperationStatus(
+  "ops-worker-status",
+  "online",
+  "RESPONDING",
+  "Cloudflare Worker responded successfully."
+);
     const data = await response.json();
 
     const isLive =
@@ -1178,6 +1411,16 @@ async function loadTLTVBroadcastStatus() {
       String(data.status || "").toUpperCase() === "LIVE";
 
     const status = isLive ? "LIVE" : "OFFLINE";
+    setOperationStatus(
+  "ops-broadcast-status",
+  isLive ? "online" : "warning",
+  isLive ? "LIVE" : "OFF AIR",
+  isLive
+    ? "The server currently reports an active broadcast."
+    : "The Worker responded, but no active broadcast is currently reported."
+);
+
+updateOperationsLastCheck();
     const masterIndicator =
   document.getElementById("master-live-indicator");
 
@@ -1251,7 +1494,21 @@ if (masterDescription) {
 
   } catch (error) {
     console.error("Broadcast status error:", error);
+setOperationStatus(
+  "ops-worker-status",
+  "offline",
+  "UNREACHABLE",
+  "Cloudflare Worker could not be reached: " + error.message
+);
 
+setOperationStatus(
+  "ops-broadcast-status",
+  "warning",
+  "UNKNOWN",
+  "Broadcast status cannot be verified because the server check failed."
+);
+
+updateOperationsLastCheck();
     const controlStatus = document.getElementById("broadcast-control-status");
     const controlConnection = document.getElementById("broadcast-control-connection");
     const controlUpdated = document.getElementById("broadcast-control-updated");
