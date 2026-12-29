@@ -1307,6 +1307,193 @@ async function recordBroadcastIncident(
 }
 
 // ==========================================
+// TL TV BROADCAST PC WATCHDOG
+// ==========================================
+
+const BROADCAST_PC_HEARTBEAT_KEY = "broadcast_pc_heartbeat";
+const BROADCAST_PC_INCIDENT_TYPE = "broadcast_pc_offline";
+
+// Receive a heartbeat from the dedicated broadcasting PC.
+async function handleBroadcastHeartbeat(request, env, cors) {
+  if (request.method !== "POST") {
+    return jsonResponse(
+      { error: "Method not allowed." },
+      405,
+      { ...cors, "Allow": "POST" }
+    );
+  }
+
+  if (!env.LIVE_STATUS) {
+    return jsonResponse(
+      { error: "LIVE_STATUS KV binding is missing." },
+      500,
+      cors
+    );
+  }
+
+  const secret = env.BROADCAST_HEARTBEAT_SECRET;
+
+  if (!secret) {
+    return jsonResponse(
+      { error: "Broadcast watchdog secret is not configured." },
+      500,
+      cors
+    );
+  }
+
+  const authorization = request.headers.get("Authorization") || "";
+
+  if (authorization !== "Bearer " + secret) {
+    return jsonResponse(
+      { error: "Invalid watchdog authentication." },
+      401,
+      cors
+    );
+  }
+
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse(
+      { error: "Invalid JSON heartbeat." },
+      400,
+      cors
+    );
+  }
+
+  if (typeof body.vmixRunning !== "boolean") {
+    return jsonResponse(
+      { error: "A valid vMix running status is required." },
+      400,
+      cors
+    );
+  }
+
+  const heartbeat = {
+    deviceId: "tltv-broadcast-pc",
+    vmixRunning: body.vmixRunning,
+    lastSeen: new Date().toISOString()
+  };
+
+  await env.LIVE_STATUS.put(
+    BROADCAST_PC_HEARTBEAT_KEY,
+    JSON.stringify(heartbeat)
+  );
+
+  return jsonResponse({
+    success: true,
+    message: "Broadcast PC heartbeat received.",
+    heartbeat
+  }, 200, cors);
+}
+
+// Check the broadcasting PC and create or resolve incidents.
+async function checkBroadcastPcWatchdog(env) {
+  if (!env.LIVE_STATUS) {
+    throw new Error("LIVE_STATUS KV binding is missing.");
+  }
+
+  const saved = await env.LIVE_STATUS.get(
+    BROADCAST_PC_HEARTBEAT_KEY
+  );
+
+  // Never create an outage before the PC has been registered.
+  if (!saved) return;
+
+  let heartbeat;
+
+  try {
+    heartbeat = JSON.parse(saved);
+  } catch {
+    throw new Error("Broadcast PC heartbeat data is invalid.");
+  }
+
+  const lastSeen = new Date(heartbeat.lastSeen).getTime();
+
+  if (!Number.isFinite(lastSeen)) {
+    throw new Error("Broadcast PC heartbeat timestamp is invalid.");
+  }
+
+  // Allow three minutes without a heartbeat.
+  const heartbeatExpired =
+    Date.now() - lastSeen > 180000;
+
+  const vmixStopped = heartbeat.vmixRunning !== true;
+
+  const isOffline = heartbeatExpired || vmixStopped;
+
+  const openIncidents = await adminSupabaseRequest(
+    env,
+    "/rest/v1/tltv_incidents" +
+      "?incident_type=eq." + BROADCAST_PC_INCIDENT_TYPE +
+      "&status=eq.open" +
+      "&select=id" +
+      "&order=started_at.desc" +
+      "&limit=1"
+  );
+
+  const existingIncident = Array.isArray(openIncidents)
+    ? openIncidents[0]
+    : null;
+
+  // PC or vMix has failed.
+  if (isOffline) {
+    if (existingIncident) return;
+
+    const reason = heartbeatExpired
+      ? "The broadcasting computer has stopped sending heartbeat signals for more than three minutes."
+      : "The broadcasting computer is online, but the vMix process is not running.";
+
+    await adminSupabaseRequest(
+      env,
+      "/rest/v1/tltv_incidents",
+      {
+        method: "POST",
+        headers: {
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify({
+          incident_type: BROADCAST_PC_INCIDENT_TYPE,
+          severity: "critical",
+          title: "TL TV Broadcasting Computer Offline",
+          description: reason,
+          status: "open",
+          started_at: new Date().toISOString()
+        })
+      }
+    );
+
+    console.log("TL TV BROADCAST PC INCIDENT CREATED:", reason);
+
+    return;
+  }
+
+  // Computer has recovered and vMix is running.
+  if (existingIncident) {
+    await adminSupabaseRequest(
+      env,
+      "/rest/v1/tltv_incidents?id=eq." +
+        encodeURIComponent(existingIncident.id) +
+        "&status=eq.open",
+      {
+        method: "PATCH",
+        headers: {
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify({
+          status: "resolved",
+          resolved_at: new Date().toISOString()
+        })
+      }
+    );
+
+    console.log("TL TV BROADCAST PC INCIDENT RESOLVED.");
+  }
+}
+
+// ==========================================
 // TL TV SUPER ADMINISTRATOR MANAGEMENT
 // ==========================================
 
@@ -1827,6 +2014,14 @@ async function handleEmergencyBroadcast(request, env, cors) {
 // ==========================================
 
 export default {
+  async scheduled(controller, env) {
+    try {
+      await checkBroadcastPcWatchdog(env);
+    } catch (error) {
+      console.error("TL TV watchdog scheduled check failed:", error);
+    }
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     const pathname = url.pathname;
@@ -2076,7 +2271,24 @@ export default {
           confirmation_code: code
         }, 200, cors);
       }
+// BROADCAST PC HEARTBEAT API
+if (pathname === "/api/broadcast/heartbeat") {
+  try {
+    return await handleBroadcastHeartbeat(
+      request,
+      env,
+      cors
+    );
+  } catch (error) {
+    console.error("Broadcast heartbeat error:", error);
 
+    return jsonResponse(
+      { error: error.message || "Heartbeat failed." },
+      error.status || 500,
+      cors
+    );
+  }
+}
       // PUBLIC FACEBOOK LIVE STATUS
       if (pathname === "/api/live-status") {
         if (request.method !== "GET") {
