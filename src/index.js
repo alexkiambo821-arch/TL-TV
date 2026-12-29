@@ -670,7 +670,7 @@ async function handleProgrammes(request, env, pathname, cors) {
       message: "Programme created successfully.",
       slug
     }, 201, cors);
-  }
+
  }
   if (pathname === "/api/programmes") {
     return jsonResponse(
@@ -1413,6 +1413,44 @@ async function handleAdminUsers(request, env, pathname, cors) {
   return jsonResponse({ error: "Administrator endpoint not found." }, 404, cors);
 }
 
+// ==========================================
+// TL TV DIGITAL - INCIDENT CENTRE API
+// ==========================================
+
+async function handleAdminIncidents(request, env, pathname, cors) {
+  await verifyAdmin(request, env);
+
+  if (pathname !== "/api/admin/incidents") {
+    return jsonResponse(
+      { error: "Incident endpoint not found." },
+      404,
+      cors
+    );
+  }
+
+  if (request.method !== "GET") {
+    return jsonResponse(
+      { error: "Method not allowed." },
+      405,
+      { ...cors, "Allow": "GET" }
+    );
+  }
+
+  const incidents = await adminSupabaseRequest(
+    env,
+    "/rest/v1/tltv_incidents" +
+      "?select=id,incident_type,severity,title,description,status,started_at,resolved_at,created_at" +
+      "&order=started_at.desc" +
+      "&limit=25"
+  );
+
+  return jsonResponse({
+    success: true,
+    count: incidents.length,
+    incidents
+  }, 200, cors);
+}
+
  // MAIN CLOUDFLARE WORKER
 export default {
   async fetch(request, env) {
@@ -1503,6 +1541,28 @@ export default {
           );
         }
       }
+
+// INCIDENT CENTRE API
+if (pathname === "/api/admin/incidents") {
+  try {
+    return await handleAdminIncidents(
+      request,
+      env,
+      pathname,
+      cors
+    );
+  } catch (error) {
+    console.error("Incident Centre API error:", error);
+
+    return jsonResponse(
+      {
+        error: error.message || "Unable to load incidents."
+      },
+      error.status || 500,
+      cors
+    );
+  }
+}
 
       // ADMINISTRATOR MANAGEMENT
       if (
@@ -1683,10 +1743,11 @@ export default {
           };
         }
 
-        return jsonResponse({
+              return jsonResponse({
           ...broadcast,
           emergency
         }, 200, cors);
+      }
 
       // META WEBHOOK VERIFICATION
       if (
