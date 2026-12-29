@@ -671,7 +671,7 @@ async function handleProgrammes(request, env, pathname, cors) {
       slug
     }, 201, cors);
   }
-
+ }
   if (pathname === "/api/programmes") {
     return jsonResponse(
       { error: "Method not allowed." },
