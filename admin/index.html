@@ -2206,6 +2206,14 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+  // ==========================================
+// TL TV INCIDENT CENTRE AUTO-REFRESH
+// ==========================================
+
+loadTLTVIncidents();
+
+// Refresh incident records every 15 seconds
+setInterval(loadTLTVIncidents, 15000);
 </script>
 
 <script src="auth-guard.js"></script>
