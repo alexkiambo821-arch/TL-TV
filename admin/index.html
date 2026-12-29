@@ -1335,11 +1335,22 @@ function updateOperationsLastCheck() {
 }
 /* TL TV DIGITAL ANALYTICS */
 
+
+/* TL TV DIGITAL ANALYTICS */
+
 async function loadTLTVAnalytics() {
   const client = window.TLTV_ADMIN?.supabase;
 
   if (!client) {
     console.error("Analytics: administrator connection unavailable.");
+
+    setOperationStatus(
+      "ops-analytics-status",
+      "warning",
+      "WAITING",
+      "Administrator connection is unavailable."
+    );
+
     return;
   }
 
@@ -1351,12 +1362,14 @@ async function loadTLTVAnalytics() {
     if (!data) {
       throw new Error("No analytics data returned.");
     }
-setOperationStatus(
-  "ops-analytics-status",
-  "online",
-  "OPERATIONAL",
-  "Supabase analytics query completed successfully."
-);
+
+    setOperationStatus(
+      "ops-analytics-status",
+      "online",
+      "OPERATIONAL",
+      "Supabase analytics query completed successfully."
+    );
+
     const live = Number(data.watching_now ?? 0);
     const visitors = Number(data.total_visitors ?? 0);
     const peak = Number(data.peak_viewers ?? 0);
@@ -1375,15 +1388,16 @@ setOperationStatus(
     document.getElementById("analytics-updated").textContent =
       new Date().toLocaleTimeString();
 
- } catch (error) {
-  console.error("TL TV Analytics Error:", error);
+  } catch (error) {
+    console.error("TL TV Analytics Error:", error);
 
-  setOperationStatus(
-    "ops-analytics-status",
-    "offline",
-    "ERROR",
-    "Analytics query failed: " + error.message
-  );
+    setOperationStatus(
+      "ops-analytics-status",
+      "offline",
+      "ERROR",
+      "Analytics query failed: " + error.message
+    );
+  }
 }
 
 /* AUTOMATIC BROADCAST STATUS */
