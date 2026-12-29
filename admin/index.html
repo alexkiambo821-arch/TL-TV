@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080e1a">
-  <meta name="description" content="TL TV Digital Administration">
+<meta name="description" content="TL TV Digital Administration">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TL TV Admin">
@@ -13,6 +12,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
 <title>TL TV Digital | Admin Control</title>
 
 <style>
@@ -25,6 +25,7 @@
   --red:#e52b43;
   --blue:#2786e8;
   --border:#26354b;
+  --green:#48dfa7;
 }
 
 * { box-sizing:border-box; }
@@ -91,15 +92,16 @@ body {
 }
 
 h1 { font-size:25px; margin:0 0 7px; }
-
+h2 { font-size:16px; }
 .muted { color:var(--muted); font-size:13px; }
 
 .status {
   background:#123b30;
-  color:#48dfa7;
+  color:var(--green);
   padding:9px 13px;
   border-radius:20px;
   font-size:11px;
+  white-space:nowrap;
 }
 
 .cards {
@@ -125,11 +127,11 @@ h1 { font-size:25px; margin:0 0 7px; }
 
 .red { color:#ff586b; }
 .blue { color:#55a9ff; }
-.green { color:#48dfa7; }
+.green { color:var(--green); }
 
 .section { margin-top:25px; }
 
-.section h2 { font-size:16px; margin-bottom:14px; }
+.section h2 { margin-bottom:14px; }
 
 .grid {
   display:grid;
@@ -209,6 +211,333 @@ h1 { font-size:25px; margin:0 0 7px; }
 
 .menu { display:none; }
 
+.master-control {
+  background:linear-gradient(120deg,#111e32,#101827 65%,#18233a);
+  border:1px solid #30425e;
+  border-radius:14px;
+  padding:23px;
+  margin-bottom:22px;
+}
+
+.master-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:22px;
+}
+
+.master-heading h2 {
+  margin:0 0 6px;
+  font-size:17px;
+  letter-spacing:1px;
+}
+
+.master-heading p {
+  margin:0;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.master-live {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  background:#123b30;
+  color:var(--green);
+  padding:10px 15px;
+  border-radius:7px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.master-live.offline {
+  background:#421c27;
+  color:#ff586b;
+}
+
+.master-live.unknown {
+  background:#3c321b;
+  color:#f2c66d;
+}
+
+.master-live-dot {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:currentColor;
+}
+
+.master-grid {
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  gap:17px;
+}
+
+.master-screen {
+  min-height:220px;
+  background:#050a12;
+  border:1px solid #26354b;
+  border-radius:10px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:25px;
+}
+
+.master-screen-icon {
+  font-size:38px;
+  margin-bottom:12px;
+}
+
+.master-screen h3 {
+  font-size:20px;
+  margin:0 0 8px;
+}
+
+.master-screen p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin:0;
+}
+
+.master-side { display:grid; gap:12px; }
+
+.master-stat {
+  background:#111d30;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:16px;
+}
+
+.master-stat small {
+  color:var(--muted);
+  font-size:11px;
+  display:block;
+  margin-bottom:9px;
+}
+
+.master-stat strong { font-size:17px; }
+
+.master-actions {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:17px;
+}
+
+.master-action {
+  display:block;
+  text-decoration:none;
+  color:var(--text);
+  background:#16243a;
+  border:1px solid #30425e;
+  padding:15px;
+  border-radius:9px;
+  transition:.2s;
+}
+
+.master-action:hover {
+  background:#203653;
+  border-color:var(--blue);
+  transform:translateY(-2px);
+}
+
+.master-action strong {
+  display:block;
+  font-size:12px;
+  margin-bottom:6px;
+}
+
+.master-action span {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.incident-panel {
+  margin-top:20px;
+  background:#111d30;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:17px;
+}
+
+.incident-panel h3 {
+  margin:0 0 12px;
+  font-size:13px;
+}
+
+.incident-empty {
+  padding:18px;
+  text-align:center;
+  color:#9ba8ba;
+  background:#0c1525;
+  border-radius:7px;
+  font-size:12px;
+}
+
+.incident-item {
+  padding:16px;
+  margin-bottom:12px;
+  background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.09);
+  border-left:3px solid #d69b35;
+  border-radius:10px;
+}
+
+.incident-item-header,
+.incident-meta {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.incident-item p {
+  margin:10px 0;
+  color:#aab5c5;
+  font-size:13px;
+}
+
+.incident-meta {
+  color:#8190a5;
+  font-size:11px;
+}
+
+.incident-severity {
+  font-size:10px;
+  font-weight:800;
+  padding:5px 8px;
+  border-radius:5px;
+  background:rgba(214,155,53,.15);
+  color:#e6b75e;
+}
+
+.incident-severity.critical {
+  background:rgba(220,50,65,.16);
+  color:#ff6575;
+}
+
+.incident-severity.high {
+  background:rgba(220,100,50,.16);
+  color:#ff9a65;
+}
+
+.incident-severity.info {
+  background:rgba(60,140,220,.16);
+  color:#72b7ff;
+}
+
+/* TECHNICAL OPERATIONS */
+
+.operations-panel {
+  background:#101b2d;
+  border:1px solid #26354b;
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:22px;
+}
+
+.operations-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.operations-header h2 {
+  font-size:15px;
+  letter-spacing:1px;
+  margin:0 0 6px;
+}
+
+.operations-header p {
+  font-size:11px;
+  color:var(--muted);
+  margin:0;
+}
+
+.refresh-indicator {
+  color:var(--green);
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.operations-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:13px;
+}
+
+.operation-card {
+  background:#0b1423;
+  border:1px solid #26354b;
+  border-radius:10px;
+  padding:17px;
+  min-width:0;
+}
+
+.operation-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:13px;
+}
+
+.operation-name {
+  font-size:12px;
+  font-weight:700;
+}
+
+.operation-status {
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.5px;
+  padding:6px 9px;
+  border-radius:5px;
+  background:#263044;
+  color:#b5c1d3;
+}
+
+.operation-status.online {
+  background:#123b30;
+  color:var(--green);
+}
+
+.operation-status.offline {
+  background:#421c27;
+  color:#ff6476;
+}
+
+.operation-status.warning {
+  background:#3c321b;
+  color:#f2c66d;
+}
+
+.operation-description {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+
+.operations-footer {
+  border-top:1px solid var(--border);
+  margin-top:17px;
+  padding-top:13px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--muted);
+  font-size:10px;
+}
+
 /* BROADCAST SETTINGS */
 
 .broadcast-settings {
@@ -268,7 +597,6 @@ h1 { font-size:25px; margin:0 0 7px; }
 }
 
 .settings-accordion[open] summary:after { content:"−"; }
-
 .settings-accordion summary:hover { background:#172640; }
 
 .accordion-description {
@@ -366,7 +694,10 @@ h1 { font-size:25px; margin:0 0 7px; }
   gap:12px;
 }
 
-.setting-range input { flex:1; accent-color:var(--blue); }
+.setting-range input {
+  flex:1;
+  accent-color:var(--blue);
+}
 
 .setting-range output {
   min-width:45px;
@@ -397,322 +728,38 @@ h1 { font-size:25px; margin:0 0 7px; }
   line-height:1.5;
 }
 
-.settings-message.success { color:#48dfa7; }
+.settings-message.success { color:var(--green); }
 .settings-message.error { color:#ff586b; }
 
-/* =================================
-   TL TV MASTER CONTROL DASHBOARD
-================================= */
-
-.master-control {
-  background:linear-gradient(120deg,#111e32,#101827 65%,#18233a);
-  border:1px solid #30425e;
-  border-radius:14px;
-  padding:23px;
-  margin-bottom:22px;
-}
-
-.master-heading {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  margin-bottom:22px;
-}
-
-.master-heading h2 {
-  margin:0 0 6px;
-  font-size:17px;
-  letter-spacing:1px;
-}
-
-.master-heading p {
-  margin:0;
-  font-size:12px;
-  color:var(--muted);
-}
-
-.master-live {
-  display:flex;
-  align-items:center;
-  gap:9px;
-  background:#123b30;
-  color:#48dfa7;
-  padding:10px 15px;
-  border-radius:7px;
-  font-size:12px;
-  font-weight:800;
-  letter-spacing:1px;
-}
-
-.master-live.offline {
-  background:#421c27;
-  color:#ff586b;
-}
-
-.master-live.unknown {
-  background:#3c321b;
-  color:#f2c66d;
-}
-
-.master-live-dot {
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  background:currentColor;
-}
-
-.master-grid {
-  display:grid;
-  grid-template-columns:1.4fr 1fr;
-  gap:17px;
-}
-
-.master-screen {
-  min-height:220px;
-  background:#050a12;
-  border:1px solid #26354b;
-  border-radius:10px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  text-align:center;
-  padding:25px;
-}
-
-.master-screen-icon {
-  font-size:38px;
-  margin-bottom:12px;
-}
-
-.master-screen h3 {
-  font-size:20px;
-  margin:0 0 8px;
-}
-
-.master-screen p {
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.6;
-  margin:0;
-}
-
-.master-side {
-  display:grid;
-  gap:12px;
-}
-
-.master-stat {
-  background:#111d30;
+.install-app-btn {
+  display:none;
+  padding:11px 15px;
   border:1px solid var(--border);
-  border-radius:9px;
-  padding:16px;
-}
-
-.master-stat small {
-  color:var(--muted);
-  font-size:11px;
-  display:block;
-  margin-bottom:9px;
-}
-
-.master-stat strong {
-  font-size:17px;
-}
-
-.master-actions {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-  margin-top:17px;
-}
-
-.master-action {
-  display:block;
-  text-decoration:none;
-  color:var(--text);
+  border-radius:8px;
   background:#16243a;
-  border:1px solid #30425e;
-  padding:15px;
-  border-radius:9px;
-  transition:.2s;
+  color:white;
+  font-weight:700;
+  cursor:pointer;
 }
 
-.master-action:hover {
-  background:#203653;
-  border-color:var(--blue);
-  transform:translateY(-2px);
-}
-
-.master-action strong {
-  display:block;
-  font-size:12px;
-  margin-bottom:6px;
-}
-
-.master-action span {
-  color:var(--muted);
-  font-size:11px;
-}
-
-.incident-panel {
-  margin-top:20px;
-  background:#111d30;
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:17px;
-}
-
-.incident-panel h3 {
-  margin:0 0 12px;
-  font-size:13px;
-}
-
-.incident-empty {
-  color:var(--muted);
-  font-size:12px;
-  padding:12px;
-  background:#0c1525;
-  border-radius:7px;
-}
-
-/* =================================
-   TECHNICAL OPERATIONS CENTRE
-================================= */
-
-.operations-panel {
-  background: #101b2d;
-  border: 1px solid #26354b;
-  border-radius: 14px;
-  padding: 22px;
-  margin-bottom: 22px;
-}
-
-.operations-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.operations-header h2 {
-  font-size: 15px;
-  letter-spacing: 1px;
-  margin: 0 0 6px;
-}
-
-.operations-header p {
-  font-size: 11px;
-  color: var(--muted);
-  margin: 0;
-}
-
-.refresh-indicator {
-  color: #48dfa7;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.operations-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 13px;
-}
-
-.operation-card {
-  background: #0b1423;
-  border: 1px solid #26354b;
-  border-radius: 10px;
-  padding: 17px;
-  min-width: 0;
-}
-
-.operation-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 13px;
-}
-
-.operation-name {
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.operation-status {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .5px;
-  padding: 6px 9px;
-  border-radius: 5px;
-  background: #263044;
-  color: #b5c1d3;
-}
-
-.operation-status.online {
-  background: #123b30;
-  color: #48dfa7;
-}
-
-.operation-status.offline {
-  background: #421c27;
-  color: #ff6476;
-}
-
-.operation-status.warning {
-  background: #3c321b;
-  color: #f2c66d;
-}
-
-.operation-description {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.operations-footer {
-  border-top: 1px solid var(--border);
-  margin-top: 17px;
-  padding-top: 13px;
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-@media(max-width:650px) {
-  .operations-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .operations-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-@media(max-width:750px) {
-  .master-grid {
-    grid-template-columns:1fr;
-  }
-
-  .master-actions {
-    grid-template-columns:1fr;
-  }
-
-  .master-heading {
-    align-items:flex-start;
-    flex-direction:column;
-  }
+.install-app-btn.visible {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
 }
 
 @media(max-width:950px) {
   .cards { grid-template-columns:repeat(2,1fr); }
   .grid { grid-template-columns:1fr; }
+}
+
+@media(max-width:750px) {
+  .master-grid { grid-template-columns:1fr; }
+  .master-actions { grid-template-columns:1fr; }
+  .master-heading {
+    align-items:flex-start;
+    flex-direction:column;
+  }
 }
 
 @media(max-width:650px) {
@@ -737,7 +784,7 @@ h1 { font-size:25px; margin:0 0 7px; }
     margin-bottom:12px;
   }
 
-  .top { align-items:flex-start; }
+  .top { align-items:flex-start; flex-wrap:wrap; }
   h1 { font-size:20px; }
   .cards { gap:9px; }
   .card { padding:14px; }
@@ -746,83 +793,12 @@ h1 { font-size:25px; margin:0 0 7px; }
   .setting-field.full { grid-column:auto; }
   .settings-content { padding:13px; }
   .settings-accordion summary { padding:14px; }
+  .operations-grid { grid-template-columns:1fr; }
+  .operations-header {
+    align-items:flex-start;
+    flex-direction:column;
+  }
 }
-  .install-app-btn {
-  display: none;
-  padding: 11px 15px;
-  border: 1px solid #26354b;
-  border-radius: 8px;
-  background: #16243a;
-  color: white;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.install-app-btn.visible {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-  
-.incident-item {
-  padding: 16px;
-  margin-bottom: 12px;
-  background: rgba(255,255,255,0.035);
-  border: 1px solid rgba(255,255,255,0.09);
-  border-left: 3px solid #d69b35;
-  border-radius: 10px;
-}
-
-.incident-item-header,
-.incident-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.incident-item p {
-  margin: 10px 0;
-  color: #aab5c5;
-  font-size: 13px;
-}
-
-.incident-meta {
-  color: #8190a5;
-  font-size: 11px;
-}
-
-.incident-severity {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 5px 8px;
-  border-radius: 5px;
-  background: rgba(214,155,53,0.15);
-  color: #e6b75e;
-}
-
-.incident-severity.critical {
-  background: rgba(220,50,65,0.16);
-  color: #ff6575;
-}
-
-.incident-severity.high {
-  background: rgba(220,100,50,0.16);
-  color: #ff9a65;
-}
-
-.incident-severity.info {
-  background: rgba(60,140,220,0.16);
-  color: #72b7ff;
-}
-
-.incident-empty {
-  padding: 18px;
-  text-align: center;
-  color: #9ba8ba;
-}
-
 </style>
 </head>
 
@@ -836,19 +812,18 @@ h1 { font-size:25px; margin:0 0 7px; }
 
   <div class="nav-title">MAIN MENU</div>
 
- 
-<nav class="nav">
-  <a class="active" href="#">▦ Overview</a>
-  <a href="#broadcast">◉ Live Broadcast</a>
-  <a href="broadcast.html">◉ Broadcast Control</a>
-  <a href="programmes.html">▣ Programmes</a>
-  <a href="news.html">▤ News Management</a>
-  <a href="activity.html">◉ System Activity</a>
-  <a href="library.html">▣ Video Library</a>
-  <a href="#staff">♙ Presenters & Staff</a>
-  <a href="#analytics">▥ Viewer Analytics</a>
-  <a href="#chat">▧ Live Chat</a>
-</nav>
+  <nav class="nav">
+    <a class="active" href="#">▦ Overview</a>
+    <a href="#broadcast">◉ Live Broadcast</a>
+    <a href="broadcast.html">◉ Broadcast Control</a>
+    <a href="programmes.html">▣ Programmes</a>
+    <a href="news.html">▤ News Management</a>
+    <a href="activity.html">◉ System Activity</a>
+    <a href="library.html">▣ Video Library</a>
+    <a href="#staff">♙ Presenters & Staff</a>
+    <a href="#analytics">▥ Viewer Analytics</a>
+    <a href="#chat">▧ Live Chat</a>
+  </nav>
 
   <div class="nav-title">SYSTEM</div>
 
@@ -863,22 +838,21 @@ h1 { font-size:25px; margin:0 0 7px; }
 
 <header class="top">
   <div>
-    <button class="menu" onclick="toggleMenu()">☰</button>
+    <button class="menu" type="button" onclick="toggleMenu()">☰</button>
     <h1>Control Centre</h1>
     <div class="muted">Welcome to TL TV Digital administration.</div>
   </div>
+
   <button id="install-app-btn" class="install-app-btn" type="button">
-  ⬇ INSTALL ADMIN APP
-</button>
+    ⬇ INSTALL ADMIN APP
+  </button>
+
   <div class="status">● SYSTEM ONLINE</div>
 </header>
 
-<!-- OVERVIEW -->
+<!-- MASTER CONTROL -->
 
-
-<!-- TL TV MASTER CONTROL -->
-
-<section class="master-control">
+<section class="master-control" id="broadcast">
 
   <div class="master-heading">
     <div>
@@ -925,7 +899,6 @@ h1 { font-size:25px; margin:0 0 7px; }
       </div>
 
     </div>
-
   </div>
 
   <div class="master-actions">
@@ -947,16 +920,303 @@ h1 { font-size:25px; margin:0 0 7px; }
 
   </div>
 
+  <!-- INCIDENT CENTRE -->
+
   <div class="incident-panel">
     <h3>⚠ INCIDENT CENTRE</h3>
+
     <div class="incident-empty" id="master-incidents">
-      No incident monitoring events have been connected yet.
+      Connecting to incident monitoring...
     </div>
   </div>
 
+  <!-- BROADCAST SETTINGS -->
+
+  <div class="broadcast-settings">
+
+    <div class="settings-heading">
+      <h3>⚙ BROADCAST CONFIGURATION</h3>
+      <p>
+        Manage the public live player, channel identity, playback behaviour
+        and maintenance settings.
+      </p>
+    </div>
+
+    <div class="settings-loading" id="broadcast-settings-loading">
+      Waiting for administrator connection...
+    </div>
+
+    <details class="settings-accordion" open>
+      <summary>
+        <span>
+          CHANNEL IDENTITY
+          <span class="accordion-description">Broadcast title and channel information</span>
+        </span>
+      </summary>
+
+      <div class="settings-content">
+        <div class="settings-grid">
+
+          <div class="setting-field">
+            <label for="setting-broadcast-title">Broadcast title</label>
+            <input id="setting-broadcast-title" type="text" placeholder="TL TV Live Broadcast">
+          </div>
+
+          <div class="setting-field">
+            <label for="setting-channel-identity">Channel name</label>
+            <input id="setting-channel-identity" type="text" placeholder="TL TV Kenya">
+          </div>
+
+          <div class="setting-field full">
+            <label for="setting-broadcast-description">Broadcast description</label>
+            <textarea id="setting-broadcast-description" placeholder="Enter the broadcast description"></textarea>
+          </div>
+
+          <div class="setting-field full">
+            <label for="setting-announcement-message">Channel announcement</label>
+            <textarea id="setting-announcement-message" placeholder="Enter an announcement"></textarea>
+          </div>
+
+          <div class="setting-field full">
+            <label for="setting-offline-message">Offline message</label>
+            <textarea id="setting-offline-message" placeholder="Our broadcast is currently offline."></textarea>
+          </div>
+
+        </div>
+      </div>
+    </details>
+
+    <details class="settings-accordion">
+      <summary>
+        <span>
+          PLAYER CONFIGURATION
+          <span class="accordion-description">Quality, autoplay, volume and player controls</span>
+        </span>
+      </summary>
+
+      <div class="settings-content">
+        <div class="settings-grid">
+
+          <div class="setting-field">
+            <label for="setting-stream-quality">Stream quality</label>
+            <select id="setting-stream-quality">
+              <option value="auto">Automatic</option>
+              <option value="1080p">1080p</option>
+              <option value="720p">720p</option>
+              <option value="480p">480p</option>
+            </select>
+          </div>
+
+          <div class="setting-field">
+            <label for="setting-default-volume">Default player volume</label>
+            <div class="setting-range">
+              <input id="setting-default-volume" type="range" min="0" max="100" value="80">
+              <output id="setting-volume-output">80%</output>
+            </div>
+          </div>
+
+          <div class="setting-field full">
+            <label for="setting-playback-error-message">Playback error message</label>
+            <textarea id="setting-playback-error-message" placeholder="Unable to play this broadcast. Please try again."></textarea>
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Autoplay</strong>
+              <small>Allow the player to start automatically where supported.</small>
+            </div>
+            <input id="setting-player-autoplay" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Start muted</strong>
+              <small>Start playback without audio.</small>
+            </div>
+            <input id="setting-player-muted" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Show player controls</strong>
+              <small>Display playback controls.</small>
+            </div>
+            <input id="setting-show-player-controls" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Allow fullscreen</strong>
+              <small>Allow viewers to expand the player.</small>
+            </div>
+            <input id="setting-allow-fullscreen" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Show progress bar</strong>
+              <small>Display the player progress bar.</small>
+            </div>
+            <input id="setting-show-progress-bar" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Low bandwidth mode</strong>
+              <small>Enable the low bandwidth preference.</small>
+            </div>
+            <input id="setting-low-bandwidth" type="checkbox">
+          </div>
+
+        </div>
+      </div>
+    </details>
+
+    <details class="settings-accordion">
+      <summary>
+        <span>
+          VIEWER EXPERIENCE
+          <span class="accordion-description">Viewer count, chat, sharing and programme information</span>
+        </span>
+      </summary>
+
+      <div class="settings-content">
+        <div class="settings-grid">
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Show viewer count</strong>
+              <small>Display the current audience number.</small>
+            </div>
+            <input id="setting-show-viewers" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Show LIVE badge</strong>
+              <small>Display the live status badge.</small>
+            </div>
+            <input id="setting-show-live-badge" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Enable live chat</strong>
+              <small>Allow the live chat feature.</small>
+            </div>
+            <input id="setting-enable-live-chat" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Enable sharing</strong>
+              <small>Allow viewers to share the broadcast.</small>
+            </div>
+            <input id="setting-enable-sharing" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Show programme information</strong>
+              <small>Display information about the current programme.</small>
+            </div>
+            <input id="setting-show-programme-info" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Show upcoming programme</strong>
+              <small>Display the next scheduled programme.</small>
+            </div>
+            <input id="setting-show-upcoming-programme" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Show connection status</strong>
+              <small>Display the viewer connection indicator.</small>
+            </div>
+            <input id="setting-show-connection-status" type="checkbox">
+          </div>
+
+        </div>
+      </div>
+    </details>
+
+    <details class="settings-accordion">
+      <summary>
+        <span>
+          AUTOMATION & MAINTENANCE
+          <span class="accordion-description">Refresh intervals and maintenance mode</span>
+        </span>
+      </summary>
+
+      <div class="settings-content">
+        <div class="settings-grid">
+
+          <div class="setting-field">
+            <label for="setting-status-refresh-seconds">Status refresh interval (seconds)</label>
+            <input id="setting-status-refresh-seconds" type="number" min="5" max="300" value="15">
+          </div>
+
+          <div class="setting-field">
+            <label for="setting-viewer-refresh-seconds">Viewer refresh interval (seconds)</label>
+            <input id="setting-viewer-refresh-seconds" type="number" min="5" max="300" value="15">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Automatic status refresh</strong>
+              <small>Allow automatic status refresh.</small>
+            </div>
+            <input id="setting-auto-refresh-status" type="checkbox">
+          </div>
+
+          <div class="setting-toggle">
+            <div>
+              <strong>Maintenance mode</strong>
+              <small>Enable the maintenance mode setting.</small>
+            </div>
+            <input id="setting-maintenance-mode" type="checkbox">
+          </div>
+
+          <div class="setting-field full">
+            <label for="setting-maintenance-message">Maintenance message</label>
+            <textarea id="setting-maintenance-message" placeholder="We are performing scheduled maintenance."></textarea>
+          </div>
+
+        </div>
+
+        <p class="settings-note">
+          These settings are saved through the Cloudflare Worker API.
+          A setting only changes public player behaviour if the public player
+          is configured to read and apply that setting.
+        </p>
+      </div>
+    </details>
+
+    <div class="settings-actions">
+      <button
+        class="btn"
+        id="save-broadcast-settings"
+        type="button"
+        onclick="saveTLTVBroadcastSettings()"
+        disabled
+      >
+        SAVE BROADCAST SETTINGS
+      </button>
+
+      <span
+        class="settings-message"
+        id="broadcast-settings-message"
+        aria-live="polite"
+      >Waiting for settings...</span>
+    </div>
+
+  </div>
 </section>
 
-<!-- TECHNICAL OPERATIONS CENTRE -->
+<!-- TECHNICAL OPERATIONS -->
 
 <section class="operations-panel">
 
@@ -976,11 +1236,9 @@ h1 { font-size:25px; margin:0 0 7px; }
     <div class="operation-card">
       <div class="operation-top">
         <span class="operation-name">CLOUDFLARE WORKER</span>
-        <span class="operation-status warning"
-              id="ops-worker-status">CHECKING</span>
+        <span class="operation-status warning" id="ops-worker-status">CHECKING</span>
       </div>
-      <div class="operation-description"
-           id="ops-worker-description">
+      <div class="operation-description" id="ops-worker-description">
         Waiting for server response.
       </div>
     </div>
@@ -988,11 +1246,9 @@ h1 { font-size:25px; margin:0 0 7px; }
     <div class="operation-card">
       <div class="operation-top">
         <span class="operation-name">ANALYTICS API</span>
-        <span class="operation-status warning"
-              id="ops-analytics-status">CHECKING</span>
+        <span class="operation-status warning" id="ops-analytics-status">CHECKING</span>
       </div>
-      <div class="operation-description"
-           id="ops-analytics-description">
+      <div class="operation-description" id="ops-analytics-description">
         Waiting for analytics query.
       </div>
     </div>
@@ -1000,11 +1256,9 @@ h1 { font-size:25px; margin:0 0 7px; }
     <div class="operation-card">
       <div class="operation-top">
         <span class="operation-name">BROADCAST CONNECTION</span>
-        <span class="operation-status warning"
-              id="ops-broadcast-status">CHECKING</span>
+        <span class="operation-status warning" id="ops-broadcast-status">CHECKING</span>
       </div>
-      <div class="operation-description"
-           id="ops-broadcast-description">
+      <div class="operation-description" id="ops-broadcast-description">
         Waiting for the latest broadcast status.
       </div>
     </div>
@@ -1012,11 +1266,9 @@ h1 { font-size:25px; margin:0 0 7px; }
     <div class="operation-card">
       <div class="operation-top">
         <span class="operation-name">BROADCAST PC</span>
-        <span class="operation-status warning"
-              id="ops-pc-status">NOT CONNECTED</span>
+        <span class="operation-status warning" id="ops-pc-status">NOT CONNECTED</span>
       </div>
-      <div class="operation-description"
-           id="ops-pc-description">
+      <div class="operation-description" id="ops-pc-description">
         A computer monitoring agent has not yet been installed.
       </div>
     </div>
@@ -1029,7 +1281,6 @@ h1 { font-size:25px; margin:0 0 7px; }
   </div>
 
 </section>
-
 
 <!-- UPCOMING PROGRAMMES -->
 
@@ -1045,6 +1296,19 @@ h1 { font-size:25px; margin:0 0 7px; }
   </div>
 </section>
 
+<!-- SYSTEM ACTIVITY -->
+
+<section class="section">
+  <div class="panel">
+    <h2>SYSTEM ACTIVITY</h2>
+
+    <div id="system-activity">
+      <div class="program">Waiting for activity records...</div>
+    </div>
+
+    <a href="activity.html" class="btn">View All Activity</a>
+  </div>
+</section>
 
 <!-- ANALYTICS -->
 
@@ -1105,7 +1369,7 @@ h1 { font-size:25px; margin:0 0 7px; }
         <strong id="analytics-updated">Waiting...</strong>
       </div>
 
-      <button class="btn" onclick="loadTLTVAnalytics()">
+      <button class="btn" type="button" onclick="loadTLTVAnalytics()">
         Refresh Statistics
       </button>
     </div>
@@ -1125,22 +1389,42 @@ h1 { font-size:25px; margin:0 0 7px; }
 
 <script>
 
+/* ==========================================
+   TL TV DIGITAL ADMIN DASHBOARD
+========================================== */
+
 /* MOBILE MENU */
 
 function toggleMenu() {
-  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("sidebar")?.classList.toggle("open");
 }
 
 /* HTML SECURITY */
 
 function escapeProgrammeText(value) {
-  return String(value || "").replace(/[&<>"']/g, char => ({
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&":"&amp;",
     "<":"&lt;",
     ">":"&gt;",
     '"':"&quot;",
     "'":"&#39;"
-  })[char]);
+  })[character]);
+}
+
+function escapeIncidentText(value) {
+  return escapeProgrammeText(value);
+}
+
+/* CONFIGURATION CHECK */
+
+function getAPIBase() {
+  const base = window.TLTV_CONFIG?.API_BASE_URL;
+
+  if (!base) {
+    throw new Error("Cloudflare Worker API address is missing from config.js.");
+  }
+
+  return String(base).replace(/\/+$/, "");
 }
 
 /* TIME SORTING */
@@ -1162,7 +1446,31 @@ function timeToMinutes(time) {
   return hours * 60 + minutes;
 }
 
-/* LOAD UPCOMING PROGRAMMES */
+/* AUTHENTICATION TOKEN */
+
+async function getTLTVAdminToken() {
+  const client = window.TLTV_ADMIN?.supabase;
+
+  if (!client?.auth) {
+    throw new Error("Administrator Supabase connection is unavailable.");
+  }
+
+  const { data, error } = await client.auth.getSession();
+
+  if (error) throw error;
+
+  const token = data.session?.access_token;
+
+  if (!token) {
+    throw new Error("Your administrator session has expired. Please log in again.");
+  }
+
+  return token;
+}
+
+/* ==========================================
+   UPCOMING PROGRAMMES
+========================================== */
 
 async function loadUpcomingProgrammes() {
   const container = document.getElementById("upcoming-programmes-list");
@@ -1171,24 +1479,10 @@ async function loadUpcomingProgrammes() {
   if (!container) return;
 
   try {
-    const client = window.TLTV_ADMIN?.supabase;
-
-    if (!client) {
-      throw new Error("Administrator authentication is not ready.");
-    }
-
-    const { data, error } = await client.auth.getSession();
-
-    if (error) throw error;
-
-    const token = data.session?.access_token;
-
-    if (!token) {
-      throw new Error("Your login session has expired. Please log in again.");
-    }
+    const token = await getTLTVAdminToken();
 
     const response = await fetch(
-      window.TLTV_CONFIG.API_BASE_URL + "/api/programmes",
+      getAPIBase() + "/api/programmes",
       {
         method:"GET",
         headers:{
@@ -1202,7 +1496,9 @@ async function loadUpcomingProgrammes() {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error || "Programme API returned HTTP " + response.status);
+      throw new Error(
+        result.error || "Programme API returned HTTP " + response.status
+      );
     }
 
     const programmes = Array.isArray(result)
@@ -1213,11 +1509,11 @@ async function loadUpcomingProgrammes() {
       throw new Error("Invalid programme data returned by Worker.");
     }
 
-    const active = programmes.filter(p =>
-      p.title &&
+    const active = programmes.filter(programme =>
+      programme.title &&
       (
-        p.is_active === true ||
-        String(p.is_active).toLowerCase() === "true"
+        programme.is_active === true ||
+        String(programme.is_active).toLowerCase() === "true"
       )
     );
 
@@ -1244,27 +1540,28 @@ async function loadUpcomingProgrammes() {
     }
 
     if (!active.length) {
-      container.innerHTML = '<div class="program">No active programmes found.</div>';
+      container.innerHTML =
+        '<div class="program">No active programmes found.</div>';
       return;
     }
 
-    container.innerHTML = active.map(p => `
+    container.innerHTML = active.map(programme => `
       <div class="program-details">
         <div class="program-heading">
-          <strong>${escapeProgrammeText(p.title)}</strong>
+          <strong>${escapeProgrammeText(programme.title)}</strong>
           <span class="green">ACTIVE</span>
         </div>
 
         <div class="muted" style="margin-top:7px">
-          ${escapeProgrammeText(p.hosts || "Host pending")}
+          ${escapeProgrammeText(programme.hosts || "Host pending")}
         </div>
 
         <div class="program-time">
-          <span>${escapeProgrammeText(p.day || "Day pending")}</span>
+          <span>${escapeProgrammeText(programme.day || "Day pending")}</span>
           <span class="green">
-            ${escapeProgrammeText(p.start_time || "--")}
+            ${escapeProgrammeText(programme.start_time || "--")}
             –
-            ${escapeProgrammeText(p.end_time || "--")}
+            ${escapeProgrammeText(programme.end_time || "--")}
           </span>
         </div>
       </div>
@@ -1279,12 +1576,16 @@ async function loadUpcomingProgrammes() {
       <div class="error-message">
         Unable to load programmes: ${escapeProgrammeText(error.message)}
       </div>
-      <button class="btn" onclick="loadUpcomingProgrammes()">Try Again</button>
+      <button class="btn" type="button" onclick="loadUpcomingProgrammes()">
+        Try Again
+      </button>
     `;
   }
 }
 
-/* DATABASE SYSTEM ACTIVITY LOG */
+/* ==========================================
+   SYSTEM ACTIVITY
+========================================== */
 
 async function loadSystemActivity() {
   const container = document.getElementById("system-activity");
@@ -1303,13 +1604,6 @@ async function loadSystemActivity() {
   }
 
   try {
-    container.innerHTML = `
-      <div class="program">
-        <span>Loading activity records...</span>
-        <span class="blue">WAIT</span>
-      </div>
-    `;
-
     const { data, error } = await client
       .from("tltv_activity_logs")
       .select("actor_email, action, module, details, created_at")
@@ -1351,7 +1645,9 @@ async function loadSystemActivity() {
       const timestamp = document.createElement("div");
       timestamp.className = "muted";
       timestamp.style.marginTop = "5px";
-      timestamp.textContent = new Date(record.created_at).toLocaleString();
+      timestamp.textContent = record.created_at
+        ? new Date(record.created_at).toLocaleString()
+        : "Unknown time";
 
       item.append(heading, actor, timestamp);
       container.appendChild(item);
@@ -1367,10 +1663,14 @@ async function loadSystemActivity() {
     `;
   }
 }
-/* TECHNICAL OPERATIONS STATUS */
+
+/* ==========================================
+   TECHNICAL OPERATIONS STATUS
+========================================== */
 
 function setOperationStatus(id, state, label, description) {
   const status = document.getElementById(id);
+
   const descriptionElement = document.getElementById(
     id.replace("-status", "-description")
   );
@@ -1393,10 +1693,10 @@ function updateOperationsLastCheck() {
       "Last checked: " + new Date().toLocaleTimeString();
   }
 }
-/* TL TV DIGITAL ANALYTICS */
 
-
-/* TL TV DIGITAL ANALYTICS */
+/* ==========================================
+   ANALYTICS
+========================================== */
 
 async function loadTLTVAnalytics() {
   const client = window.TLTV_ADMIN?.supabase;
@@ -1434,19 +1734,27 @@ async function loadTLTVAnalytics() {
     const visitors = Number(data.total_visitors ?? 0);
     const peak = Number(data.peak_viewers ?? 0);
 
-    document.getElementById("overview-viewers").textContent = live;
-    document.getElementById("overview-visitors").textContent = visitors;
+    const values = {
+      "overview-viewers":live,
+      "overview-visitors":visitors,
+      "analytics-live":live,
+      "analytics-visitors":visitors,
+      "analytics-peak":peak,
+      "detail-live":live,
+      "detail-visitors":visitors,
+      "detail-peak":peak
+    };
 
-    document.getElementById("analytics-live").textContent = live;
-    document.getElementById("analytics-visitors").textContent = visitors;
-    document.getElementById("analytics-peak").textContent = peak;
+    Object.entries(values).forEach(([id, value]) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    });
 
-    document.getElementById("detail-live").textContent = live;
-    document.getElementById("detail-visitors").textContent = visitors;
-    document.getElementById("detail-peak").textContent = peak;
+    const updated = document.getElementById("analytics-updated");
 
-    document.getElementById("analytics-updated").textContent =
-      new Date().toLocaleTimeString();
+    if (updated) {
+      updated.textContent = new Date().toLocaleTimeString();
+    }
 
   } catch (error) {
     console.error("TL TV Analytics Error:", error);
@@ -1460,13 +1768,9 @@ async function loadTLTVAnalytics() {
   }
 }
 
-/* AUTOMATIC BROADCAST STATUS */
-
-
-// ==========================================
-// TL TV INCIDENT CENTRE
-// ==========================================
-
+/* ==========================================
+   INCIDENT CENTRE
+========================================== */
 
 async function loadTLTVIncidents() {
   const container = document.getElementById("master-incidents");
@@ -1474,53 +1778,49 @@ async function loadTLTVIncidents() {
   if (!container) return;
 
   try {
-    const client = window.TLTV_ADMIN?.supabase;
-
-    if (!client?.auth) {
-      throw new Error("Administrator Supabase connection is unavailable.");
-    }
-
-    const { data, error } = await client.auth.getSession();
-
-    if (error) throw error;
-
-    const token = data.session?.access_token;
-
-    if (!token) {
-      throw new Error("Administrator session unavailable. Please sign in again.");
-    }
+    const token = await getTLTVAdminToken();
 
     const response = await fetch(
-      `${window.TLTV_CONFIG.API_BASE_URL}/api/admin/incidents`,
+      getAPIBase() + "/api/admin/incidents",
       {
-        method: "GET",
-        headers: {
-          "Authorization": "Bearer " + token,
-          "Accept": "application/json"
+        method:"GET",
+        headers:{
+          "Authorization":"Bearer " + token,
+          "Accept":"application/json"
         },
-        cache: "no-store"
+        cache:"no-store"
       }
     );
 
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-      throw new Error(result.error || "Unable to load incidents.");
+      throw new Error(
+        result.error || "Incident API returned HTTP " + response.status
+      );
     }
 
     if (!Array.isArray(result.incidents) || result.incidents.length === 0) {
       container.innerHTML = `
         <div class="incident-empty">
           <strong>NO INCIDENTS RECORDED</strong>
-          <p>No monitoring incidents have been recorded yet.</p>
+          <p>
+            Incident monitoring is connected.
+            No incidents have been recorded yet.
+          </p>
         </div>
       `;
       return;
     }
 
     container.innerHTML = result.incidents.map(incident => {
-      const severity = String(incident.severity || "warning").toLowerCase();
-      const status = String(incident.status || "open").toLowerCase();
+      const severity = String(
+        incident.severity || "warning"
+      ).toLowerCase();
+
+      const status = String(
+        incident.status || "open"
+      ).toLowerCase();
 
       const started = incident.started_at
         ? new Date(incident.started_at).toLocaleString()
@@ -1532,17 +1832,24 @@ async function loadTLTVIncidents() {
 
       return `
         <div class="incident-item">
+
           <div class="incident-item-header">
-            <strong>${escapeIncidentText(incident.title || "Untitled incident")}</strong>
+            <strong>
+              ${escapeIncidentText(
+                incident.title || "Untitled incident"
+              )}
+            </strong>
 
             <span class="incident-severity ${escapeIncidentText(severity)}">
               ${escapeIncidentText(severity.toUpperCase())}
             </span>
           </div>
 
-          <p>${escapeIncidentText(
-            incident.description || "No additional details."
-          )}</p>
+          <p>
+            ${escapeIncidentText(
+              incident.description || "No additional details."
+            )}
+          </p>
 
           <div class="incident-meta">
             <span>${escapeIncidentText(status.toUpperCase())}</span>
@@ -1554,83 +1861,43 @@ async function loadTLTVIncidents() {
               <span>Resolved: ${escapeIncidentText(resolved)}</span>
             </div>
           ` : ""}
+
         </div>
       `;
     }).join("");
 
   } catch (error) {
-    console.error("Incident Centre error:", error);
+    console.error("TL TV Incident Centre error:", error);
 
     container.innerHTML = `
       <div class="incident-empty">
         <strong>INCIDENT DATA UNAVAILABLE</strong>
-        <p>${escapeIncidentText(error.message || "Unable to retrieve incident records.")}</p>
+        <p>
+          ${escapeIncidentText(
+            error.message || "Unable to retrieve incident records."
+          )}
+        </p>
       </div>
     `;
   }
 }
 
-
-          <p>${escapeIncidentText(
-            incident.description || "No additional details."
-          )}</p>
-
-          <div class="incident-meta">
-            <span>${escapeIncidentText(status.toUpperCase())}</span>
-            <span>Started: ${escapeIncidentText(started)}</span>
-          </div>
-
-          ${resolved ? `
-            <div class="incident-meta">
-              <span>Resolved: ${escapeIncidentText(resolved)}</span>
-            </div>
-          ` : ""}
-        </div>
-      `;
-    }).join("");
-
-  } catch (error) {
-    console.error("Incident Centre error:", error);
-
-    container.innerHTML = `
-      <div class="incident-empty">
-        <strong>INCIDENT DATA UNAVAILABLE</strong>
-        <p>${escapeIncidentText(
-          error.message || "Unable to retrieve incident records."
-        )}</p>
-      </div>
-    `;
-  }
-}
-
-// ==========================================
-// INCIDENT TEXT SECURITY
-// ==========================================
-
-function escapeIncidentText(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[character]);
-}
-
-// ==========================================
-// TL TV BROADCAST STATUS MONITOR
-// ==========================================
+/* ==========================================
+   BROADCAST STATUS MONITOR
+========================================== */
 
 async function loadTLTVBroadcastStatus() {
   try {
     const response = await fetch(
-      `${window.TLTV_CONFIG.API_BASE_URL}/api/live-status`,
-      { cache: "no-store" }
+      getAPIBase() + "/api/live-status",
+      { cache:"no-store" }
     );
 
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+      throw new Error("HTTP " + response.status);
     }
+
+    const data = await response.json();
 
     setOperationStatus(
       "ops-worker-status",
@@ -1639,13 +1906,13 @@ async function loadTLTVBroadcastStatus() {
       "Cloudflare Worker responded successfully."
     );
 
-    const data = await response.json();
-
     const isLive =
       data.live === true ||
       String(data.status || "").toUpperCase() === "LIVE";
 
     const status = isLive ? "LIVE" : "OFFLINE";
+    const color = isLive ? "green" : "red";
+    const currentTime = new Date().toLocaleTimeString();
 
     setOperationStatus(
       "ops-broadcast-status",
@@ -1691,44 +1958,19 @@ async function loadTLTVBroadcastStatus() {
         : "No active live broadcast is currently reported.";
     }
 
-    const color = isLive ? "green" : "red";
-    const currentTime = new Date().toLocaleTimeString();
-
-    const controlStatus =
-      document.getElementById("broadcast-control-status");
-
-    const controlConnection =
-      document.getElementById("broadcast-control-connection");
-
-    const controlUpdated =
-      document.getElementById("broadcast-control-updated");
-
-    if (controlStatus) {
-      controlStatus.textContent = status;
-      controlStatus.className = "number " + color;
-    }
-
-    if (controlConnection) {
-      controlConnection.textContent = "Connected to Cloudflare Worker";
-    }
-
-    if (controlUpdated) {
-      controlUpdated.textContent = currentTime;
-    }
-
     const overviewStatus =
       document.getElementById("overview-broadcast");
-
-    if (overviewStatus) {
-      overviewStatus.textContent = status;
-      overviewStatus.className = "number " + color;
-    }
 
     const dashboardStatus =
       document.getElementById("analytics-broadcast");
 
     const dashboardTime =
       document.getElementById("analytics-broadcast-time");
+
+    if (overviewStatus) {
+      overviewStatus.textContent = status;
+      overviewStatus.className = "number " + color;
+    }
 
     if (dashboardStatus) {
       dashboardStatus.textContent = status;
@@ -1757,28 +1999,6 @@ async function loadTLTVBroadcastStatus() {
     );
 
     updateOperationsLastCheck();
-
-    const controlStatus =
-      document.getElementById("broadcast-control-status");
-
-    const controlConnection =
-      document.getElementById("broadcast-control-connection");
-
-    const controlUpdated =
-      document.getElementById("broadcast-control-updated");
-
-    if (controlStatus) {
-      controlStatus.textContent = "UNKNOWN";
-      controlStatus.className = "number red";
-    }
-
-    if (controlConnection) {
-      controlConnection.textContent = "Connection failed";
-    }
-
-    if (controlUpdated) {
-      controlUpdated.textContent = "Unable to check status";
-    }
 
     const overviewStatus =
       document.getElementById("overview-broadcast");
@@ -1834,7 +2054,9 @@ async function loadTLTVBroadcastStatus() {
   }
 }
 
-/* BROADCAST SETTINGS */
+/* ==========================================
+   BROADCAST SETTINGS
+========================================== */
 
 function setBroadcastSettingsMessage(message, type = "") {
   const element = document.getElementById("broadcast-settings-message");
@@ -1844,28 +2066,6 @@ function setBroadcastSettingsMessage(message, type = "") {
   element.textContent = message;
   element.className = "settings-message " + type;
 }
-
-async function getTLTVAdminToken() {
-  const client = window.TLTV_ADMIN?.supabase;
-
-  if (!client) {
-    throw new Error("Administrator connection is unavailable.");
-  }
-
-  const { data, error } = await client.auth.getSession();
-
-  if (error) throw error;
-
-  const token = data.session?.access_token;
-
-  if (!token) {
-    throw new Error("Your administrator session has expired. Please log in again.");
-  }
-
-  return token;
-}
-
-/* ALL SETTINGS AND THEIR HTML INPUT IDS */
 
 const BROADCAST_SETTING_FIELDS = {
   broadcast_title: {
@@ -1991,8 +2191,8 @@ function populateBroadcastSettings(settings) {
 
     if (field.type === "checked") {
       element.checked = settings[key] === true;
-    } else {
-      element.value = settings[key] ?? "";
+    } else if (settings[key] !== undefined && settings[key] !== null) {
+      element.value = settings[key];
     }
   }
 
@@ -2021,7 +2221,7 @@ function collectBroadcastSettings() {
   return settings;
 }
 
-/* LOAD SETTINGS FROM WORKER */
+/* LOAD SETTINGS */
 
 async function loadTLTVBroadcastSettings() {
   const loading = document.getElementById("broadcast-settings-loading");
@@ -2037,7 +2237,7 @@ async function loadTLTVBroadcastSettings() {
     const token = await getTLTVAdminToken();
 
     const response = await fetch(
-      window.TLTV_CONFIG.API_BASE_URL + "/api/admin/broadcast-settings",
+      getAPIBase() + "/api/admin/broadcast-settings",
       {
         method:"GET",
         headers:{
@@ -2051,7 +2251,9 @@ async function loadTLTVBroadcastSettings() {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error || "Could not load broadcast settings.");
+      throw new Error(
+        result.error || "Could not load broadcast settings."
+      );
     }
 
     populateBroadcastSettings(result.settings || {});
@@ -2077,7 +2279,7 @@ async function loadTLTVBroadcastSettings() {
   }
 }
 
-/* SAVE SETTINGS TO WORKER */
+/* SAVE SETTINGS */
 
 async function saveTLTVBroadcastSettings() {
   const saveButton = document.getElementById("save-broadcast-settings");
@@ -2112,7 +2314,7 @@ async function saveTLTVBroadcastSettings() {
     }
 
     const response = await fetch(
-      window.TLTV_CONFIG.API_BASE_URL + "/api/admin/broadcast-settings",
+      getAPIBase() + "/api/admin/broadcast-settings",
       {
         method:"PUT",
         headers:{
@@ -2127,11 +2329,15 @@ async function saveTLTVBroadcastSettings() {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error || "Unable to save broadcast settings.");
+      throw new Error(
+        result.error || "Unable to save broadcast settings."
+      );
     }
 
     if (!result.success) {
-      throw new Error(result.message || "The Worker did not confirm the save.");
+      throw new Error(
+        result.message || "The Worker did not confirm the save."
+      );
     }
 
     if (result.settings) {
@@ -2156,24 +2362,34 @@ async function saveTLTVBroadcastSettings() {
 
 /* VOLUME SLIDER */
 
-document.addEventListener("DOMContentLoaded", () => {
-  const volume = document.getElementById("setting-default-volume");
+document.getElementById("setting-default-volume")?.addEventListener(
+  "input",
+  updateBroadcastVolumeOutput
+);
 
-  if (volume) {
-    volume.addEventListener("input", updateBroadcastVolumeOutput);
-  }
-});
+/* ==========================================
+   AUTHENTICATED DASHBOARD STARTUP
+========================================== */
 
-/* AUTHENTICATION READY */
-
-/* AUTHENTICATION READY */
+let tltvDashboardServicesStarted = false;
 
 window.addEventListener("tltv-admin-ready", () => {
 
+  if (tltvDashboardServicesStarted) return;
+
+  const client = window.TLTV_ADMIN?.supabase;
+
+  if (!client?.auth) {
+    console.error(
+      "TL TV Admin: Authentication event fired without a Supabase client."
+    );
+    return;
+  }
+
+  tltvDashboardServicesStarted = true;
+
   console.log("TL TV ADMIN READY EVENT FIRED");
-
-  console.log("Admin connection:", !!window.TLTV_ADMIN?.supabase);
-
+  console.log("Administrator connection established.");
   console.log("Starting dashboard services...");
 
   loadUpcomingProgrammes();
@@ -2181,19 +2397,25 @@ window.addEventListener("tltv-admin-ready", () => {
   loadTLTVBroadcastStatus();
   loadTLTVBroadcastSettings();
   loadSystemActivity();
+  loadTLTVIncidents();
 
   setInterval(loadTLTVAnalytics, 15000);
   setInterval(loadTLTVBroadcastStatus, 15000);
   setInterval(loadSystemActivity, 30000);
+  setInterval(loadTLTVIncidents, 15000);
 
 });
-/* TL TV ADMIN APP INSTALLATION */
+
+/* ==========================================
+   ADMIN APP INSTALLATION
+========================================== */
 
 let deferredInstallPrompt = null;
 
-const installAppButton = document.getElementById("install-app-btn");
+const installAppButton =
+  document.getElementById("install-app-btn");
 
-window.addEventListener("beforeinstallprompt", (event) => {
+window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
 
   deferredInstallPrompt = event;
@@ -2225,25 +2447,20 @@ window.addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
 });
 
-/* REGISTER SERVICE WORKER */
+/* ==========================================
+   SERVICE WORKER
+========================================== */
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js", {
-      scope: "./"
+      scope:"./"
     }).catch(error => {
       console.error("PWA registration failed:", error);
     });
   });
 }
-  // ==========================================
-// TL TV INCIDENT CENTRE AUTO-REFRESH
-// ==========================================
 
-loadTLTVIncidents();
-
-// Refresh incident records every 15 seconds
-setInterval(loadTLTVIncidents, 15000);
 </script>
 
 <script src="auth-guard.js"></script>
