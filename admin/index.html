@@ -400,6 +400,198 @@ h1 { font-size:25px; margin:0 0 7px; }
 .settings-message.success { color:#48dfa7; }
 .settings-message.error { color:#ff586b; }
 
+/* =================================
+   TL TV MASTER CONTROL DASHBOARD
+================================= */
+
+.master-control {
+  background:linear-gradient(120deg,#111e32,#101827 65%,#18233a);
+  border:1px solid #30425e;
+  border-radius:14px;
+  padding:23px;
+  margin-bottom:22px;
+}
+
+.master-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:22px;
+}
+
+.master-heading h2 {
+  margin:0 0 6px;
+  font-size:17px;
+  letter-spacing:1px;
+}
+
+.master-heading p {
+  margin:0;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.master-live {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  background:#123b30;
+  color:#48dfa7;
+  padding:10px 15px;
+  border-radius:7px;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.master-live.offline {
+  background:#421c27;
+  color:#ff586b;
+}
+
+.master-live.unknown {
+  background:#3c321b;
+  color:#f2c66d;
+}
+
+.master-live-dot {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:currentColor;
+}
+
+.master-grid {
+  display:grid;
+  grid-template-columns:1.4fr 1fr;
+  gap:17px;
+}
+
+.master-screen {
+  min-height:220px;
+  background:#050a12;
+  border:1px solid #26354b;
+  border-radius:10px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:25px;
+}
+
+.master-screen-icon {
+  font-size:38px;
+  margin-bottom:12px;
+}
+
+.master-screen h3 {
+  font-size:20px;
+  margin:0 0 8px;
+}
+
+.master-screen p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin:0;
+}
+
+.master-side {
+  display:grid;
+  gap:12px;
+}
+
+.master-stat {
+  background:#111d30;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:16px;
+}
+
+.master-stat small {
+  color:var(--muted);
+  font-size:11px;
+  display:block;
+  margin-bottom:9px;
+}
+
+.master-stat strong {
+  font-size:17px;
+}
+
+.master-actions {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:17px;
+}
+
+.master-action {
+  display:block;
+  text-decoration:none;
+  color:var(--text);
+  background:#16243a;
+  border:1px solid #30425e;
+  padding:15px;
+  border-radius:9px;
+  transition:.2s;
+}
+
+.master-action:hover {
+  background:#203653;
+  border-color:var(--blue);
+  transform:translateY(-2px);
+}
+
+.master-action strong {
+  display:block;
+  font-size:12px;
+  margin-bottom:6px;
+}
+
+.master-action span {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.incident-panel {
+  margin-top:20px;
+  background:#111d30;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:17px;
+}
+
+.incident-panel h3 {
+  margin:0 0 12px;
+  font-size:13px;
+}
+
+.incident-empty {
+  color:var(--muted);
+  font-size:12px;
+  padding:12px;
+  background:#0c1525;
+  border-radius:7px;
+}
+
+@media(max-width:750px) {
+  .master-grid {
+    grid-template-columns:1fr;
+  }
+
+  .master-actions {
+    grid-template-columns:1fr;
+  }
+
+  .master-heading {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+}
+
 @media(max-width:950px) {
   .cards { grid-template-columns:repeat(2,1fr); }
   .grid { grid-template-columns:1fr; }
@@ -505,29 +697,87 @@ h1 { font-size:25px; margin:0 0 7px; }
 
 <!-- OVERVIEW -->
 
-<div class="cards">
 
-  <div class="card">
-    <small>Broadcast Status</small>
-    <div class="number red" id="overview-broadcast">CHECKING...</div>
+<!-- TL TV MASTER CONTROL -->
+
+<section class="master-control">
+
+  <div class="master-heading">
+    <div>
+      <h2>MASTER CONTROL</h2>
+      <p>TL TV DIGITAL · BROADCAST OPERATIONS</p>
+    </div>
+
+    <div class="master-live unknown" id="master-live-indicator">
+      <span class="master-live-dot"></span>
+      <span id="master-live-label">CHECKING...</span>
+    </div>
   </div>
 
-  <div class="card">
-    <small>Current Viewers</small>
-    <div class="number blue" id="overview-viewers">--</div>
+  <div class="master-grid">
+
+    <div class="master-screen">
+      <div class="master-screen-icon">📡</div>
+      <h3 id="master-screen-title">BROADCAST MONITOR</h3>
+      <p id="master-screen-description">
+        Waiting for live broadcast status from TL TV servers.
+      </p>
+    </div>
+
+    <div class="master-side">
+
+      <div class="master-stat">
+        <small>LIVE BROADCAST</small>
+        <strong id="overview-broadcast">CHECKING...</strong>
+      </div>
+
+      <div class="master-stat">
+        <small>CURRENT VIEWERS</small>
+        <strong id="overview-viewers">--</strong>
+      </div>
+
+      <div class="master-stat">
+        <small>TOTAL WEBSITE VISITORS</small>
+        <strong id="overview-visitors">--</strong>
+      </div>
+
+      <div class="master-stat">
+        <small>ACTIVE PROGRAMMES</small>
+        <strong id="upcoming-count">--</strong>
+      </div>
+
+    </div>
+
   </div>
 
-  <div class="card">
-    <small>Total Visitors</small>
-    <div class="number" id="overview-visitors">--</div>
+  <div class="master-actions">
+
+    <a href="broadcast.html" class="master-action">
+      <strong>◉ BROADCAST CONTROL</strong>
+      <span>Manage broadcast settings</span>
+    </a>
+
+    <a href="library.html" class="master-action">
+      <strong>▣ VIDEO LIBRARY</strong>
+      <span>Manage video content</span>
+    </a>
+
+    <a href="programmes.html" class="master-action">
+      <strong>▦ PROGRAMMES</strong>
+      <span>Manage channel programmes</span>
+    </a>
+
   </div>
 
-  <div class="card">
-    <small>Upcoming Shows</small>
-    <div class="number green" id="upcoming-count">--</div>
+  <div class="incident-panel">
+    <h3>⚠ INCIDENT CENTRE</h3>
+    <div class="incident-empty" id="master-incidents">
+      No incident monitoring events have been connected yet.
+    </div>
   </div>
 
-</div>
+</section>
+
 
 <!-- UPCOMING PROGRAMMES -->
 
@@ -928,6 +1178,38 @@ async function loadTLTVBroadcastStatus() {
       String(data.status || "").toUpperCase() === "LIVE";
 
     const status = isLive ? "LIVE" : "OFFLINE";
+    const masterIndicator =
+  document.getElementById("master-live-indicator");
+
+const masterLabel =
+  document.getElementById("master-live-label");
+
+const masterTitle =
+  document.getElementById("master-screen-title");
+
+const masterDescription =
+  document.getElementById("master-screen-description");
+
+if (masterIndicator) {
+  masterIndicator.className =
+    "master-live " + (isLive ? "" : "offline");
+}
+
+if (masterLabel) {
+  masterLabel.textContent = isLive ? "ON AIR" : "OFF AIR";
+}
+
+if (masterTitle) {
+  masterTitle.textContent = isLive
+    ? "TL TV IS ON AIR"
+    : "BROADCAST IS OFFLINE";
+}
+
+if (masterDescription) {
+  masterDescription.textContent = isLive
+    ? "The server reports an active live broadcast."
+    : "No active live broadcast is currently reported.";
+}
     const color = isLive ? "green" : "red";
     const currentTime = new Date().toLocaleTimeString();
 
@@ -1003,6 +1285,34 @@ async function loadTLTVBroadcastStatus() {
 
     if (dashboardTime) {
       dashboardTime.textContent = "Connection error";
+    }
+    const masterIndicator =
+  document.getElementById("master-live-indicator");
+
+const masterLabel =
+  document.getElementById("master-live-label");
+
+const masterTitle =
+  document.getElementById("master-screen-title");
+
+const masterDescription =
+  document.getElementById("master-screen-description");
+
+if (masterIndicator) {
+  masterIndicator.className = "master-live unknown";
+}
+
+if (masterLabel) {
+  masterLabel.textContent = "CONNECTION UNKNOWN";
+}
+
+if (masterTitle) {
+  masterTitle.textContent = "STATUS UNAVAILABLE";
+}
+
+if (masterDescription) {
+  masterDescription.textContent =
+    "Unable to retrieve broadcast status. Check the server connection.";
     }
   }
 }
