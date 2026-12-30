@@ -518,6 +518,216 @@ body {
   <h1>THE HOME OF <span>LIVE BROADCASTING</span></h1>
   <p>Your stories. Your people. Your screen.</p>
 </section>
+ 
+<!-- TL TV NATIVE STREAMING PLAYER -->
+
+<section class="broadcast-section" id="tltv-native-broadcast">
+
+  <div class="section-heading">
+    <h2>TL TV Live Television</h2>
+
+    <span class="status" id="native-live-status">
+      <span class="status-dot"></span>
+      STANDBY
+    </span>
+  </div>
+
+  <div class="broadcast-player native-player">
+
+    <div class="native-video-container">
+
+      <video
+        id="tltv-native-video"
+        controls
+        playsinline
+        preload="none"
+        poster="tltv-logo.png"
+      ></video>
+
+      <div class="native-player-overlay" id="native-player-overlay">
+        <div class="native-overlay-content">
+          <div class="native-player-logo">TL <span>TV</span></div>
+          <h3 id="native-player-heading">TL TV LIVE</h3>
+          <p id="native-player-message">
+            Our independent live channel is preparing to broadcast.
+            Please check back shortly.
+          </p>
+          <span class="off-air" id="native-player-indicator">
+            STANDBY
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="native-player-controls">
+
+      <div class="native-channel-info">
+        <strong>THE LIGHT TV NAKURU</strong>
+        <p id="native-player-description">
+          Watch TL TV directly on our digital television platform.
+        </p>
+      </div>
+
+      <div class="native-player-actions">
+        <select id="native-quality" aria-label="Streaming quality">
+          <option value="auto">Auto quality</option>
+        </select>
+
+        <button type="button" id="native-reconnect">
+          RECONNECT
+        </button>
+      </div>
+
+    </div>
+
+    <div class="native-player-footer">
+      <span id="native-connection-status">
+        Waiting for streaming connection
+      </span>
+      <span>TL TV DIGITAL</span>
+    </div>
+
+  </div>
+
+</section>
+
+<style>
+#tltv-native-broadcast .native-player {
+  background: #070b13;
+  border: 1px solid #293754;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.native-video-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #03060c;
+}
+
+#tltv-native-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  background: #03060c;
+}
+
+.native-player-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  text-align: center;
+  background:
+    radial-gradient(circle at center, #192a48, #080d19 75%);
+  color: white;
+  pointer-events: none;
+}
+
+.native-overlay-content {
+  max-width: 520px;
+  position: relative;
+  z-index: 2;
+}
+
+.native-player-logo {
+  font-size: clamp(38px, 7vw, 68px);
+  font-weight: 1000;
+  letter-spacing: -3px;
+}
+
+.native-player-logo span {
+  color: #c7a66a;
+}
+
+.native-overlay-content h3 {
+  letter-spacing: 3px;
+  margin: 12px 0;
+}
+
+.native-overlay-content p {
+  color: #bdc8da;
+  line-height: 1.7;
+}
+
+.native-player-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 20px;
+  background: linear-gradient(90deg, #10182b, #11162a);
+}
+
+.native-channel-info p {
+  color: #aab5cc;
+  margin: 7px 0 0;
+  line-height: 1.6;
+}
+
+.native-player-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.native-player-actions select,
+.native-player-actions button {
+  padding: 11px 14px;
+  border-radius: 7px;
+  border: 1px solid #344565;
+  background: #17233a;
+  color: white;
+  font-weight: 700;
+}
+
+.native-player-actions button {
+  background: linear-gradient(110deg, #9e263d, #6e192e);
+  cursor: pointer;
+}
+
+.native-player-actions button:hover {
+  filter: brightness(1.2);
+}
+
+.native-player-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  color: #aab5cc;
+  background: #0a1020;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .native-player-controls {
+    align-items: flex-start;
+  }
+
+  .native-player-actions {
+    width: 100%;
+  }
+
+  .native-player-actions select,
+  .native-player-actions button {
+    flex: 1;
+  }
+
+  .native-player-footer {
+    flex-wrap: wrap;
+  }
+}
+</style>
+
 
 <!-- FACEBOOK BROADCAST -->
 
