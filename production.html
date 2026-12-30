@@ -5,19 +5,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d18">
-<meta name="description" content="TL TV Production — professional photography, videography, live broadcasting and creative media services in Nakuru, Kenya.">
+<meta name="description" content="TL TV Production — photography, videography, live broadcasting and creative media production in Nakuru, Kenya.">
 <title>Production | TL TV — TWANGAA</title>
 <link rel="stylesheet" href="style.css">
 
 <style>
 :root {
-  --prod-bg:#080d18;
-  --prod-panel:#101a2b;
-  --prod-panel2:#121f34;
   --prod-red:#e5223e;
   --prod-blue:#168cff;
   --prod-gold:#c7a66a;
-  --prod-text:#f5f7fb;
   --prod-muted:#a4afc1;
   --prod-border:rgba(255,255,255,.09);
 }
@@ -25,14 +21,34 @@
 * { box-sizing:border-box; }
 
 body {
-  background:var(--prod-bg);
-  color:var(--prod-text);
+  background:#080d18;
+  color:#f5f7fb;
 }
 
 .production-page {
-  width:min(1440px, calc(100% - 40px));
+  width:min(1440px,calc(100% - 40px));
   margin:auto;
 }
+
+.eyebrow {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:var(--prod-gold);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+
+.eyebrow:before {
+  content:"";
+  width:32px;
+  height:2px;
+  background:var(--prod-red);
+}
+
+/* HERO */
 
 .production-hero {
   min-height:510px;
@@ -45,8 +61,8 @@ body {
   border:1px solid var(--prod-border);
   border-radius:20px;
   background:
-    radial-gradient(ellipse at 85% 20%, rgba(22,140,255,.22), transparent 38%),
-    radial-gradient(ellipse at 10% 100%, rgba(229,34,62,.19), transparent 40%),
+    radial-gradient(ellipse at 85% 20%,rgba(22,140,255,.22),transparent 38%),
+    radial-gradient(ellipse at 10% 100%,rgba(229,34,62,.19),transparent 40%),
     linear-gradient(120deg,#101a2c,#0b1020 65%,#11172b);
 }
 
@@ -68,24 +84,6 @@ body {
   position:relative;
   z-index:2;
   max-width:760px;
-}
-
-.eyebrow {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  color:var(--prod-gold);
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:3px;
-  text-transform:uppercase;
-}
-
-.eyebrow:before {
-  content:"";
-  width:32px;
-  height:2px;
-  background:var(--prod-red);
 }
 
 .production-hero h1 {
@@ -151,6 +149,8 @@ body {
   background:rgba(22,140,255,.1);
 }
 
+/* SECTION HEADINGS */
+
 .section-heading {
   margin-bottom:32px;
 }
@@ -166,11 +166,57 @@ body {
 }
 
 .section-heading p {
-  max-width:620px;
+  max-width:650px;
   color:var(--prod-muted);
   line-height:1.8;
   margin-top:12px;
 }
+
+/* LEADERSHIP */
+
+.leadership-section {
+  padding:5px 0 75px;
+}
+
+.leadership-feature {
+  padding:55px 7%;
+  border:1px solid var(--prod-border);
+  border-radius:16px;
+  background:
+    radial-gradient(circle at 90% 10%,rgba(22,140,255,.13),transparent 35%),
+    linear-gradient(135deg,#111b2e,#0b1220);
+}
+
+.leadership-label {
+  color:var(--prod-gold);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2.5px;
+}
+
+.leadership-feature h3 {
+  max-width:700px;
+  font-size:clamp(28px,4vw,43px);
+  line-height:1.2;
+  letter-spacing:-1px;
+  margin:20px 0;
+}
+
+.leadership-feature p {
+  max-width:750px;
+  color:var(--prod-muted);
+  font-size:15px;
+  line-height:1.9;
+}
+
+.leadership-accent {
+  width:48px;
+  height:3px;
+  margin-top:25px;
+  background:linear-gradient(90deg,var(--prod-red),var(--prod-blue));
+}
+
+/* SERVICES */
 
 .services-section {
   padding:10px 0 75px;
@@ -185,8 +231,6 @@ body {
 .service-card {
   min-height:250px;
   padding:29px;
-  position:relative;
-  overflow:hidden;
   border:1px solid var(--prod-border);
   border-radius:12px;
   background:linear-gradient(145deg,#121d30,#0e1627);
@@ -224,6 +268,8 @@ body {
   background:linear-gradient(90deg,var(--prod-red),var(--prod-blue));
 }
 
+/* NETWORK */
+
 .network-section {
   margin:10px 0 75px;
   padding:55px 7%;
@@ -252,6 +298,8 @@ body {
   font-size:15px;
   line-height:1.9;
 }
+
+/* PROCESS */
 
 .process-section {
   padding-bottom:75px;
@@ -286,6 +334,8 @@ body {
   font-size:14px;
 }
 
+/* CONTACT */
+
 .production-cta {
   margin:0 0 65px;
   padding:55px 25px;
@@ -313,8 +363,10 @@ body {
   margin-bottom:25px;
 }
 
+/* FOOTER */
+
 .production-footer {
-  padding:25px 0 35px;
+  padding:25px 20px 35px;
   border-top:1px solid var(--prod-border);
   text-align:center;
   color:var(--prod-muted);
@@ -325,6 +377,8 @@ body {
 .production-footer strong {
   color:white;
 }
+
+/* MOBILE */
 
 @media(max-width:900px) {
   .services-grid {
@@ -338,7 +392,7 @@ body {
 
 @media(max-width:600px) {
   .production-page {
-    width:min(100% - 26px,1440px);
+    width:calc(100% - 26px);
   }
 
   .production-hero {
@@ -366,13 +420,18 @@ body {
     padding:25px;
   }
 
+  .leadership-feature {
+    padding:38px 25px;
+  }
+
   .network-section {
     padding:38px 25px;
     margin-bottom:55px;
   }
 
   .services-section,
-  .process-section {
+  .process-section,
+  .leadership-section {
     padding-bottom:55px;
   }
 
@@ -403,9 +462,9 @@ body {
 
 <main class="production-page">
 
-  <!-- HERO -->
   <section class="production-hero">
     <div class="hero-content">
+
       <div class="eyebrow">TL TV · CREATIVE PRODUCTION</div>
 
       <h1>
@@ -423,10 +482,50 @@ body {
         <a href="contact.html" class="primary-btn">START A PROJECT</a>
         <a href="#services" class="secondary-btn">OUR SERVICES</a>
       </div>
+
+    </div>
+  </section>
+
+  <!-- LEADERSHIP -->
+
+  <section class="leadership-section">
+
+    <div class="section-heading">
+      <div class="eyebrow">THE PEOPLE BEHIND THE NETWORK</div>
+      <h2>Leadership & Direction</h2>
+      <p>
+        The vision and leadership guiding TL TV's creative
+        direction, broadcasting and commitment to meaningful media.
+      </p>
+    </div>
+
+    <div class="leadership-feature">
+
+      <div class="leadership-label">
+        THE LIGHT TELEVISION NETWORK
+      </div>
+
+      <h3>Guided by Vision. Driven by Purpose.</h3>
+
+      <p>
+        Behind the TL TV network is a leadership team committed
+        to building a media platform that informs, inspires
+        and connects communities.
+      </p>
+
+      <p>
+        Through creative direction, strategic leadership and
+        dedication to broadcasting, the team continues to shape
+        the vision and direction of The Light Television Network.
+      </p>
+
+      <div class="leadership-accent"></div>
+
     </div>
   </section>
 
   <!-- SERVICES -->
+
   <section class="services-section" id="services">
 
     <div class="section-heading">
@@ -511,7 +610,9 @@ body {
   </section>
 
   <!-- NETWORK IDENTITY -->
+
   <section class="network-section">
+
     <div class="eyebrow">THE LIGHT TELEVISION NETWORK</div>
 
     <h2>
@@ -524,9 +625,11 @@ body {
       storytelling and broadcasting to produce media that
       informs, inspires and connects audiences.
     </p>
+
   </section>
 
   <!-- PRODUCTION PROCESS -->
+
   <section class="process-section">
 
     <div class="section-heading">
@@ -571,6 +674,7 @@ body {
   </section>
 
   <!-- CONTACT -->
+
   <section class="production-cta">
 
     <div class="eyebrow">LET'S WORK TOGETHER</div>
