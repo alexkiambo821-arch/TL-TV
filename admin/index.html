@@ -1015,7 +1015,20 @@ h2 { font-size:16px; }
   </div>
 
   <div class="incident-status-message" id="incident-action-message"></div>
+<div class="incident-notification-setup">
+  <div>
+    <strong>📲 BROADCAST ALERTS</strong>
+    <p>Enable alerts on this device when the broadcast goes offline or is restored.</p>
+    <small id="tltv-notification-status">Notifications are not enabled on this device.</small>
+  </div>
 
+  <button
+    type="button"
+    id="enable-tltv-notifications"
+    onclick="enableTLTVAdminNotifications()">
+    ENABLE NOTIFICATIONS
+  </button>
+</div>
   <div class="incident-empty" id="master-incidents">
     Connecting to incident monitoring...
   </div>
