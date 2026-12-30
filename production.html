@@ -2,69 +2,396 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Production Services | TL TV</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
-    .production-hero {
-      padding: 60px 20px;
-      text-align: center;
-      border-radius: 16px;
-      margin: 25px 0;
-      background: linear-gradient(135deg, #10152d, #24113d, #111827);
-    }
-    .production-hero h1 {
-      font-size: clamp(32px, 6vw, 56px);
-      margin: 15px 0;
-    }
-    .production-hero h1 span { color: #ff334f; }
-    .production-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-      margin: 25px 0;
-    }
-    .service-card {
-      background: #11172a;
-      border: 1px solid #252d46;
-      border-radius: 14px;
-      padding: 25px;
-    }
-    .service-icon {
-      font-size: 38px;
-      margin-bottom: 12px;
-    }
-    .service-card p { line-height: 1.7; }
-    .production-cta {
-      padding: 35px 20px;
-      margin: 30px 0;
-      text-align: center;
-      background: linear-gradient(135deg, #182747, #301737);
-      border-radius: 16px;
-    }
-    .production-cta a {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 12px 22px;
-      background: #e5223e;
-      color: white;
-      text-decoration: none;
-      border-radius: 7px;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="TL TV Production — professional photography, videography, live broadcasting and creative media services in Nakuru, Kenya.">
+<title>Production | TL TV — TWANGAA</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+:root {
+  --prod-bg:#080d18;
+  --prod-panel:#101a2b;
+  --prod-panel2:#121f34;
+  --prod-red:#e5223e;
+  --prod-blue:#168cff;
+  --prod-gold:#c7a66a;
+  --prod-text:#f5f7fb;
+  --prod-muted:#a4afc1;
+  --prod-border:rgba(255,255,255,.09);
+}
+
+* { box-sizing:border-box; }
+
+body {
+  background:var(--prod-bg);
+  color:var(--prod-text);
+}
+
+.production-page {
+  width:min(1440px, calc(100% - 40px));
+  margin:auto;
+}
+
+.production-hero {
+  min-height:510px;
+  margin:30px 0 70px;
+  padding:75px 7%;
+  display:flex;
+  align-items:center;
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--prod-border);
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 85% 20%, rgba(22,140,255,.22), transparent 38%),
+    radial-gradient(ellipse at 10% 100%, rgba(229,34,62,.19), transparent 40%),
+    linear-gradient(120deg,#101a2c,#0b1020 65%,#11172b);
+}
+
+.production-hero:after {
+  content:"";
+  position:absolute;
+  width:420px;
+  height:420px;
+  right:-150px;
+  bottom:-230px;
+  border:1px solid rgba(199,166,106,.25);
+  border-radius:50%;
+  box-shadow:
+    0 0 0 35px rgba(199,166,106,.025),
+    0 0 0 75px rgba(199,166,106,.025);
+}
+
+.hero-content {
+  position:relative;
+  z-index:2;
+  max-width:760px;
+}
+
+.eyebrow {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:var(--prod-gold);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:3px;
+  text-transform:uppercase;
+}
+
+.eyebrow:before {
+  content:"";
+  width:32px;
+  height:2px;
+  background:var(--prod-red);
+}
+
+.production-hero h1 {
+  margin:25px 0 20px;
+  font-size:clamp(43px,7vw,83px);
+  line-height:1.02;
+  letter-spacing:-3px;
+  font-weight:900;
+}
+
+.production-hero h1 span {
+  display:block;
+  color:var(--prod-red);
+}
+
+.production-hero p.description {
+  max-width:590px;
+  color:#bdc7d6;
+  font-size:17px;
+  line-height:1.9;
+}
+
+.hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-top:32px;
+}
+
+.primary-btn,
+.secondary-btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:15px 23px;
+  border-radius:5px;
+  text-decoration:none;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.5px;
+  transition:.25s ease;
+}
+
+.primary-btn {
+  color:white;
+  background:var(--prod-red);
+  border:1px solid var(--prod-red);
+}
+
+.primary-btn:hover {
+  background:#bd1933;
+  transform:translateY(-3px);
+}
+
+.secondary-btn {
+  color:white;
+  border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.035);
+}
+
+.secondary-btn:hover {
+  border-color:var(--prod-blue);
+  background:rgba(22,140,255,.1);
+}
+
+.section-heading {
+  margin-bottom:32px;
+}
+
+.section-heading .eyebrow {
+  margin-bottom:13px;
+}
+
+.section-heading h2 {
+  margin:0;
+  font-size:clamp(29px,4vw,43px);
+  letter-spacing:-1.3px;
+}
+
+.section-heading p {
+  max-width:620px;
+  color:var(--prod-muted);
+  line-height:1.8;
+  margin-top:12px;
+}
+
+.services-section {
+  padding:10px 0 75px;
+}
+
+.services-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+}
+
+.service-card {
+  min-height:250px;
+  padding:29px;
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--prod-border);
+  border-radius:12px;
+  background:linear-gradient(145deg,#121d30,#0e1627);
+  transition:transform .3s ease,border-color .3s ease;
+}
+
+.service-card:hover {
+  transform:translateY(-5px);
+  border-color:rgba(22,140,255,.5);
+}
+
+.service-number {
+  color:var(--prod-gold);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
+.service-card h3 {
+  margin:27px 0 12px;
+  font-size:21px;
+}
+
+.service-card p {
+  color:var(--prod-muted);
+  line-height:1.8;
+  font-size:14px;
+  margin:0;
+}
+
+.service-line {
+  width:40px;
+  height:3px;
+  margin-top:23px;
+  background:linear-gradient(90deg,var(--prod-red),var(--prod-blue));
+}
+
+.network-section {
+  margin:10px 0 75px;
+  padding:55px 7%;
+  border-radius:15px;
+  border:1px solid var(--prod-border);
+  background:
+    radial-gradient(circle at 90% 10%,rgba(22,140,255,.16),transparent 35%),
+    linear-gradient(120deg,#111b30,#101323);
+}
+
+.network-section h2 {
+  max-width:750px;
+  margin:15px 0;
+  font-size:clamp(30px,4.5vw,49px);
+  line-height:1.15;
+  letter-spacing:-1.5px;
+}
+
+.network-section h2 span {
+  color:var(--prod-gold);
+}
+
+.network-section p {
+  max-width:680px;
+  color:var(--prod-muted);
+  font-size:15px;
+  line-height:1.9;
+}
+
+.process-section {
+  padding-bottom:75px;
+}
+
+.process-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+
+.process-item {
+  padding:25px 0;
+  border-top:1px solid rgba(255,255,255,.2);
+}
+
+.process-item span {
+  color:var(--prod-red);
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+
+.process-item h3 {
+  margin:17px 0 10px;
+  font-size:19px;
+}
+
+.process-item p {
+  color:var(--prod-muted);
+  line-height:1.8;
+  font-size:14px;
+}
+
+.production-cta {
+  margin:0 0 65px;
+  padding:55px 25px;
+  text-align:center;
+  border-radius:15px;
+  border:1px solid rgba(229,34,62,.25);
+  background:
+    radial-gradient(ellipse at 50% 120%,rgba(229,34,62,.2),transparent 60%),
+    linear-gradient(135deg,#111b30,#151426);
+}
+
+.production-cta .eyebrow {
+  justify-content:center;
+}
+
+.production-cta h2 {
+  margin:17px 0 12px;
+  font-size:clamp(28px,4vw,43px);
+  letter-spacing:-1px;
+}
+
+.production-cta p {
+  color:var(--prod-muted);
+  line-height:1.8;
+  margin-bottom:25px;
+}
+
+.production-footer {
+  padding:25px 0 35px;
+  border-top:1px solid var(--prod-border);
+  text-align:center;
+  color:var(--prod-muted);
+  font-size:12px;
+  letter-spacing:1px;
+}
+
+.production-footer strong {
+  color:white;
+}
+
+@media(max-width:900px) {
+  .services-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .production-hero {
+    min-height:440px;
+  }
+}
+
+@media(max-width:600px) {
+  .production-page {
+    width:min(100% - 26px,1440px);
+  }
+
+  .production-hero {
+    min-height:440px;
+    padding:50px 24px;
+    margin:18px 0 50px;
+    border-radius:13px;
+  }
+
+  .production-hero h1 {
+    letter-spacing:-2px;
+  }
+
+  .production-hero p.description {
+    font-size:15px;
+  }
+
+  .services-grid,
+  .process-grid {
+    grid-template-columns:1fr;
+  }
+
+  .service-card {
+    min-height:auto;
+    padding:25px;
+  }
+
+  .network-section {
+    padding:38px 25px;
+    margin-bottom:55px;
+  }
+
+  .services-section,
+  .process-section {
+    padding-bottom:55px;
+  }
+
+  .production-cta {
+    padding:40px 20px;
+  }
+}
+</style>
 </head>
+
 <body>
-  
+
 <header class="topbar">
   <a class="brand" href="index.html" aria-label="TL TV homepage">
     <img src="tltv-logo.png" alt="TL TV - Twangaa">
   </a>
 </header>
 
-
- <nav class="nav">
+<nav class="nav">
   <a href="index.html">Home</a>
   <a href="about.html">About</a>
   <a href="news.html">News</a>
@@ -74,62 +401,200 @@
   <a href="contact.html">Contact</a>
 </nav>
 
-  <main class="container">
-    <section class="production-hero">
-      <p>CREATIVE IDEAS. PROFESSIONAL RESULTS.</p>
-      <h1>TL TV <span>Production</span></h1>
-      <p>We capture moments, tell stories and bring your vision to life.</p>
-    </section>
+<main class="production-page">
 
-    <h2>Our Services</h2>
+  <!-- HERO -->
+  <section class="production-hero">
+    <div class="hero-content">
+      <div class="eyebrow">TL TV · CREATIVE PRODUCTION</div>
 
-    <section class="production-grid">
+      <h1>
+        Bringing Ideas
+        <span>Into Focus.</span>
+      </h1>
+
+      <p class="description">
+        From the first frame to the final production, TL TV turns
+        ideas, events and important moments into compelling visual
+        experiences.
+      </p>
+
+      <div class="hero-actions">
+        <a href="contact.html" class="primary-btn">START A PROJECT</a>
+        <a href="#services" class="secondary-btn">OUR SERVICES</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services-section" id="services">
+
+    <div class="section-heading">
+      <div class="eyebrow">WHAT WE DO</div>
+      <h2>Production Capabilities</h2>
+      <p>
+        Creative and technical media services designed to capture
+        important moments, communicate ideas and deliver quality
+        visual content.
+      </p>
+    </div>
+
+    <div class="services-grid">
+
       <article class="service-card">
-        <div class="service-icon">📸</div>
+        <div class="service-number">01 / VISUALS</div>
         <h3>Photography</h3>
-        <p>Portraits, celebrations, events and memorable moments captured with care.</p>
+        <p>
+          Professional event photography, portraits, celebrations
+          and corporate coverage, capturing the details and moments
+          worth remembering.
+        </p>
+        <div class="service-line"></div>
       </article>
 
       <article class="service-card">
-        <div class="service-icon">🎥</div>
+        <div class="service-number">02 / FILM</div>
         <h3>Videography</h3>
-        <p>Event coverage, interviews, promotional videos and creative storytelling.</p>
+        <p>
+          Event films, promotional productions, interviews and
+          documentary-style storytelling created to communicate
+          your message.
+        </p>
+        <div class="service-line"></div>
       </article>
 
       <article class="service-card">
-        <div class="service-icon">📡</div>
-        <h3>Live Streaming</h3>
-        <p>Live coverage for church services, weddings, conferences and special events.</p>
+        <div class="service-number">03 / BROADCAST</div>
+        <h3>Live Broadcasting</h3>
+        <p>
+          Live streaming and multi-camera event coverage for
+          churches, conferences, celebrations and other special
+          occasions.
+        </p>
+        <div class="service-line"></div>
       </article>
 
       <article class="service-card">
-        <div class="service-icon">✂️</div>
+        <div class="service-number">04 / POST-PRODUCTION</div>
         <h3>Video Editing</h3>
-        <p>Thoughtful editing, highlights, colour correction, titles and finished videos.</p>
+        <p>
+          Professional post-production, highlights, transitions,
+          colour correction, titles and polished final video
+          presentations.
+        </p>
+        <div class="service-line"></div>
       </article>
 
       <article class="service-card">
-        <div class="service-icon">🎨</div>
+        <div class="service-number">05 / DESIGN</div>
         <h3>Graphics & Branding</h3>
-        <p>Promotional posters, event graphics, social media designs and visual identities.</p>
+        <p>
+          Visual communication through promotional graphics,
+          event posters, social media artwork and creative
+          brand materials.
+        </p>
+        <div class="service-line"></div>
       </article>
 
       <article class="service-card">
-        <div class="service-icon">🎤</div>
-        <h3>Interviews & Coverage</h3>
-        <p>Interviews, community stories and coverage of events worth sharing.</p>
+        <div class="service-number">06 / STORYTELLING</div>
+        <h3>Interviews & Event Coverage</h3>
+        <p>
+          Interviews, special reports, community features and
+          event coverage that bring people, experiences and
+          stories into the spotlight.
+        </p>
+        <div class="service-line"></div>
       </article>
-    </section>
 
-    <section class="production-cta">
-      <h2>Let's Create Something Great</h2>
-      <p>Have an event or creative project? Get in touch with TL TV.</p>
-      <a href="contact.html">Contact Our Team</a>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <footer>
-    <p>© 2026 TL TV · TWANGAA</p>
-  </footer>
+  <!-- NETWORK IDENTITY -->
+  <section class="network-section">
+    <div class="eyebrow">THE LIGHT TELEVISION NETWORK</div>
+
+    <h2>
+      Stories that matter.
+      <span>Television that connects.</span>
+    </h2>
+
+    <p>
+      Based in Nakuru, Kenya, TL TV combines creativity,
+      storytelling and broadcasting to produce media that
+      informs, inspires and connects audiences.
+    </p>
+  </section>
+
+  <!-- PRODUCTION PROCESS -->
+  <section class="process-section">
+
+    <div class="section-heading">
+      <div class="eyebrow">FROM IDEA TO DELIVERY</div>
+      <h2>How We Work</h2>
+      <p>
+        Every production starts with understanding the vision
+        and ends with delivering content ready to make an impact.
+      </p>
+    </div>
+
+    <div class="process-grid">
+
+      <article class="process-item">
+        <span>01 — DISCOVERY</span>
+        <h3>Understand the Vision</h3>
+        <p>
+          We discuss your project, requirements, event details
+          and the results you want to achieve.
+        </p>
+      </article>
+
+      <article class="process-item">
+        <span>02 — PRODUCTION</span>
+        <h3>Bring It to Life</h3>
+        <p>
+          Our production process brings together planning,
+          camera work, creativity and technical execution.
+        </p>
+      </article>
+
+      <article class="process-item">
+        <span>03 — DELIVERY</span>
+        <h3>Deliver the Experience</h3>
+        <p>
+          Your finished photographs, videos or production
+          content are prepared for delivery and presentation.
+        </p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="production-cta">
+
+    <div class="eyebrow">LET'S WORK TOGETHER</div>
+
+    <h2>Have a Project in Mind?</h2>
+
+    <p>
+      Tell us what you are planning. Let's discuss how TL TV
+      can bring your next production to life.
+    </p>
+
+    <a href="contact.html" class="primary-btn">
+      CONTACT TL TV
+    </a>
+
+  </section>
+
+</main>
+
+<footer class="production-footer">
+  <strong>TL TV KENYA</strong>
+  <p>NAKURU · KENYA</p>
+  <p>© 2026 TL TV · TWANGAA. ALL RIGHTS RESERVED.</p>
+</footer>
+
 </body>
 </html>
