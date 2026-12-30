@@ -2643,7 +2643,49 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+async function enableTLTVAdminNotifications() {
+  const button = document.getElementById("enable-tltv-notifications");
+  const status = document.getElementById("tltv-notification-status");
 
+  const OneSignal = window.TLTVOneSignal;
+
+  if (!OneSignal) {
+    status.textContent = "Notification service is still loading. Refresh and try again.";
+    return;
+  }
+
+  if (!OneSignal.Notifications.isPushSupported()) {
+    status.textContent = "Push notifications are not supported by this browser.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Requesting notification permission...";
+
+  try {
+    await OneSignal.Notifications.requestPermission();
+
+    if (!OneSignal.Notifications.permission) {
+      status.textContent = "Permission not granted. Allow notifications in your browser settings.";
+      return;
+    }
+
+    await OneSignal.User.PushSubscription.optIn();
+
+    if (OneSignal.User.PushSubscription.optedIn) {
+      status.textContent = "✓ Broadcast alerts enabled on this device.";
+      button.textContent = "NOTIFICATIONS ENABLED";
+    } else {
+      status.textContent = "Permission granted, but subscription is not confirmed yet. Please try again.";
+    }
+
+  } catch (error) {
+    console.error("TL TV notification setup error:", error);
+    status.textContent = "Could not enable notifications. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+}
 </script>
 
 <script src="auth-guard.js"></script>
