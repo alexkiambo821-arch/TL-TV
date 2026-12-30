@@ -1517,7 +1517,12 @@ async function checkBroadcastPcWatchdog(env) {
     );
 
     console.log("TL TV BROADCAST PC INCIDENT CREATED:", reason);
-
+await sendTLTVBroadcastPush(
+  env,
+  "TL TV Broadcast Offline",
+  reason,
+  "broadcast_pc_offline"
+);
     return;
   }
 
@@ -1541,6 +1546,12 @@ async function checkBroadcastPcWatchdog(env) {
     );
 
     console.log("TL TV BROADCAST PC INCIDENT RESOLVED.");
+    await sendTLTVBroadcastPush(
+  env,
+  "TL TV Broadcast Restored",
+  "The broadcasting computer is back online and vMix is running again.",
+  "broadcast_pc_restored"
+);
   }
 }
 
