@@ -14,7 +14,28 @@
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
 
 <title>TL TV Digital | Admin Control</title>
+<!-- TL TV ADMIN PUSH NOTIFICATIONS -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+OneSignalDeferred.push(async function(OneSignal) {
+  await OneSignal.init({
+    appId: "a6c73bf6-0b25-4e7a-b2df-dc0b974a9037",
+    serviceWorkerPath: "admin/onesignal/OneSignalSDKWorker.js",
+    serviceWorkerParam: {
+      scope: "/admin/onesignal/"
+    },
+    autoResubscribe: true,
+    welcomeNotification: {
+      disable: true
+    }
+  });
+
+  console.log("TL TV Admin OneSignal initialized.");
+});
+</script>
 <style>
 :root {
   --bg:#080e1a;
