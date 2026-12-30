@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,77 +6,105 @@
 <meta name="theme-color" content="#080d18">
 <meta name="description" content="Watch TL TV Digital live television. The Light TV Nakuru Kenya.">
 <title>TL TV | Live Television</title>
-<link rel="stylesheet" href="style.css">
 
+<link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --gold:#c7a66a;
-  --gold-light:#e2c58c;
-  --red:#9e263d;
-  --red-light:#d94b61;
-  --navy:#080d18;
-  --panel:#111a2b;
-  --panel-light:#17243a;
-  --border:#2a3952;
+  --red:#ff263f;
+  --blue:#168cff;
+  --navy:#070b18;
+  --panel:#10182c;
   --muted:#aab5cc;
-  --white:#f8f7f4;
+  --border:#263653;
 }
 
-* {box-sizing:border-box}
+* {
+  box-sizing:border-box;
+}
+
+html, body {
+  width:100%;
+  min-height:100%;
+  margin:0;
+  overflow-x:hidden;
+}
 
 body {
   background:var(--navy);
-  color:var(--white);
+  color:#fff;
 }
 
+/* FULL-WIDTH PAGE */
+
 main.container {
-  max-width:1440px;
+  display:block;
+  width:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+  padding:clamp(14px,2.5vw,38px) clamp(12px,2.5vw,40px) !important;
 }
+
+.topbar, .nav {
+  width:100%;
+}
+
+/* BRAND HERO */
 
 .live-hero {
   position:relative;
+  isolation:isolate;
   overflow:hidden;
+  width:100%;
+  margin:12px 0 38px;
+  padding:clamp(45px,7vw,85px) 20px;
   text-align:center;
-  padding:75px 20px;
-  margin:30px 0 45px;
-  border:1px solid #59452e;
-  border-radius:20px;
+  border:1px solid #263d65;
+  border-radius:18px;
   background:
-    radial-gradient(ellipse at 15% 50%,#17243b 0%,transparent 55%),
-    radial-gradient(ellipse at 85% 40%,#3b1728 0%,transparent 50%),
-    linear-gradient(135deg,#080d18,#171525,#080d18);
+    radial-gradient(ellipse at 15% 50%,rgba(22,140,255,.24),transparent 52%),
+    radial-gradient(ellipse at 85% 45%,rgba(255,38,63,.19),transparent 52%),
+    linear-gradient(135deg,#080d1e,#111a31 55%,#080d1e);
 }
 
 .live-brand-mark {
-  font-size:clamp(52px,9vw,88px);
+  font-size:clamp(48px,8vw,82px);
   font-weight:1000;
-  letter-spacing:-5px;
+  letter-spacing:-4px;
+  text-shadow:0 0 30px rgba(22,140,255,.35);
 }
 
-.live-brand-mark span {color:var(--gold)}
+.live-brand-mark span,
+.live-hero h1 span {
+  color:var(--red);
+}
 
 .live-brand-mark small {
   display:block;
-  font-size:11px;
-  letter-spacing:9px;
+  margin-top:5px;
   color:var(--muted);
-  margin-top:4px;
+  font-size:12px;
+  letter-spacing:8px;
 }
 
 .live-hero h1 {
-  font-size:clamp(28px,5vw,48px);
   margin:25px 0 10px;
-  letter-spacing:-1px;
+  font-size:clamp(27px,4vw,48px);
 }
-
-.live-hero h1 span {color:var(--gold)}
 
 .live-hero p {
   color:var(--muted);
-  letter-spacing:1px;
+  line-height:1.7;
+}
+
+/* GENERAL SECTIONS */
+
+.broadcast-section,
+.schedule-section {
+  width:100%;
+  margin:38px 0;
 }
 
 .section-heading {
@@ -85,90 +112,55 @@ main.container {
   justify-content:space-between;
   align-items:center;
   flex-wrap:wrap;
-  gap:15px;
-  margin-bottom:18px;
+  gap:18px;
+  margin-bottom:20px;
 }
 
-.section-heading h2 {
-  margin:0;
-  font-size:clamp(22px,4vw,30px);
-}
-
-.broadcast-section,
-.schedule-section,
-.premium-chat-section {
-  margin:42px 0;
+.section-heading h2,
+.premium-chat-heading h2 {
+  margin:7px 0;
+  font-size:clamp(22px,3vw,32px);
 }
 
 .premium-eyebrow {
-  display:block;
-  color:var(--gold);
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:3px;
-  margin-bottom:9px;
-}
-
-.premium-heading-description {
-  color:var(--muted);
-  margin-top:8px;
-  line-height:1.6;
-}
-
-.premium-live-status {
-  display:inline-flex;
-  align-items:center;
-  gap:9px;
-  padding:10px 16px;
-  border-radius:30px;
-  background:#211a13;
-  border:1px solid #72532c;
-  color:var(--gold-light);
-  font-size:10px;
+  color:var(--blue);
+  font-size:11px;
   font-weight:900;
   letter-spacing:2px;
 }
 
-.premium-live-status span {
-  width:8px;
-  height:8px;
-  background:var(--gold);
-  border-radius:50%;
+.premium-heading-description {
+  margin:5px 0;
+  color:var(--muted);
+  line-height:1.6;
 }
 
-.premium-live-status.is-live {
-  background:#29121b;
-  border-color:#762638;
-  color:#ff6577;
-}
-
-.premium-live-status.is-live span {
-  background:#ff263f;
-  box-shadow:0 0 12px #ff263f;
-}
+/* PLAYER */
 
 .premium-player {
-  background:#070b13;
-  border:1px solid var(--border);
-  border-radius:17px;
+  width:100%;
   overflow:hidden;
-  box-shadow:0 20px 55px rgba(0,0,0,.32);
+  border:1px solid #2a3d60;
+  border-radius:16px;
+  background:#080d19;
+  box-shadow:0 15px 45px rgba(0,0,0,.25);
 }
 
 .premium-video-container {
   position:relative;
   width:100%;
-  aspect-ratio:16/9;
-  background:#02050b;
+  aspect-ratio:16 / 9;
+  min-height:220px;
   overflow:hidden;
+  background:#02050b;
 }
 
 #tltv-native-video {
   display:block;
   width:100%;
   height:100%;
-  background:#02050b;
   object-fit:contain;
+  background:#02050b;
 }
 
 .premium-video-overlay {
@@ -176,44 +168,45 @@ main.container {
   inset:0;
   z-index:2;
   display:flex;
-  align-items:center;
-  justify-content:center;
   flex-direction:column;
-  padding:20px;
+  justify-content:center;
+  align-items:center;
+  padding:25px;
   text-align:center;
   background:
-    radial-gradient(ellipse at center,#1a2941 0%,#0b1221 60%,#03060c 100%);
-  transition:opacity .4s ease;
+    radial-gradient(ellipse at center,rgba(20,48,88,.96),rgba(5,9,19,.98) 75%);
 }
 
 .premium-video-overlay.hidden {
-  opacity:0;
-  pointer-events:none;
+  display:none;
 }
 
 .premium-video-brand {
-  font-size:clamp(45px,8vw,85px);
+  font-size:clamp(42px,7vw,76px);
   font-weight:1000;
-  letter-spacing:-5px;
+  letter-spacing:-4px;
 }
 
-.premium-video-brand span {color:var(--gold)}
+.premium-video-brand span {
+  color:var(--red);
+}
 
 .premium-video-line {
-  width:65px;
-  height:2px;
-  background:var(--gold);
+  width:75px;
+  height:3px;
   margin:15px auto;
+  border-radius:5px;
+  background:linear-gradient(90deg,var(--blue),var(--red));
 }
 
 .premium-video-overlay h3 {
-  font-size:clamp(15px,3vw,23px);
-  letter-spacing:3px;
   margin:8px 0;
+  font-size:clamp(16px,2vw,24px);
+  letter-spacing:2px;
 }
 
 .premium-video-overlay p {
-  max-width:520px;
+  max-width:580px;
   color:#bdc8da;
   line-height:1.7;
 }
@@ -221,11 +214,10 @@ main.container {
 .premium-signal-label {
   display:inline-block;
   margin-top:12px;
-  padding:8px 17px;
-  border:1px solid #72532c;
-  color:var(--gold-light);
-  background:#211a13;
-  border-radius:4px;
+  padding:9px 16px;
+  border:1px solid rgba(22,140,255,.5);
+  border-radius:30px;
+  color:#8bc5ff;
   font-size:10px;
   font-weight:900;
   letter-spacing:2px;
@@ -235,45 +227,78 @@ main.container {
   position:absolute;
   top:0;
   left:0;
-  right:0;
   z-index:3;
   display:flex;
   justify-content:space-between;
+  width:100%;
   padding:15px 18px;
+  background:linear-gradient(rgba(0,0,0,.7),transparent);
+  color:#dbe6f8;
   font-size:10px;
   font-weight:900;
-  letter-spacing:2px;
-  color:#fff;
-  background:linear-gradient(#0009,transparent);
+  letter-spacing:1.5px;
   pointer-events:none;
 }
 
 .premium-player-live {
-  color:var(--gold-light);
+  color:#ff7181;
 }
 
 .premium-player-live.is-live {
-  color:#ff5268;
+  color:#ff263f;
+}
+
+.premium-live-status {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:10px 15px;
+  border:1px solid #6b263b;
+  border-radius:30px;
+  background:#261321;
+  color:#ff7181;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+
+.premium-live-status span {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--red);
+  box-shadow:0 0 12px var(--red);
+}
+
+.premium-live-status.is-live {
+  border-color:#9e263d;
+  background:#35101d;
+  color:#ff8997;
 }
 
 .premium-player-controls {
   display:flex;
-  align-items:center;
   justify-content:space-between;
+  align-items:center;
   flex-wrap:wrap;
-  gap:18px;
-  padding:22px;
-  background:linear-gradient(100deg,#111a2b,#151729);
+  gap:20px;
+  padding:24px;
+  background:linear-gradient(110deg,#101a30,#111426);
+}
+
+.premium-channel-info {
+  min-width:220px;
+  flex:1;
 }
 
 .premium-channel-info h3 {
-  margin:5px 0;
-  font-size:20px;
+  margin:8px 0;
+  font-size:22px;
 }
 
 .premium-channel-info p {
+  margin:0;
   color:var(--muted);
-  margin:7px 0 0;
   line-height:1.6;
 }
 
@@ -285,30 +310,36 @@ main.container {
 }
 
 .premium-player-actions label {
-  color:var(--gold);
+  color:var(--muted);
   font-size:10px;
   font-weight:900;
-  letter-spacing:2px;
+  letter-spacing:1px;
 }
 
 .premium-player-actions select,
 .premium-player-actions button {
-  padding:12px 15px;
+  min-height:43px;
+  padding:11px 15px;
+  border:1px solid #344565;
   border-radius:7px;
-  border:1px solid #35445d;
-  background:#18243a;
-  color:white;
+  background:#17233a;
+  color:#fff;
   font-weight:800;
 }
 
 .premium-player-actions button {
-  background:linear-gradient(110deg,#9e263d,#681a30);
-  border-color:#9e263d;
+  border:0;
+  background:linear-gradient(110deg,var(--blue),#0754b5);
   cursor:pointer;
 }
 
 .premium-player-actions button:hover {
-  filter:brightness(1.2);
+  background:linear-gradient(110deg,var(--red),#a91c50);
+}
+
+.premium-player-actions button:disabled {
+  opacity:.6;
+  cursor:wait;
 }
 
 .premium-player-footer {
@@ -316,301 +347,361 @@ main.container {
   justify-content:space-between;
   flex-wrap:wrap;
   gap:10px;
-  padding:13px 20px;
-  color:#aab5cc;
-  background:#0a1020;
+  padding:14px 20px;
+  background:#080e1c;
+  color:var(--muted);
   font-size:10px;
+  letter-spacing:1px;
+}
+
+/* LIVE CHAT */
+
+.premium-chat-section {
+  width:100%;
+  margin:38px 0;
+  padding:clamp(18px,3vw,30px);
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:linear-gradient(145deg,#111b31,#0b1120);
+}
+
+.premium-chat-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+}
+
+.premium-chat-label {
+  padding:9px 14px;
+  border:1px solid #244b78;
+  border-radius:30px;
+  background:#102747;
+  color:#8bc5ff;
+  font-size:10px;
+  font-weight:900;
   letter-spacing:1.5px;
 }
 
-#tltv-emergency-banner {
-  display:none;
-  margin:20px 0;
-  padding:22px;
-  border:1px solid #ff263f;
-  border-left:5px solid #ff263f;
-  border-radius:12px;
-  background:linear-gradient(110deg,#35101d,#17182b);
-  color:white;
-}
-
-#tltv-emergency-banner h2 {
-  color:#ff5268;
-  margin:0 0 10px;
-}
-
-#tltv-emergency-banner p {
-  margin:0;
-  line-height:1.7;
-}
-
-#tltv-announcement {
-  display:none;
-  margin:20px 0;
-  padding:18px 20px;
-  background:#182238;
-  border:1px solid var(--gold);
+#chat-messages {
+  height:320px;
+  overflow-y:auto;
+  margin:22px 0;
+  padding:18px;
+  border:1px solid #263653;
   border-radius:10px;
+  background:#080d19;
+}
+
+.chat-message {
+  padding:11px 0;
+  border-bottom:1px solid #202d45;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.chat-message strong {
+  color:#65b2ff;
+}
+
+.premium-chat-form {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.premium-chat-form input {
+  min-width:0;
+  flex:1 1 200px;
+  padding:14px;
+  border:1px solid #344565;
+  border-radius:8px;
+  outline:none;
+  background:#080d19;
   color:white;
-  line-height:1.7;
 }
 
-#tltv-maintenance-screen {
-  display:none;
-  padding:55px 20px;
-  margin:25px 0;
-  text-align:center;
-  border:1px solid #59452e;
-  border-radius:16px;
-  background:linear-gradient(135deg,#101b34,#241326);
+.premium-chat-form input:focus {
+  border-color:var(--blue);
 }
 
-#tltv-maintenance-screen h2 {color:var(--gold)}
-#tltv-maintenance-screen p {color:var(--muted)}
+.premium-chat-form button {
+  padding:14px 22px;
+  border:0;
+  border-radius:8px;
+  background:linear-gradient(110deg,var(--blue),#0754b5);
+  color:white;
+  font-weight:900;
+  cursor:pointer;
+}
+
+/* PROGRAMME SCHEDULE */
 
 .schedule-intro {
+  margin-bottom:22px;
   color:var(--muted);
   line-height:1.7;
-  margin-bottom:20px;
 }
 
-.schedule-featured {
+.schedule-featured,
+.network-info {
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-  gap:16px;
-  margin-bottom:25px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  gap:18px;
+  width:100%;
+  margin:20px 0;
 }
 
-.schedule-feature-card {
-  padding:23px;
+.schedule-feature-card,
+.network-card {
+  padding:24px;
   border:1px solid var(--border);
   border-radius:13px;
-  background:linear-gradient(145deg,#17243a,#101629);
+  background:linear-gradient(145deg,#121d34,#0b1121);
 }
 
 .schedule-feature-card.current {
-  border-color:var(--gold);
-  box-shadow:0 0 20px #c7a66a18;
+  border-color:var(--blue);
+  box-shadow:inset 3px 0 var(--blue);
 }
 
-.schedule-label {
-  color:var(--gold);
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:2px;
-  margin-bottom:12px;
-}
-
-.schedule-feature-card h3 {
-  margin:0 0 10px;
-  font-size:20px;
+.schedule-feature-card h3,
+.network-card h3 {
+  margin-top:10px;
 }
 
 .schedule-feature-card p,
-.programme-item p {
+.network-card p {
   color:var(--muted);
-  line-height:1.6;
+  line-height:1.7;
+}
+
+.schedule-label {
+  color:var(--blue);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.5px;
 }
 
 .schedule-day {
+  width:100%;
   margin:20px 0;
   padding:20px;
-  background:#10182b;
   border:1px solid var(--border);
   border-radius:13px;
+  background:#10182c;
 }
 
-.schedule-day h3 {color:var(--gold)}
+.schedule-day h3 {
+  color:#65b2ff;
+}
 
 .programme-item {
   display:flex;
   justify-content:space-between;
   align-items:center;
   flex-wrap:wrap;
-  gap:12px;
+  gap:15px;
   padding:15px 0;
   border-bottom:1px solid #263653;
 }
 
-.programme-item:last-child {border-bottom:none}
-.programme-item h4 {margin:0 0 6px}
+.programme-item:last-child {
+  border-bottom:0;
+}
+
+.programme-item p {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+}
 
 .programme-time {
-  color:white;
+  color:#fff;
   font-weight:800;
-  font-size:13px;
 }
 
 .programme-live {
-  color:#ff6577;
+  color:#ff5268;
   font-size:10px;
   font-weight:900;
 }
 
 .schedule-loading,
 .schedule-error {
-  padding:25px;
-  text-align:center;
+  padding:20px;
   color:var(--muted);
-  background:#10182c;
-  border-radius:12px;
 }
 
-.schedule-error {color:#ff8795}
+/* ANNOUNCEMENTS AND MAINTENANCE */
 
-.premium-chat-section {
-  padding:25px;
-  background:linear-gradient(145deg,#111a2b,#0b1220);
-  border:1px solid var(--border);
-  border-radius:16px;
-}
-
-.premium-chat-heading h2 {margin:0}
-
-.premium-chat-label {
-  color:var(--gold);
-  border:1px solid #72532c;
-  padding:9px 14px;
-  border-radius:30px;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:2px;
-}
-
-#chat-messages {
-  height:300px;
-  overflow-y:auto;
-  padding:18px;
-  background:#080e19;
-  border:1px solid #263653;
-  border-radius:10px;
+#tltv-emergency-banner {
+  display:none;
+  width:100%;
   margin:20px 0;
+  padding:22px;
+  border:1px solid var(--red);
+  border-left:5px solid var(--red);
+  border-radius:12px;
+  background:linear-gradient(110deg,#35101d,#17182b);
 }
 
-.chat-message {
-  padding:10px 0;
-  border-bottom:1px solid #263653;
+#tltv-emergency-banner[data-priority="CRITICAL"] {
+  background:linear-gradient(110deg,#57101c,#201326);
+}
+
+#tltv-emergency-banner h2 {
+  color:#ff7181;
+}
+
+#tltv-announcement {
+  display:none;
+  width:100%;
+  margin:20px 0;
+  padding:18px 20px;
+  border:1px solid var(--blue);
+  border-radius:10px;
+  background:#122747;
+}
+
+#tltv-announcement-message {
+  margin-top:7px;
   line-height:1.6;
-  overflow-wrap:anywhere;
 }
 
-.chat-message strong {color:var(--gold)}
-
-.premium-chat-form {
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
+#tltv-maintenance-screen {
+  display:none;
+  width:100%;
+  margin:25px 0;
+  padding:60px 20px;
+  text-align:center;
+  border:1px solid #34496e;
+  border-radius:16px;
+  background:linear-gradient(135deg,#101b34,#241326);
 }
 
-.premium-chat-form input {
-  flex:1;
-  min-width:150px;
-  padding:13px;
-  border-radius:7px;
-  border:1px solid #35445d;
-  background:#080e19;
-  color:white;
+#tltv-maintenance-screen h2 {
+  color:var(--red);
 }
 
-.premium-chat-form button {
-  padding:13px 20px;
-  background:linear-gradient(110deg,#9e263d,#681a30);
-  border:0;
-  border-radius:7px;
-  color:white;
-  font-weight:900;
-  cursor:pointer;
+#tltv-maintenance-screen p {
+  color:#c4cee0;
+  line-height:1.7;
 }
+
+/* BANNER AND NETWORK */
+
+.broadcast-banner {
+  width:100%;
+  margin:38px 0;
+  padding:32px 22px;
+  text-align:center;
+  border:1px solid #354367;
+  border-radius:14px;
+  background:linear-gradient(100deg,#17132b,#132746,#291225);
+}
+
+.broadcast-banner h2 span {
+  color:var(--red);
+}
+
+.broadcast-banner p {
+  color:var(--muted);
+  line-height:1.7;
+}
+
+/* VIEWER ANALYTICS */
 
 .viewer-analytics {
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
   gap:15px;
-  margin:35px 0;
+  width:100%;
+  margin:38px 0 20px;
 }
 
 .viewer-stat {
   display:flex;
   flex-direction:column;
   align-items:center;
-  padding:22px;
-  background:linear-gradient(145deg,#17243a,#101629);
+  gap:8px;
+  padding:24px;
   border:1px solid var(--border);
   border-radius:12px;
+  background:#10182c;
 }
 
 .viewer-stat strong {
+  color:#fff;
   font-size:30px;
-  color:var(--gold);
 }
 
 .viewer-stat small {
-  margin-top:6px;
   color:var(--muted);
   font-size:10px;
-  letter-spacing:2px;
+  font-weight:900;
+  letter-spacing:1.5px;
 }
 
 .live-dot {
-  width:7px;
-  height:7px;
-  background:#ff263f;
+  width:9px;
+  height:9px;
   border-radius:50%;
-  margin-bottom:8px;
+  background:var(--red);
+  box-shadow:0 0 12px var(--red);
 }
 
-.broadcast-banner {
-  margin:40px 0;
-  padding:32px;
+footer {
+  width:100%;
+  padding:25px 15px;
   text-align:center;
-  border-radius:15px;
-  background:linear-gradient(100deg,#17132b,#13213a,#291225);
-  border:1px solid #59452e;
-}
-
-.broadcast-banner h2 span {color:var(--gold)}
-.broadcast-banner p {
+  background:#050914;
   color:var(--muted);
-  line-height:1.7;
 }
 
-.network-info {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:18px;
-  margin:30px 0;
-}
+/* RESPONSIVE */
 
-.network-card {
-  padding:24px;
-  border:1px solid var(--border);
-  border-radius:13px;
-  background:linear-gradient(145deg,#121c30,#0b1121);
-  transition:.3s;
-}
+@media (max-width:700px) {
+  main.container {
+    padding:12px 10px !important;
+  }
 
-.network-card:hover {
-  transform:translateY(-4px);
-  border-color:var(--gold);
-}
+  .live-hero {
+    margin-top:10px;
+    border-radius:12px;
+  }
 
-.network-card h3 {color:var(--gold)}
-.network-card p {
-  color:var(--muted);
-  line-height:1.7;
-}
+  .premium-player-controls {
+    padding:17px;
+  }
 
-@media(max-width:600px) {
-  .live-hero {padding:48px 15px}
-  .premium-player-controls {align-items:flex-start}
-  .premium-player-actions {width:100%}
-  .premium-player-actions select,
-  .premium-player-actions button {flex:1}
-  .premium-chat-form input {width:100%}
-  .premium-chat-form button {width:100%}
-  .premium-chat-section {padding:17px}
-}
+  .premium-player-actions {
+    width:100%;
+  }
 
+  .premium-player-actions select {
+    flex:1;
+  }
+
+  .premium-player-actions button {
+    flex:1;
+  }
+
+  .premium-player-footer {
+    font-size:9px;
+  }
+
+  #chat-messages {
+    height:280px;
+  }
+
+  .premium-chat-form input,
+  .premium-chat-form button {
+    width:100%;
+    flex-basis:100%;
+  }
+}
 </style>
 </head>
 
@@ -658,15 +749,11 @@ main.container {
     TL <span>TV</span>
     <small>TWANGAA</small>
   </div>
-
   <h1>THE HOME OF <span>LIVE TELEVISION</span></h1>
   <p>Your stories. Your people. Your screen.</p>
 </section>
 
-
-<!-- ==========================================
-     TL TV INDEPENDENT LIVE PLAYER
-     ========================================== -->
+<!-- INDEPENDENT TL TV PLAYER -->
 
 <section class="broadcast-section" id="tltv-native-broadcast">
 
@@ -699,10 +786,7 @@ main.container {
 
       <div class="premium-video-overlay" id="native-player-overlay">
 
-        <div class="premium-video-brand">
-          TL <span>TV</span>
-        </div>
-
+        <div class="premium-video-brand">TL <span>TV</span></div>
         <div class="premium-video-line"></div>
 
         <h3 id="native-player-heading">THE LIGHT TV NAKURU</h3>
@@ -739,14 +823,10 @@ main.container {
 
       <div class="premium-player-actions">
         <label for="native-quality">QUALITY</label>
-
         <select id="native-quality" aria-label="Streaming quality">
           <option value="-1">AUTO QUALITY</option>
         </select>
-
-        <button type="button" id="native-reconnect">
-          ↻ RECONNECT
-        </button>
+        <button type="button" id="native-reconnect">↻ RECONNECT</button>
       </div>
 
     </div>
@@ -759,13 +839,9 @@ main.container {
     </div>
 
   </div>
-
 </section>
 
-
-<!-- ==========================================
-     TL TV LIVE CHAT
-     ========================================== -->
+<!-- TL TV LIVE CHAT -->
 
 <section class="premium-chat-section" id="tltv-live-chat">
 
@@ -777,7 +853,6 @@ main.container {
         Connect with the TL TV audience.
       </p>
     </div>
-
     <span class="premium-chat-label">LIVE CHAT</span>
   </div>
 
@@ -786,29 +861,14 @@ main.container {
   </div>
 
   <form id="chat-form" class="premium-chat-form">
-
-    <input
-      id="chat-name"
-      maxlength="30"
-      placeholder="Your name"
-      required>
-
-    <input
-      id="chat-message"
-      maxlength="500"
-      placeholder="Write a message..."
-      required>
-
+    <input id="chat-name" maxlength="30" placeholder="Your name" required>
+    <input id="chat-message" maxlength="500" placeholder="Write a message..." required>
     <button type="submit">SEND MESSAGE</button>
-
   </form>
 
 </section>
 
-
-<!-- ==========================================
-     WEEKLY PROGRAMME SCHEDULE
-     ========================================== -->
+<!-- WEEKLY PROGRAMME SCHEDULE -->
 
 <section class="schedule-section">
 
@@ -826,21 +886,16 @@ main.container {
   </p>
 
   <div id="featured-programmes" class="schedule-featured">
-    <div class="schedule-loading">
-      Loading today's programmes...
-    </div>
+    <div class="schedule-loading">Loading today's programmes...</div>
   </div>
 
   <h2>Weekly TV Guide</h2>
 
   <div id="weekly-programmes">
-    <div class="schedule-loading">
-      Loading the TL TV weekly schedule...
-    </div>
+    <div class="schedule-loading">Loading the TL TV weekly schedule...</div>
   </div>
 
 </section>
-
 
 <section class="broadcast-banner">
   <h2>WELCOME TO <span>TL TV</span></h2>
@@ -857,31 +912,22 @@ main.container {
 
   <article class="network-card">
     <h3>Broadcasting</h3>
-    <p>
-      Experience independent TL TV live television and special broadcasts.
-    </p>
+    <p>Experience independent TL TV live television and special broadcasts.</p>
   </article>
 
   <article class="network-card">
     <h3>Original Productions</h3>
-    <p>
-      Discover documentaries, interviews, entertainment and exclusive stories.
-    </p>
+    <p>Discover documentaries, interviews, entertainment and exclusive stories.</p>
   </article>
 
   <article class="network-card">
     <h3>Digital Network</h3>
-    <p>
-      Stay connected with TL TV wherever you are through our digital platform.
-    </p>
+    <p>Stay connected with TL TV wherever you are through our digital platform.</p>
   </article>
 
 </section>
 
-
-<!-- ==========================================
-     VIEWER ANALYTICS
-     ========================================== -->
+<!-- VIEWER ANALYTICS -->
 
 <section class="viewer-analytics">
 
@@ -909,37 +955,31 @@ main.container {
   <p>© 2026 TL TV · TWANGAA</p>
 </footer>
 
-
 <script>
 "use strict";
 
 /* ==========================================
    TL TV CONFIGURATION
-   ========================================== */
+========================================== */
 
-const WORKER_URL =
-  "https://tl-tv-live.alexkiambo821.workers.dev";
+const WORKER_URL = "https://tl-tv-live.alexkiambo821.workers.dev";
 
-const SUPABASE_URL =
-  "https://pstkqnlabohsshnrhbfb.supabase.co";
+const SUPABASE_URL = "https://pstkqnlabohsshnrhbfb.supabase.co";
 
-const SUPABASE_KEY =
-  "sb_publishable_pm9MytT4muJLqfHrAI6AVg_WjKN2RpU";
+const SUPABASE_KEY = "sb_publishable_pm9MytT4muJLqfHrAI6AVg_WjKN2RpU";
 
 /*
- IMPORTANT:
- Add the real secure PUBLIC HTTPS HLS address
- only after public streaming delivery is configured.
+  Keep this blank until the secure public HTTPS HLS
+  streaming address is configured.
 
- Do not use a private Tailscale IP here.
+  Do not use localhost or a private Tailscale address.
 */
-
 const TLTV_HLS_URL = "";
 
 
 /* ==========================================
    SUPABASE CLIENT
-   ========================================== */
+========================================== */
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -949,39 +989,20 @@ const supabaseClient = window.supabase.createClient(
 
 /* ==========================================
    NATIVE HLS VIDEO PLAYER
-   ========================================== */
+========================================== */
 
 (() => {
 
-  const video =
-    document.getElementById("tltv-native-video");
-
-  const overlay =
-    document.getElementById("native-player-overlay");
-
-  const status =
-    document.getElementById("native-live-status");
-
-  const statusLabel =
-    document.getElementById("native-player-live-label");
-
-  const heading =
-    document.getElementById("native-player-heading");
-
-  const message =
-    document.getElementById("native-player-message");
-
-  const indicator =
-    document.getElementById("native-player-indicator");
-
-  const connection =
-    document.getElementById("native-connection-status");
-
-  const quality =
-    document.getElementById("native-quality");
-
-  const reconnect =
-    document.getElementById("native-reconnect");
+  const video = document.getElementById("tltv-native-video");
+  const overlay = document.getElementById("native-player-overlay");
+  const status = document.getElementById("native-live-status");
+  const statusLabel = document.getElementById("native-player-live-label");
+  const heading = document.getElementById("native-player-heading");
+  const message = document.getElementById("native-player-message");
+  const indicator = document.getElementById("native-player-indicator");
+  const connection = document.getElementById("native-connection-status");
+  const quality = document.getElementById("native-quality");
+  const reconnect = document.getElementById("native-reconnect");
 
   let hls = null;
 
@@ -989,16 +1010,10 @@ const supabaseClient = window.supabase.createClient(
 
     status.classList.toggle("is-live", state === "LIVE");
 
-    status.innerHTML =
-      '<span></span>' + state;
+    status.innerHTML = "<span></span>" + state;
 
-    statusLabel.textContent =
-      state === "LIVE" ? "LIVE" : "OFF AIR";
-
-    statusLabel.classList.toggle(
-      "is-live",
-      state === "LIVE"
-    );
+    statusLabel.textContent = state === "LIVE" ? "LIVE" : "OFF AIR";
+    statusLabel.classList.toggle("is-live", state === "LIVE");
 
     indicator.textContent = description;
   }
@@ -1011,7 +1026,6 @@ const supabaseClient = window.supabase.createClient(
     overlay.classList.remove("hidden");
 
     setStatus("STANDBY", "AWAITING SIGNAL");
-
     connection.textContent = description;
   }
 
@@ -1021,8 +1035,7 @@ const supabaseClient = window.supabase.createClient(
 
     setStatus("LIVE", "ON AIR");
 
-    connection.textContent =
-      "Connected · Receiving live broadcast";
+    connection.textContent = "Connected · Receiving live broadcast";
   }
 
   function destroyPlayer() {
@@ -1036,14 +1049,12 @@ const supabaseClient = window.supabase.createClient(
     video.removeAttribute("src");
     video.load();
 
-    quality.innerHTML =
-      '<option value="-1">AUTO QUALITY</option>';
+    quality.innerHTML = '<option value="-1">AUTO QUALITY</option>';
   }
 
   function populateQualityLevels() {
 
-    quality.innerHTML =
-      '<option value="-1">AUTO QUALITY</option>';
+    quality.innerHTML = '<option value="-1">AUTO QUALITY</option>';
 
     if (!hls || !hls.levels) return;
 
@@ -1052,16 +1063,10 @@ const supabaseClient = window.supabase.createClient(
       const option = document.createElement("option");
 
       option.value = String(index);
-
-      option.textContent =
-        level.height
-          ? level.height + "p"
-          : "Level " + (index + 1);
+      option.textContent = level.height ? level.height + "p" : "Level " + (index + 1);
 
       quality.appendChild(option);
-
     });
-
   }
 
   function startPlayer() {
@@ -1088,10 +1093,10 @@ const supabaseClient = window.supabase.createClient(
     if (window.Hls && Hls.isSupported()) {
 
       hls = new Hls({
-        enableWorker: true,
-        lowLatencyMode: true,
-        backBufferLength: 30,
-        maxBufferLength: 30
+        enableWorker:true,
+        lowLatencyMode:true,
+        backBufferLength:30,
+        maxBufferLength:30
       });
 
       hls.on(Hls.Events.MEDIA_ATTACHED, () => {
@@ -1100,8 +1105,7 @@ const supabaseClient = window.supabase.createClient(
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         populateQualityLevels();
-        connection.textContent =
-          "Stream connected · Ready to play";
+        connection.textContent = "Stream connected · Ready to play";
       });
 
       hls.on(Hls.Events.ERROR, (event, data) => {
@@ -1111,16 +1115,13 @@ const supabaseClient = window.supabase.createClient(
         if (!data.fatal) return;
 
         if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-          connection.textContent =
-            "Network error · Attempting recovery";
 
+          connection.textContent = "Network error · Attempting recovery";
           hls.startLoad();
 
         } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
 
-          connection.textContent =
-            "Recovering video playback";
-
+          connection.textContent = "Recovering video playback";
           hls.recoverMediaError();
 
         } else {
@@ -1131,23 +1132,18 @@ const supabaseClient = window.supabase.createClient(
           );
 
           destroyPlayer();
-
         }
-
       });
 
       hls.attachMedia(video);
 
-    } else if (
-      video.canPlayType("application/vnd.apple.mpegurl")
-    ) {
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
 
       video.src = TLTV_HLS_URL;
 
       video.addEventListener("loadedmetadata", () => {
-        connection.textContent =
-          "Stream connected · Ready to play";
-      }, { once:true });
+        connection.textContent = "Stream connected · Ready to play";
+      }, {once:true});
 
     } else {
 
@@ -1155,43 +1151,32 @@ const supabaseClient = window.supabase.createClient(
         "UNSUPPORTED PLAYER",
         "This browser does not support the required live streaming format."
       );
-
     }
-
   }
 
   video.addEventListener("playing", showPlaying);
 
   video.addEventListener("waiting", () => {
-
     if (!video.paused) {
-      connection.textContent =
-        "Buffering live broadcast...";
+      connection.textContent = "Buffering live broadcast...";
     }
-
   });
 
   video.addEventListener("error", () => {
-
     if (TLTV_HLS_URL) {
-      connection.textContent =
-        "Playback error · Check the broadcast connection";
+      connection.textContent = "Playback error · Check the broadcast connection";
     }
-
   });
 
   quality.addEventListener("change", () => {
-
     if (!hls) return;
-
-    const level = Number(quality.value);
-
-    hls.currentLevel = level;
-
+    hls.currentLevel = Number(quality.value);
   });
 
   reconnect.addEventListener("click", () => {
+    reconnect.disabled = true;
     startPlayer();
+    setTimeout(() => reconnect.disabled = false, 1500);
   });
 
   startPlayer();
@@ -1201,15 +1186,12 @@ const supabaseClient = window.supabase.createClient(
 
 /* ==========================================
    TL TV LIVE CHAT
-   ========================================== */
+========================================== */
 
 (() => {
 
-  const chatMessages =
-    document.getElementById("chat-messages");
-
-  const chatForm =
-    document.getElementById("chat-form");
+  const chatMessages = document.getElementById("chat-messages");
+  const chatForm = document.getElementById("chat-form");
 
   function displayMessage(item) {
 
@@ -1219,14 +1201,12 @@ const supabaseClient = window.supabase.createClient(
     message.className = "chat-message";
 
     const name = document.createElement("strong");
-    name.textContent =
-      (item.display_name || "Viewer") + ": ";
+    name.textContent = (item.display_name || "Viewer") + ": ";
 
     const content = document.createElement("span");
     content.textContent = item.message || "";
 
     message.append(name, content);
-
     chatMessages.appendChild(message);
 
     while (chatMessages.children.length > 200) {
@@ -1240,63 +1220,49 @@ const supabaseClient = window.supabase.createClient(
 
     try {
 
-      const response = await fetch(
-        WORKER_URL + "/api/chat",
-        {cache:"no-store"}
-      );
+      const response = await fetch(WORKER_URL + "/api/chat", {
+        cache:"no-store"
+      });
 
-      if (!response.ok) {
-        throw new Error("Chat loading failed");
-      }
+      if (!response.ok) throw new Error("Chat loading failed");
 
       const data = await response.json();
 
       chatMessages.innerHTML = "";
 
-      if (Array.isArray(data)) {
-        data.slice(-200).forEach(displayMessage);
-      }
+      const messages = Array.isArray(data)
+        ? data
+        : (Array.isArray(data.messages) ? data.messages : []);
+
+      messages.slice(-200).forEach(displayMessage);
 
     } catch (error) {
-
       console.error("TL TV chat loading error:", error);
-
     }
-
   }
 
   chatForm.addEventListener("submit", async event => {
 
     event.preventDefault();
 
-    const name =
-      document.getElementById("chat-name").value.trim();
-
-    const message =
-      document.getElementById("chat-message").value.trim();
+    const name = document.getElementById("chat-name").value.trim();
+    const message = document.getElementById("chat-message").value.trim();
 
     if (!name || !message) return;
 
-    const button =
-      chatForm.querySelector('button[type="submit"]');
-
+    const button = chatForm.querySelector('button[type="submit"]');
     button.disabled = true;
 
     try {
 
-      const response = await fetch(
-        WORKER_URL + "/api/chat",
-        {
-          method:"POST",
-          headers: {
-            "Content-Type":"application/json"
-          },
-          body:JSON.stringify({
-            display_name:name,
-            message:message
-          })
-        }
-      );
+      const response = await fetch(WORKER_URL + "/api/chat", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          display_name:name,
+          message:message
+        })
+      });
 
       const result = await response.json();
 
@@ -1305,7 +1271,6 @@ const supabaseClient = window.supabase.createClient(
       }
 
       document.getElementById("chat-message").value = "";
-
       await loadMessages();
 
     } catch (error) {
@@ -1314,11 +1279,8 @@ const supabaseClient = window.supabase.createClient(
       alert(error.message);
 
     } finally {
-
       button.disabled = false;
-
     }
-
   });
 
   supabaseClient
@@ -1335,7 +1297,6 @@ const supabaseClient = window.supabase.createClient(
     .subscribe();
 
   loadMessages();
-
   setInterval(loadMessages, 30000);
 
 })();
@@ -1343,19 +1304,14 @@ const supabaseClient = window.supabase.createClient(
 
 /* ==========================================
    TL TV PROGRAMME SCHEDULE
-   ========================================== */
+========================================== */
 
 const PROGRAMMES_API =
   "https://api.github.com/repos/alexkiambo821-arch/TL-TV/contents/programmes?ref=main";
 
 const WEEKDAYS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday"
+  "Monday","Tuesday","Wednesday","Thursday",
+  "Friday","Saturday","Sunday"
 ];
 
 function escapeHTML(value) {
@@ -1372,9 +1328,7 @@ function escapeHTML(value) {
 
 function parseFrontMatter(markdown) {
 
-  const match = markdown.match(
-    /^---\s*[\r\n]+([\s\S]*?)[\r\n]+---/
-  );
+  const match = markdown.match(/^---\s*[\r\n]+([\s\S]*?)[\r\n]+---/);
 
   if (!match) return null;
 
@@ -1382,10 +1336,7 @@ function parseFrontMatter(markdown) {
 
   match[1].split(/\r?\n/).forEach(line => {
 
-    const field = line.match(
-      /^([a-zA-Z0-9_-]+)\s*:\s*(.*)$/
-    );
-
+    const field = line.match(/^([a-zA-Z0-9_-]+)\s*:\s*(.*)$/);
     if (!field) return;
 
     let value = field[2].trim();
@@ -1394,29 +1345,22 @@ function parseFrontMatter(markdown) {
       (value.startsWith('"') && value.endsWith('"')) ||
       (value.startsWith("'") && value.endsWith("'"))
     ) {
-      value = value.slice(1, -1);
+      value = value.slice(1,-1);
     }
 
     data[field[1]] = value;
-
   });
 
   return data;
-
 }
 
 function isProgrammeActive(value) {
-
-  return ["true","yes","1"].includes(
-    String(value).trim().toLowerCase()
-  );
-
+  return ["true","yes","1"].includes(String(value).trim().toLowerCase());
 }
 
 function timeToMinutes(value) {
 
-  const match = String(value || "")
-    .trim()
+  const match = String(value || "").trim()
     .match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
 
   if (!match) return null;
@@ -1431,7 +1375,6 @@ function timeToMinutes(value) {
   if (period === "AM" && hours === 12) hours = 0;
 
   return hours * 60 + minutes;
-
 }
 
 function getKenyaTime() {
@@ -1444,14 +1387,12 @@ function getKenyaTime() {
     hourCycle:"h23"
   }).formatToParts(new Date());
 
-  const get = type =>
-    parts.find(p => p.type === type)?.value;
+  const get = type => parts.find(p => p.type === type)?.value;
 
   return {
     day:get("weekday"),
     minutes:Number(get("hour")) * 60 + Number(get("minute"))
   };
-
 }
 
 function getProgrammeStatus(programme, now) {
@@ -1460,7 +1401,6 @@ function getProgrammeStatus(programme, now) {
   const end = timeToMinutes(programme.end_time);
 
   if (start === null || end === null) return "scheduled";
-
   if (programme.day !== now.day) return "scheduled";
 
   if (end > start && now.minutes >= start && now.minutes < end) {
@@ -1468,29 +1408,22 @@ function getProgrammeStatus(programme, now) {
   }
 
   return "scheduled";
-
 }
 
 function renderFeatured(programmes, now) {
 
-  const container =
-    document.getElementById("featured-programmes");
+  const container = document.getElementById("featured-programmes");
 
   const todays = programmes.filter(p => p.day === now.day);
 
-  const current = todays.find(p =>
-    getProgrammeStatus(p, now) === "live"
-  );
+  const current = todays.find(p => getProgrammeStatus(p, now) === "live");
 
   const upcoming = todays
     .filter(p => {
       const start = timeToMinutes(p.start_time);
       return start !== null && start > now.minutes;
     })
-    .sort((a,b) =>
-      timeToMinutes(a.start_time) -
-      timeToMinutes(b.start_time)
-    )[0];
+    .sort((a,b) => timeToMinutes(a.start_time) - timeToMinutes(b.start_time))[0];
 
   let html = "";
 
@@ -1502,11 +1435,8 @@ function renderFeatured(programmes, now) {
         <h3>${escapeHTML(current.title)}</h3>
         <p>${escapeHTML(current.description)}</p>
         <p><strong>Presenters:</strong> ${escapeHTML(current.hosts)}</p>
-        <p><strong>Time:</strong>
-          ${escapeHTML(current.start_time)} – ${escapeHTML(current.end_time)}
-        </p>
-      </article>
-    `;
+        <p><strong>Time:</strong> ${escapeHTML(current.start_time)} – ${escapeHTML(current.end_time)}</p>
+      </article>`;
 
   } else {
 
@@ -1515,9 +1445,7 @@ function renderFeatured(programmes, now) {
         <div class="schedule-label">CURRENT BROADCAST</div>
         <h3>No programme scheduled right now</h3>
         <p>Stay tuned to TL TV for upcoming broadcasts.</p>
-      </article>
-    `;
-
+      </article>`;
   }
 
   if (upcoming) {
@@ -1529,8 +1457,7 @@ function renderFeatured(programmes, now) {
         <p>${escapeHTML(upcoming.description)}</p>
         <p><strong>Presenters:</strong> ${escapeHTML(upcoming.hosts)}</p>
         <p><strong>Starting:</strong> ${escapeHTML(upcoming.start_time)}</p>
-      </article>
-    `;
+      </article>`;
 
   } else {
 
@@ -1539,37 +1466,27 @@ function renderFeatured(programmes, now) {
         <div class="schedule-label">UP NEXT</div>
         <h3>Coming up on TL TV</h3>
         <p>Check the weekly guide for our next programmes.</p>
-      </article>
-    `;
-
+      </article>`;
   }
 
   container.innerHTML = html;
-
 }
 
 function renderWeeklySchedule(programmes, now) {
 
-  const container =
-    document.getElementById("weekly-programmes");
-
+  const container = document.getElementById("weekly-programmes");
   let html = "";
 
   WEEKDAYS.forEach(day => {
 
     const daily = programmes.filter(p => p.day === day);
-
     if (!daily.length) return;
 
-    html += `
-      <div class="schedule-day">
-        <h3>${day}</h3>
-    `;
+    html += `<div class="schedule-day"><h3>${day}</h3>`;
 
     daily.forEach(programme => {
 
-      const live =
-        getProgrammeStatus(programme, now) === "live";
+      const live = getProgrammeStatus(programme, now) === "live";
 
       html += `
         <div class="programme-item">
@@ -1579,60 +1496,43 @@ function renderWeeklySchedule(programmes, now) {
             <p>${escapeHTML(programme.description)}</p>
             ${live ? '<div class="programme-live">● ON AIR NOW</div>' : ""}
           </div>
-
           <div class="programme-time">
-            ${escapeHTML(programme.start_time)}
-            –
-            ${escapeHTML(programme.end_time)}
+            ${escapeHTML(programme.start_time)} – ${escapeHTML(programme.end_time)}
           </div>
-        </div>
-      `;
-
+        </div>`;
     });
 
     html += `</div>`;
-
   });
 
   container.innerHTML = html ||
     '<div class="schedule-loading">No programmes have been published yet.</div>';
-
 }
 
 async function loadTLTVProgrammes() {
 
-  const featured =
-    document.getElementById("featured-programmes");
-
-  const weekly =
-    document.getElementById("weekly-programmes");
+  const featured = document.getElementById("featured-programmes");
+  const weekly = document.getElementById("weekly-programmes");
 
   try {
 
     const response = await fetch(PROGRAMMES_API);
 
-    if (!response.ok) {
-      throw new Error("Could not access programme collection.");
-    }
+    if (!response.ok) throw new Error("Could not access programme collection.");
 
     const files = await response.json();
 
     const markdownFiles = files.filter(file =>
-      file.type === "file" &&
-      file.name.endsWith(".md")
+      file.type === "file" && file.name.endsWith(".md")
     );
 
     const results = await Promise.all(
       markdownFiles.map(async file => {
 
         const fileResponse = await fetch(file.download_url);
-
         if (!fileResponse.ok) return null;
 
-        return parseFrontMatter(
-          await fileResponse.text()
-        );
-
+        return parseFrontMatter(await fileResponse.text());
       })
     );
 
@@ -1647,15 +1547,11 @@ async function loadTLTVProgrammes() {
 
     programmes.sort((a,b) => {
 
-      const dayDifference =
-        WEEKDAYS.indexOf(a.day) -
-        WEEKDAYS.indexOf(b.day);
+      const dayDifference = WEEKDAYS.indexOf(a.day) - WEEKDAYS.indexOf(b.day);
 
       if (dayDifference !== 0) return dayDifference;
 
-      return timeToMinutes(a.start_time) -
-        timeToMinutes(b.start_time);
-
+      return timeToMinutes(a.start_time) - timeToMinutes(b.start_time);
     });
 
     const now = getKenyaTime();
@@ -1667,20 +1563,12 @@ async function loadTLTVProgrammes() {
 
     console.error("TL TV programme error:", error);
 
-    featured.innerHTML = `
-      <div class="schedule-error">
-        Programme schedule could not load. Please try again later.
-      </div>
-    `;
+    featured.innerHTML =
+      '<div class="schedule-error">Programme schedule could not load. Please try again later.</div>';
 
-    weekly.innerHTML = `
-      <div class="schedule-error">
-        Unable to connect to the TL TV programme collection.
-      </div>
-    `;
-
+    weekly.innerHTML =
+      '<div class="schedule-error">Unable to connect to the TL TV programme collection.</div>';
   }
-
 }
 
 loadTLTVProgrammes();
@@ -1689,16 +1577,17 @@ setInterval(loadTLTVProgrammes, 60000);
 
 /* ==========================================
    TL TV VIEWER ANALYTICS
-   ========================================== */
+========================================== */
 
 let visitorId = localStorage.getItem("tltv_visitor_id");
 
 if (!visitorId) {
 
-  visitorId = crypto.randomUUID();
+  visitorId = window.crypto?.randomUUID
+    ? crypto.randomUUID()
+    : "visitor-" + Date.now() + "-" + Math.random().toString(36).slice(2);
 
   localStorage.setItem("tltv_visitor_id", visitorId);
-
 }
 
 async function updateViewerStats() {
@@ -1711,7 +1600,6 @@ async function updateViewerStats() {
     );
 
     if (error) throw error;
-
     if (!data) return;
 
     document.getElementById("watchingNow").textContent =
@@ -1724,11 +1612,8 @@ async function updateViewerStats() {
       data.peak_viewers ?? 0;
 
   } catch (error) {
-
     console.error("TL TV viewer tracking error:", error);
-
   }
-
 }
 
 updateViewerStats();
@@ -1736,15 +1621,12 @@ updateViewerStats();
 
 /* ==========================================
    TL TV PUBLIC BROADCAST SETTINGS
-   ========================================== */
+========================================== */
 
 (() => {
 
-  const settingsEndpoint =
-    WORKER_URL + "/api/public/broadcast-settings";
-
-  const statusEndpoint =
-    WORKER_URL + "/api/live-status";
+  const settingsEndpoint = WORKER_URL + "/api/public/broadcast-settings";
+  const statusEndpoint = WORKER_URL + "/api/live-status";
 
   let publicSettings = {};
   let statusTimer = null;
@@ -1753,60 +1635,31 @@ updateViewerStats();
   const defaults = {
 
     broadcast_title:"TL TV Live",
-
     broadcast_description:"",
-
-    offline_message:
-      "We are currently offline. Please check back soon.",
-
+    offline_message:"We are currently offline. Please check back soon.",
     announcement_message:"",
-
     channel_identity:"The Light TV Nakuru Kenya",
-
     stream_quality:"auto",
-
     player_autoplay:false,
-
     player_muted:true,
-
     default_volume:80,
-
     show_viewer_count:true,
-
     show_live_badge:true,
-
     show_player_controls:true,
-
     allow_fullscreen:true,
-
     show_progress_bar:true,
-
     low_bandwidth_mode:false,
-
-    playback_error_message:
-      "The live stream is temporarily unavailable. Please try again shortly.",
-
+    playback_error_message:"The live stream is temporarily unavailable. Please try again shortly.",
     enable_live_chat:true,
-
     enable_sharing:true,
-
     show_programme_info:true,
-
     show_upcoming_programme:true,
-
     show_connection_status:true,
-
     auto_refresh_status:true,
-
     status_refresh_seconds:15,
-
     viewer_refresh_seconds:15,
-
     maintenance_mode:false,
-
-    maintenance_message:
-      "TL TV is temporarily undergoing maintenance. Please check back shortly."
-
+    maintenance_message:"TL TV is temporarily undergoing maintenance. Please check back shortly."
   };
 
   function getSetting(name) {
@@ -1814,64 +1667,37 @@ updateViewerStats();
   }
 
   function setVisible(element, visible) {
-
-    if (element) {
-      element.style.display = visible ? "" : "none";
-    }
-
+    if (element) element.style.display = visible ? "" : "none";
   }
 
   function updateChannelIdentity() {
 
     const title = getSetting("broadcast_title");
-
-    const description =
-      getSetting("broadcast_description");
-
-    const channel =
-      getSetting("channel_identity");
-
-    const announcement =
-      getSetting("announcement_message");
+    const description = getSetting("broadcast_description");
+    const channel = getSetting("channel_identity");
+    const announcement = getSetting("announcement_message");
 
     document.title = title + " | TL TV";
 
-    const playerTitle =
-      document.getElementById("native-player-title");
+    const playerTitle = document.getElementById("native-player-title");
+    if (playerTitle) playerTitle.textContent = title;
 
-    if (playerTitle) {
-      playerTitle.textContent = title;
-    }
-
-    const playerDescription =
-      document.getElementById("native-player-description");
+    const playerDescription = document.getElementById("native-player-description");
 
     if (playerDescription && description) {
       playerDescription.textContent = description;
     }
 
-    const playerHeading =
-      document.getElementById("native-player-heading");
+    const playerHeading = document.getElementById("native-player-heading");
+    if (playerHeading) playerHeading.textContent = channel;
 
-    if (playerHeading) {
-      playerHeading.textContent = channel;
-    }
-
-    const announcementBox =
-      document.getElementById("tltv-announcement");
-
-    const announcementText =
-      document.getElementById("tltv-announcement-message");
+    const announcementBox = document.getElementById("tltv-announcement");
+    const announcementText = document.getElementById("tltv-announcement-message");
 
     if (announcementBox && announcementText) {
-
       announcementText.textContent = announcement;
-
-      announcementBox.style.display =
-        announcement.trim() ? "block" : "none";
-
+      announcementBox.style.display = announcement.trim() ? "block" : "none";
     }
-
   }
 
   function updateViewerDisplay() {
@@ -1880,7 +1706,6 @@ updateViewerStats();
       document.querySelector(".viewer-analytics"),
       Boolean(getSetting("show_viewer_count"))
     );
-
   }
 
   function updateChatDisplay() {
@@ -1889,48 +1714,33 @@ updateViewerStats();
       document.getElementById("tltv-live-chat"),
       Boolean(getSetting("enable_live_chat"))
     );
-
   }
 
   function updateProgrammeDisplay() {
 
-    const featured =
-      document.getElementById("featured-programmes");
-
+    const featured = document.getElementById("featured-programmes");
     if (!featured) return;
 
-    const showCurrent =
-      Boolean(getSetting("show_programme_info"));
-
-    const showUpcoming =
-      Boolean(getSetting("show_upcoming_programme"));
+    const showCurrent = Boolean(getSetting("show_programme_info"));
+    const showUpcoming = Boolean(getSetting("show_upcoming_programme"));
 
     setVisible(featured.children[0], showCurrent);
     setVisible(featured.children[1], showUpcoming);
-
   }
 
   function updateMaintenanceDisplay() {
 
-    const screen =
-      document.getElementById("tltv-maintenance-screen");
-
-    const message =
-      document.getElementById("tltv-maintenance-message");
-
-    const enabled =
-      Boolean(getSetting("maintenance_mode"));
+    const screen = document.getElementById("tltv-maintenance-screen");
+    const message = document.getElementById("tltv-maintenance-message");
+    const enabled = Boolean(getSetting("maintenance_mode"));
 
     if (message) {
-      message.textContent =
-        getSetting("maintenance_message");
+      message.textContent = getSetting("maintenance_message");
     }
 
     setVisible(screen, enabled);
 
-    const mainContent =
-      document.querySelector("main.container");
-
+    const mainContent = document.querySelector("main.container");
     if (!mainContent) return;
 
     Array.from(mainContent.children).forEach(element => {
@@ -1942,9 +1752,7 @@ updateViewerStats();
       ) return;
 
       element.style.display = enabled ? "none" : "";
-
     });
-
   }
 
   function applySettings() {
@@ -1955,24 +1763,24 @@ updateViewerStats();
     updateProgrammeDisplay();
     updateMaintenanceDisplay();
 
-    const video =
-      document.getElementById("tltv-native-video");
+    const video = document.getElementById("tltv-native-video");
 
     if (video) {
 
-      video.controls =
-        Boolean(getSetting("show_player_controls"));
+      video.controls = Boolean(getSetting("show_player_controls"));
+      video.muted = Boolean(getSetting("player_muted"));
 
-      video.muted =
-        Boolean(getSetting("player_muted"));
+      video.volume = Math.max(
+        0,
+        Math.min(100, Number(getSetting("default_volume")) || 80)
+      ) / 100;
 
-      video.volume =
-        Math.max(0,Math.min(100,
-          Number(getSetting("default_volume")) || 80
-        )) / 100;
-
+      if (getSetting("player_autoplay") && TLTV_HLS_URL) {
+        video.play().catch(() => {
+          console.info("TL TV autoplay requires viewer interaction.");
+        });
+      }
     }
-
   }
 
   async function loadPublicSettings() {
@@ -1984,9 +1792,7 @@ updateViewerStats();
       });
 
       if (!response.ok) {
-        throw new Error(
-          "Public settings request failed: " + response.status
-        );
+        throw new Error("Public settings request failed: " + response.status);
       }
 
       const result = await response.json();
@@ -2004,50 +1810,30 @@ updateViewerStats();
 
       const statusInterval = Math.max(
         5,
-        Math.min(
-          120,
-          Number(getSetting("status_refresh_seconds")) || 15
-        )
+        Math.min(120, Number(getSetting("status_refresh_seconds")) || 15)
       );
 
       if (statusTimer) clearInterval(statusTimer);
 
       if (getSetting("auto_refresh_status")) {
-
-        statusTimer = setInterval(
-          loadPublicStatus,
-          statusInterval * 1000
-        );
-
+        statusTimer = setInterval(loadPublicStatus, statusInterval * 1000);
       }
 
       configureViewerRefresh();
 
-      console.info(
-        "TL TV: Public broadcast settings loaded."
-      );
+      console.info("TL TV: Public broadcast settings loaded.");
 
     } catch (error) {
 
-      console.error(
-        "TL TV settings integration error:",
-        error
-      );
-
+      console.error("TL TV settings integration error:", error);
     }
-
   }
 
   function updateEmergency(data) {
 
-    const banner =
-      document.getElementById("tltv-emergency-banner");
-
-    const headline =
-      document.getElementById("tltv-emergency-headline");
-
-    const message =
-      document.getElementById("tltv-emergency-message");
+    const banner = document.getElementById("tltv-emergency-banner");
+    const headline = document.getElementById("tltv-emergency-headline");
+    const message = document.getElementById("tltv-emergency-message");
 
     const emergency = data?.emergency;
 
@@ -2056,23 +1842,16 @@ updateViewerStats();
     if (emergency.active === true) {
 
       headline.textContent =
-        emergency.headline ||
-        "TL TV EMERGENCY ANNOUNCEMENT";
+        emergency.headline || "TL TV EMERGENCY ANNOUNCEMENT";
 
-      message.textContent =
-        emergency.message || "";
-
-      banner.dataset.priority =
-        emergency.priority || "NORMAL";
-
+      message.textContent = emergency.message || "";
+      banner.dataset.priority = emergency.priority || "NORMAL";
       banner.style.display = "block";
 
     } else {
 
       banner.style.display = "none";
-
     }
-
   }
 
   async function loadPublicStatus() {
@@ -2083,38 +1862,25 @@ updateViewerStats();
         cache:"no-store"
       });
 
-      if (!response.ok) {
-        throw new Error("Live status request failed");
-      }
+      if (!response.ok) throw new Error("Live status request failed");
 
       const data = await response.json();
-
       updateEmergency(data);
 
     } catch (error) {
 
-      console.error(
-        "TL TV public status error:",
-        error
-      );
-
+      console.error("TL TV public status error:", error);
     }
-
   }
 
   function configureViewerRefresh() {
 
     const interval = Math.max(
       5,
-      Math.min(
-        120,
-        Number(getSetting("viewer_refresh_seconds")) || 15
-      )
+      Math.min(120, Number(getSetting("viewer_refresh_seconds")) || 15)
     );
 
-    if (viewerTimer) {
-      clearInterval(viewerTimer);
-    }
+    if (viewerTimer) clearInterval(viewerTimer);
 
     if (typeof updateViewerStats === "function") {
 
@@ -2124,21 +1890,15 @@ updateViewerStats();
         updateViewerStats,
         interval * 1000
       );
-
     }
-
   }
 
   async function initialize() {
 
     await loadPublicSettings();
-
     await loadPublicStatus();
 
-    console.info(
-      "TL TV: Independent public broadcast page initialized."
-    );
-
+    console.info("TL TV: Independent public broadcast page initialized.");
   }
 
   initialize();
