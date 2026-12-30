@@ -1388,7 +1388,58 @@ async function handleBroadcastHeartbeat(request, env, cors) {
     heartbeat
   }, 200, cors);
 }
+const ONESIGNAL_APP_ID = "a6c73bf6-0b25-4e7a-b2df-dc0b974a9037";
 
+async function sendTLTVBroadcastPush(env, title, message, eventKey) {
+  try {
+    if (!env.ONESIGNAL_REST_API_KEY) {
+      console.error("OneSignal REST API key is missing.");
+      return;
+    }
+
+    const response = await fetch(
+      "https://api.onesignal.com/notifications",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": "Key " + env.ONESIGNAL_REST_API_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          app_id: ONESIGNAL_APP_ID,
+          target_channel: "push",
+          included_segments: ["Subscribed Users"],
+          headings: {
+            en: title
+          },
+          contents: {
+            en: message
+          },
+          data: {
+            event: eventKey
+          }
+        })
+      }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok || !result.id) {
+      console.error("OneSignal notification failed:", result);
+      return;
+    }
+
+    console.log(
+      "TL TV push accepted:",
+      result.id,
+      "Recipients:",
+      result.recipients
+    );
+
+  } catch (error) {
+    console.error("TL TV OneSignal error:", error);
+  }
+}
 // Check the broadcasting PC and create or resolve incidents.
 async function checkBroadcastPcWatchdog(env) {
   if (!env.LIVE_STATUS) {
