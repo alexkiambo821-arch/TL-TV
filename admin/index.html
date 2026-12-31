@@ -929,7 +929,17 @@ async function loadTLTVIncidents() {
       </div>`;
   }
 }
+loadUpcomingProgrammes();
+loadTLTVAnalytics();
+loadTLTVBroadcastStatus();
+loadTLTVBroadcastPC();
+loadTLTVBroadcastSettings();
+loadTLTVIncidents();
 
+setInterval(loadTLTVAnalytics,15000);
+setInterval(loadTLTVBroadcastStatus,15000);
+setInterval(loadTLTVBroadcastPC,15000);
+setInterval(loadTLTVIncidents,15000);
 /* BROADCAST STATUS */
 async function loadTLTVBroadcastStatus() {
   try {
