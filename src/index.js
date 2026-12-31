@@ -2072,6 +2072,140 @@ async function handleEmergencyBroadcast(request, env, cors) {
 }
 
 // ==========================================
+// TL TV PUBLIC LIVE CHAT API
+// ==========================================
+
+async function handlePublicChat(request, env, cors) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return jsonResponse(
+      { error: "Chat database connection is not configured." },
+      500,
+      cors
+    );
+  }
+
+  const baseUrl = env.SUPABASE_URL.trim().replace(/\/+$/, "");
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY.trim();
+
+  const headers = {
+    "apikey": serviceKey,
+    "Authorization": "Bearer " + serviceKey,
+    "Content-Type": "application/json",
+    "Accept": "application/json"
+  };
+
+  // LOAD PUBLIC CHAT MESSAGES
+  if (request.method === "GET") {
+    const chatUrl = new URL(
+      baseUrl + "/rest/v1/live_chat_messages"
+    );
+
+    chatUrl.searchParams.set(
+      "select",
+      "id,display_name,message,created_at"
+    );
+    chatUrl.searchParams.set("order", "created_at.desc");
+    chatUrl.searchParams.set("limit", "100");
+
+    const response = await fetch(chatUrl.toString(), {
+      method: "GET",
+      headers
+    });
+
+    if (!response.ok) {
+      const details = await response.text();
+      console.error("Chat loading failed:", details);
+
+      return jsonResponse(
+        { error: "Unable to load live chat messages." },
+        502,
+        cors
+      );
+    }
+
+    const messages = await response.json();
+
+    // Display oldest to newest.
+    messages.reverse();
+
+    return jsonResponse(messages, 200, cors);
+  }
+
+  // SEND PUBLIC CHAT MESSAGE
+  if (request.method === "POST") {
+    let body;
+
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse(
+        { error: "Invalid message request." },
+        400,
+        cors
+      );
+    }
+
+    const displayName = String(body.display_name || "").trim();
+    const message = String(body.message || "").trim();
+
+    if (!displayName || displayName.length > 40) {
+      return jsonResponse(
+        { error: "Enter a name of 1–40 characters." },
+        400,
+        cors
+      );
+    }
+
+    if (!message || message.length > 500) {
+      return jsonResponse(
+        { error: "Message must contain 1–500 characters." },
+        400,
+        cors
+      );
+    }
+
+    const response = await fetch(
+      baseUrl + "/rest/v1/live_chat_messages",
+      {
+        method: "POST",
+        headers: {
+          ...headers,
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify({
+          display_name: displayName,
+          message: message
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const details = await response.text();
+      console.error("Chat sending failed:", details);
+
+      return jsonResponse(
+        { error: "Unable to send your message." },
+        502,
+        cors
+      );
+    }
+
+    const saved = await response.json();
+
+    return jsonResponse({
+      success: true,
+      message: Array.isArray(saved) ? saved[0] : saved
+    }, 201, cors);
+  }
+
+  return jsonResponse(
+    { error: "Method not allowed." },
+    405,
+    { ...cors, "Allow": "GET, POST, OPTIONS" }
+  );
+}
+
+// ==========================================
 // MAIN CLOUDFLARE WORKER
 // ==========================================
 
@@ -2099,6 +2233,27 @@ export default {
           status: 204,
           headers: cors
         });
+      }
+
+      // PUBLIC LIVE CHAT API
+      if (pathname === "/api/chat") {
+        try {
+          return await handlePublicChat(
+            request,
+            env,
+            cors
+          );
+        } catch (error) {
+          console.error("Public chat API error:", error);
+
+          return jsonResponse(
+            {
+              error: error.message || "Live chat failed."
+            },
+            error.status || 500,
+            cors
+          );
+        }
       }
 
       // PUBLIC PROGRAMMES AND NEWS
