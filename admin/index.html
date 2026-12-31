@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -621,8 +622,6 @@ h2 { font-size:16px; }
   </div>
 </section>
 
-<!-- SYSTEM ACTIVITY DASHBOARD PANEL REMOVED -->
-
 <section class="section" id="analytics">
   <h2>ANALYTICS & DASHBOARD STATISTICS</h2>
   <div class="cards">
@@ -649,6 +648,7 @@ h2 { font-size:16px; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+
 <script>
 /* MOBILE MENU */
 function toggleMenu() {
@@ -676,11 +676,14 @@ function getAPIBase() {
 function timeToMinutes(time) {
   const match = String(time || "").match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
   if (!match) return 9999;
+
   let hours = Number(match[1]);
   const minutes = Number(match[2]);
   const period = match[3].toUpperCase();
+
   if (period === "AM" && hours === 12) hours = 0;
   if (period === "PM" && hours !== 12) hours += 12;
+
   return hours * 60 + minutes;
 }
 
@@ -688,11 +691,32 @@ function timeToMinutes(time) {
 async function getTLTVAdminToken() {
   const client = window.TLTV_ADMIN?.supabase;
   if (!client?.auth) throw new Error("Administrator Supabase connection is unavailable.");
+
   const { data, error } = await client.auth.getSession();
   if (error) throw error;
+
   const token = data.session?.access_token;
   if (!token) throw new Error("Your administrator session has expired. Please log in again.");
+
   return token;
+}
+
+/* TECHNICAL OPERATIONS */
+function setOperationStatus(id, state, label, description) {
+  const status = document.getElementById(id);
+  const descriptionElement = document.getElementById(id.replace("-status","-description"));
+
+  if (status) {
+    status.className = "operation-status " + state;
+    status.textContent = label;
+  }
+
+  if (descriptionElement) descriptionElement.textContent = description;
+}
+
+function updateOperationsLastCheck() {
+  const element = document.getElementById("ops-last-check");
+  if (element) element.textContent = "Last checked: " + new Date().toLocaleTimeString();
 }
 
 /* UPCOMING PROGRAMMES */
@@ -703,16 +727,26 @@ async function loadUpcomingProgrammes() {
 
   try {
     const token = await getTLTVAdminToken();
+
     const response = await fetch(getAPIBase() + "/api/programmes", {
       method:"GET",
-      headers:{"Authorization":"Bearer " + token,"Accept":"application/json"},
+      headers:{
+        "Authorization":"Bearer " + token,
+        "Accept":"application/json"
+      },
       cache:"no-store"
     });
+
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Programme API returned HTTP " + response.status);
+
+    if (!response.ok) {
+      throw new Error(result.error || "Programme API returned HTTP " + response.status);
+    }
 
     const programmes = Array.isArray(result) ? result : result.programmes;
-    if (!Array.isArray(programmes)) throw new Error("Invalid programme data returned by Worker.");
+    if (!Array.isArray(programmes)) {
+      throw new Error("Invalid programme data returned by Worker.");
+    }
 
     const active = programmes.filter(programme =>
       programme.title && (
@@ -722,6 +756,7 @@ async function loadUpcomingProgrammes() {
     );
 
     const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+
     active.sort((a,b) => {
       const dayA = days.indexOf(a.day);
       const dayB = days.indexOf(b.day);
@@ -730,6 +765,7 @@ async function loadUpcomingProgrammes() {
     });
 
     if (countElement) countElement.textContent = active.length;
+
     if (!active.length) {
       container.innerHTML = '<div class="program">No active programmes found.</div>';
       return;
@@ -741,52 +777,58 @@ async function loadUpcomingProgrammes() {
           <strong>${escapeProgrammeText(programme.title)}</strong>
           <span class="green">ACTIVE</span>
         </div>
-        <div class="muted" style="margin-top:7px">${escapeProgrammeText(programme.hosts || "Host pending")}</div>
+        <div class="muted" style="margin-top:7px">
+          ${escapeProgrammeText(programme.hosts || "Host pending")}
+        </div>
         <div class="program-time">
           <span>${escapeProgrammeText(programme.day || "Day pending")}</span>
-          <span class="green">${escapeProgrammeText(programme.start_time || "--")} – ${escapeProgrammeText(programme.end_time || "--")}</span>
+          <span class="green">
+            ${escapeProgrammeText(programme.start_time || "--")} –
+            ${escapeProgrammeText(programme.end_time || "--")}
+          </span>
         </div>
       </div>
     `).join("");
+
   } catch (error) {
-    console.error("Programme loading error:", error);
+    console.error("Programme loading error:",error);
     if (countElement) countElement.textContent = "--";
+
     container.innerHTML = `
-      <div class="error-message">Unable to load programmes: ${escapeProgrammeText(error.message)}</div>
+      <div class="error-message">
+        Unable to load programmes: ${escapeProgrammeText(error.message)}
+      </div>
       <button class="btn" type="button" onclick="loadUpcomingProgrammes()">Try Again</button>
     `;
   }
 }
 
-/* TECHNICAL OPERATIONS */
-function setOperationStatus(id, state, label, description) {
-  const status = document.getElementById(id);
-  const descriptionElement = document.getElementById(id.replace("-status","-description"));
-  if (status) {
-    status.className = "operation-status " + state;
-    status.textContent = label;
-  }
-  if (descriptionElement) descriptionElement.textContent = description;
-}
-function updateOperationsLastCheck() {
-  const element = document.getElementById("ops-last-check");
-  if (element) element.textContent = "Last checked: " + new Date().toLocaleTimeString();
-}
-
 /* ANALYTICS */
 async function loadTLTVAnalytics() {
   const client = window.TLTV_ADMIN?.supabase;
+
   if (!client) {
-    setOperationStatus("ops-analytics-status","warning","WAITING","Administrator connection is unavailable.");
+    setOperationStatus(
+      "ops-analytics-status",
+      "warning",
+      "WAITING",
+      "Administrator connection is unavailable."
+    );
     return;
   }
 
   try {
     const { data, error } = await client.rpc("tltv_get_analytics");
+
     if (error) throw error;
     if (!data) throw new Error("No analytics data returned.");
 
-    setOperationStatus("ops-analytics-status","online","OPERATIONAL","Supabase analytics query completed successfully.");
+    setOperationStatus(
+      "ops-analytics-status",
+      "online",
+      "OPERATIONAL",
+      "Supabase analytics query completed successfully."
+    );
 
     const live = Number(data.watching_now ?? 0);
     const visitors = Number(data.total_visitors ?? 0);
@@ -802,6 +844,7 @@ async function loadTLTVAnalytics() {
       "detail-visitors":visitors,
       "detail-peak":peak
     };
+
     Object.entries(values).forEach(([id,value]) => {
       const element = document.getElementById(id);
       if (element) element.textContent = value;
@@ -809,19 +852,211 @@ async function loadTLTVAnalytics() {
 
     const updated = document.getElementById("analytics-updated");
     if (updated) updated.textContent = new Date().toLocaleTimeString();
+
   } catch (error) {
-    console.error("TL TV Analytics Error:", error);
-    setOperationStatus("ops-analytics-status","offline","ERROR","Analytics query failed: " + error.message);
+    console.error("TL TV Analytics Error:",error);
+
+    setOperationStatus(
+      "ops-analytics-status",
+      "offline",
+      "ERROR",
+      "Analytics query failed: " + error.message
+    );
+  }
+}
+
+/* BROADCAST STATUS */
+async function loadTLTVBroadcastStatus() {
+  try {
+    const response = await fetch(getAPIBase() + "/api/live-status",{
+      cache:"no-store"
+    });
+
+    if (!response.ok) throw new Error("HTTP " + response.status);
+
+    const data = await response.json();
+
+    setOperationStatus(
+      "ops-worker-status",
+      "online",
+      "RESPONDING",
+      "Cloudflare Worker responded successfully."
+    );
+
+    const isLive = data.live === true ||
+      String(data.status || "").toUpperCase() === "LIVE";
+
+    const status = isLive ? "LIVE" : "OFFLINE";
+    const color = isLive ? "green" : "red";
+    const currentTime = new Date().toLocaleTimeString();
+
+    setOperationStatus(
+      "ops-broadcast-status",
+      isLive ? "online" : "warning",
+      isLive ? "LIVE" : "OFF AIR",
+      isLive
+        ? "The server currently reports an active broadcast."
+        : "The Worker responded, but no active broadcast is currently reported."
+    );
+
+    updateOperationsLastCheck();
+
+    const masterIndicator = document.getElementById("master-live-indicator");
+    const masterLabel = document.getElementById("master-live-label");
+    const masterTitle = document.getElementById("master-screen-title");
+    const masterDescription = document.getElementById("master-screen-description");
+
+    if (masterIndicator) {
+      masterIndicator.className = "master-live " + (isLive ? "" : "offline");
+    }
+
+    if (masterLabel) masterLabel.textContent = isLive ? "ON AIR" : "OFF AIR";
+    if (masterTitle) masterTitle.textContent = isLive ? "TL TV IS ON AIR" : "BROADCAST IS OFFLINE";
+
+    if (masterDescription) {
+      masterDescription.textContent = isLive
+        ? "The server reports an active live broadcast."
+        : "No active live broadcast is currently reported.";
+    }
+
+    const overviewStatus = document.getElementById("overview-broadcast");
+    const dashboardStatus = document.getElementById("analytics-broadcast");
+    const dashboardTime = document.getElementById("analytics-broadcast-time");
+
+    if (overviewStatus) {
+      overviewStatus.textContent = status;
+      overviewStatus.className = "number " + color;
+    }
+
+    if (dashboardStatus) {
+      dashboardStatus.textContent = status;
+      dashboardStatus.className = "number " + color;
+    }
+
+    if (dashboardTime) dashboardTime.textContent = "Last checked: " + currentTime;
+
+  } catch (error) {
+    console.error("Broadcast status error:",error);
+
+    setOperationStatus(
+      "ops-worker-status",
+      "offline",
+      "UNREACHABLE",
+      "Cloudflare Worker could not be reached: " + error.message
+    );
+
+    setOperationStatus(
+      "ops-broadcast-status",
+      "warning",
+      "UNKNOWN",
+      "Broadcast status cannot be verified because the server check failed."
+    );
+
+    updateOperationsLastCheck();
+
+    const overviewStatus = document.getElementById("overview-broadcast");
+    const dashboardStatus = document.getElementById("analytics-broadcast");
+    const dashboardTime = document.getElementById("analytics-broadcast-time");
+
+    if (overviewStatus) {
+      overviewStatus.textContent = "UNKNOWN";
+      overviewStatus.className = "number red";
+    }
+
+    if (dashboardStatus) {
+      dashboardStatus.textContent = "UNKNOWN";
+      dashboardStatus.className = "number red";
+    }
+
+    if (dashboardTime) dashboardTime.textContent = "Connection error";
+
+    const masterIndicator = document.getElementById("master-live-indicator");
+    const masterLabel = document.getElementById("master-live-label");
+    const masterTitle = document.getElementById("master-screen-title");
+    const masterDescription = document.getElementById("master-screen-description");
+
+    if (masterIndicator) masterIndicator.className = "master-live unknown";
+    if (masterLabel) masterLabel.textContent = "CONNECTION UNKNOWN";
+    if (masterTitle) masterTitle.textContent = "STATUS UNAVAILABLE";
+
+    if (masterDescription) {
+      masterDescription.textContent = "Unable to retrieve broadcast status. Check the server connection.";
+    }
+  }
+}
+
+/* BROADCAST PC HEARTBEAT MONITOR */
+async function loadTLTVBroadcastPC() {
+  try {
+    const token = await getTLTVAdminToken();
+
+    const response = await fetch(
+      getAPIBase() + "/api/broadcast/heartbeat",
+      {
+        method:"GET",
+        headers:{
+          "Authorization":"Bearer " + token,
+          "Accept":"application/json"
+        },
+        cache:"no-store"
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Broadcast PC check failed.");
+    }
+
+    if (!result.connected) {
+      setOperationStatus(
+        "ops-pc-status",
+        "offline",
+        "NOT CONNECTED",
+        result.message || "No recent heartbeat received from the broadcasting PC."
+      );
+      return;
+    }
+
+    const vmixRunning = result.vmixRunning === true;
+
+    const lastSeen = result.lastSeen
+      ? new Date(result.lastSeen).toLocaleString("en-KE",{
+          timeZone:"Africa/Nairobi",
+          hour12:true
+        })
+      : "Unknown";
+
+    setOperationStatus(
+      "ops-pc-status",
+      vmixRunning ? "online" : "warning",
+      vmixRunning ? "CONNECTED · vMix RUNNING" : "CONNECTED · vMix STOPPED",
+      "Device: " + (result.deviceId || "TL TV Broadcast PC") +
+      " | Last heartbeat: " + lastSeen
+    );
+
+  } catch (error) {
+    console.error("Broadcast PC monitoring error:",error);
+
+    setOperationStatus(
+      "ops-pc-status",
+      "offline",
+      "CHECK FAILED",
+      error.message
+    );
   }
 }
 
 /* INCIDENT CENTRE */
 async function createTLTVTestIncident() {
   const message = document.getElementById("incident-action-message");
+
   try {
     message.textContent = "Creating test incident...";
+
     const token = await getTLTVAdminToken();
-    const response = await fetch(getAPIBase() + "/api/admin/incidents", {
+
+    const response = await fetch(getAPIBase() + "/api/admin/incidents",{
       method:"POST",
       headers:{
         "Authorization":"Bearer " + token,
@@ -830,10 +1065,16 @@ async function createTLTVTestIncident() {
       },
       body:JSON.stringify({action:"test"})
     });
+
     const result = await response.json();
-    if (!response.ok || !result.success) throw new Error(result.error || "Unable to create test incident.");
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Unable to create test incident.");
+    }
+
     message.textContent = "Test incident created successfully.";
     await loadTLTVIncidents();
+
   } catch (error) {
     console.error("Test incident error:",error);
     message.textContent = "TEST FAILED: " + error.message;
@@ -842,24 +1083,36 @@ async function createTLTVTestIncident() {
 
 async function resolveTLTVIncident(id) {
   const message = document.getElementById("incident-action-message");
+
   if (!confirm("Resolve this incident?")) return;
 
   try {
     message.textContent = "Resolving incident...";
+
     const token = await getTLTVAdminToken();
-    const response = await fetch(getAPIBase() + "/api/admin/incidents", {
+
+    const response = await fetch(getAPIBase() + "/api/admin/incidents",{
       method:"POST",
       headers:{
         "Authorization":"Bearer " + token,
         "Content-Type":"application/json",
         "Accept":"application/json"
       },
-      body:JSON.stringify({action:"resolve",id:String(id)})
+      body:JSON.stringify({
+        action:"resolve",
+        id:String(id)
+      })
     });
+
     const result = await response.json();
-    if (!response.ok || !result.success) throw new Error(result.error || "Unable to resolve incident.");
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Unable to resolve incident.");
+    }
+
     message.textContent = "Incident resolved.";
     await loadTLTVIncidents();
+
   } catch (error) {
     console.error("Resolve incident error:",error);
     message.textContent = "RESOLUTION FAILED: " + error.message;
@@ -872,13 +1125,21 @@ async function loadTLTVIncidents() {
 
   try {
     const token = await getTLTVAdminToken();
-    const response = await fetch(getAPIBase() + "/api/admin/incidents", {
+
+    const response = await fetch(getAPIBase() + "/api/admin/incidents",{
       method:"GET",
-      headers:{"Authorization":"Bearer " + token,"Accept":"application/json"},
+      headers:{
+        "Authorization":"Bearer " + token,
+        "Accept":"application/json"
+      },
       cache:"no-store"
     });
+
     const result = await response.json();
-    if (!response.ok || !result.success) throw new Error(result.error || "Incident API returned HTTP " + response.status);
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Incident API returned HTTP " + response.status);
+    }
 
     if (!Array.isArray(result.incidents) || result.incidents.length === 0) {
       container.innerHTML = `
@@ -892,10 +1153,15 @@ async function loadTLTVIncidents() {
     container.innerHTML = result.incidents.map(incident => {
       const severity = String(incident.severity || "warning").toLowerCase();
       const status = String(incident.status || "open").toLowerCase();
-      const started = incident.started_at ? new Date(incident.started_at).toLocaleString() : "Unknown";
-      const resolved = incident.resolved_at ? new Date(incident.resolved_at).toLocaleString() : "";
 
-      /* Preserve the complete ID, including UUID letters and hyphens. */
+      const started = incident.started_at
+        ? new Date(incident.started_at).toLocaleString()
+        : "Unknown";
+
+      const resolved = incident.resolved_at
+        ? new Date(incident.resolved_at).toLocaleString()
+        : "";
+
       const safeId = encodeURIComponent(String(incident.id ?? ""));
 
       const resolveButton = status === "open"
@@ -909,19 +1175,26 @@ async function loadTLTVIncidents() {
         <div class="incident-item">
           <div class="incident-item-header">
             <strong>${escapeIncidentText(incident.title || "Untitled incident")}</strong>
-            <span class="incident-severity ${escapeIncidentText(severity)}">${escapeIncidentText(severity.toUpperCase())}</span>
+            <span class="incident-severity ${escapeIncidentText(severity)}">
+              ${escapeIncidentText(severity.toUpperCase())}
+            </span>
           </div>
           <p>${escapeIncidentText(incident.description || "No additional details.")}</p>
           <div class="incident-meta">
             <span>${escapeIncidentText(status.toUpperCase())}</span>
             <span>Started: ${escapeIncidentText(started)}</span>
           </div>
-          ${resolved ? `<div class="incident-meta"><span>Resolved: ${escapeIncidentText(resolved)}</span></div>` : ""}
+          ${resolved ? `
+            <div class="incident-meta">
+              <span>Resolved: ${escapeIncidentText(resolved)}</span>
+            </div>` : ""}
           ${resolveButton}
         </div>`;
     }).join("");
+
   } catch (error) {
     console.error("TL TV Incident Centre error:",error);
+
     container.innerHTML = `
       <div class="incident-empty">
         <strong>INCIDENT DATA UNAVAILABLE</strong>
@@ -929,94 +1202,12 @@ async function loadTLTVIncidents() {
       </div>`;
   }
 }
-loadUpcomingProgrammes();
-loadTLTVAnalytics();
-loadTLTVBroadcastStatus();
-loadTLTVBroadcastPC();
-loadTLTVBroadcastSettings();
-loadTLTVIncidents();
-
-setInterval(loadTLTVAnalytics,15000);
-setInterval(loadTLTVBroadcastStatus,15000);
-setInterval(loadTLTVBroadcastPC,15000);
-setInterval(loadTLTVIncidents,15000);
-/* BROADCAST STATUS */
-async function loadTLTVBroadcastStatus() {
-  try {
-    const response = await fetch(getAPIBase() + "/api/live-status",{cache:"no-store"});
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const data = await response.json();
-
-    setOperationStatus("ops-worker-status","online","RESPONDING","Cloudflare Worker responded successfully.");
-
-    const isLive = data.live === true || String(data.status || "").toUpperCase() === "LIVE";
-    const status = isLive ? "LIVE" : "OFFLINE";
-    const color = isLive ? "green" : "red";
-    const currentTime = new Date().toLocaleTimeString();
-
-    setOperationStatus(
-      "ops-broadcast-status",
-      isLive ? "online" : "warning",
-      isLive ? "LIVE" : "OFF AIR",
-      isLive ? "The server currently reports an active broadcast." : "The Worker responded, but no active broadcast is currently reported."
-    );
-    updateOperationsLastCheck();
-
-    const masterIndicator = document.getElementById("master-live-indicator");
-    const masterLabel = document.getElementById("master-live-label");
-    const masterTitle = document.getElementById("master-screen-title");
-    const masterDescription = document.getElementById("master-screen-description");
-
-    if (masterIndicator) masterIndicator.className = "master-live " + (isLive ? "" : "offline");
-    if (masterLabel) masterLabel.textContent = isLive ? "ON AIR" : "OFF AIR";
-    if (masterTitle) masterTitle.textContent = isLive ? "TL TV IS ON AIR" : "BROADCAST IS OFFLINE";
-    if (masterDescription) masterDescription.textContent = isLive
-      ? "The server reports an active live broadcast."
-      : "No active live broadcast is currently reported.";
-
-    const overviewStatus = document.getElementById("overview-broadcast");
-    const dashboardStatus = document.getElementById("analytics-broadcast");
-    const dashboardTime = document.getElementById("analytics-broadcast-time");
-
-    if (overviewStatus) {
-      overviewStatus.textContent = status;
-      overviewStatus.className = "number " + color;
-    }
-    if (dashboardStatus) {
-      dashboardStatus.textContent = status;
-      dashboardStatus.className = "number " + color;
-    }
-    if (dashboardTime) dashboardTime.textContent = "Last checked: " + currentTime;
-  } catch (error) {
-    console.error("Broadcast status error:",error);
-    setOperationStatus("ops-worker-status","offline","UNREACHABLE","Cloudflare Worker could not be reached: " + error.message);
-    setOperationStatus("ops-broadcast-status","warning","UNKNOWN","Broadcast status cannot be verified because the server check failed.");
-    updateOperationsLastCheck();
-
-    const overviewStatus = document.getElementById("overview-broadcast");
-    const dashboardStatus = document.getElementById("analytics-broadcast");
-    const dashboardTime = document.getElementById("analytics-broadcast-time");
-
-    if (overviewStatus) { overviewStatus.textContent = "UNKNOWN"; overviewStatus.className = "number red"; }
-    if (dashboardStatus) { dashboardStatus.textContent = "UNKNOWN"; dashboardStatus.className = "number red"; }
-    if (dashboardTime) dashboardTime.textContent = "Connection error";
-
-    const masterIndicator = document.getElementById("master-live-indicator");
-    const masterLabel = document.getElementById("master-live-label");
-    const masterTitle = document.getElementById("master-screen-title");
-    const masterDescription = document.getElementById("master-screen-description");
-
-    if (masterIndicator) masterIndicator.className = "master-live unknown";
-    if (masterLabel) masterLabel.textContent = "CONNECTION UNKNOWN";
-    if (masterTitle) masterTitle.textContent = "STATUS UNAVAILABLE";
-    if (masterDescription) masterDescription.textContent = "Unable to retrieve broadcast status. Check the server connection.";
-  }
-}
 
 /* BROADCAST SETTINGS */
 function setBroadcastSettingsMessage(message,type="") {
   const element = document.getElementById("broadcast-settings-message");
   if (!element) return;
+
   element.textContent = message;
   element.className = "settings-message " + type;
 }
@@ -1053,6 +1244,7 @@ const BROADCAST_SETTING_FIELDS = {
 function updateBroadcastVolumeOutput() {
   const input = document.getElementById("setting-default-volume");
   const output = document.getElementById("setting-volume-output");
+
   if (input && output) output.textContent = input.value + "%";
 }
 
@@ -1060,24 +1252,36 @@ function populateBroadcastSettings(settings) {
   for (const [key,field] of Object.entries(BROADCAST_SETTING_FIELDS)) {
     const element = document.getElementById(field.id);
     if (!element) continue;
+
     if (field.type === "checked") {
       element.checked = settings[key] === true;
     } else if (settings[key] !== undefined && settings[key] !== null) {
       element.value = settings[key];
     }
   }
+
   updateBroadcastVolumeOutput();
 }
 
 function collectBroadcastSettings() {
   const settings = {};
+
   for (const [key,field] of Object.entries(BROADCAST_SETTING_FIELDS)) {
     const element = document.getElementById(field.id);
-    if (!element) throw new Error("Missing settings field: " + field.id);
-    if (field.type === "checked") settings[key] = element.checked;
-    else if (field.type === "number") settings[key] = Number(element.value);
-    else settings[key] = element.value.trim();
+
+    if (!element) {
+      throw new Error("Missing settings field: " + field.id);
+    }
+
+    if (field.type === "checked") {
+      settings[key] = element.checked;
+    } else if (field.type === "number") {
+      settings[key] = Number(element.value);
+    } else {
+      settings[key] = element.value.trim();
+    }
   }
+
   return settings;
 }
 
@@ -1090,22 +1294,37 @@ async function loadTLTVBroadcastSettings() {
     if (saveButton) saveButton.disabled = true;
 
     const token = await getTLTVAdminToken();
+
     const response = await fetch(getAPIBase() + "/api/admin/broadcast-settings",{
       method:"GET",
-      headers:{"Authorization":"Bearer " + token,"Accept":"application/json"},
+      headers:{
+        "Authorization":"Bearer " + token,
+        "Accept":"application/json"
+      },
       cache:"no-store"
     });
+
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Could not load broadcast settings.");
+
+    if (!response.ok) {
+      throw new Error(result.error || "Could not load broadcast settings.");
+    }
 
     populateBroadcastSettings(result.settings || {});
+
     if (loading) loading.textContent = "Settings loaded successfully.";
+
     setBroadcastSettingsMessage("Settings loaded.","success");
+
     if (saveButton) saveButton.disabled = false;
+
   } catch (error) {
     console.error("Broadcast settings loading error:",error);
+
     if (loading) loading.textContent = "Unable to load broadcast settings.";
+
     setBroadcastSettingsMessage(error.message,"error");
+
     if (saveButton) saveButton.disabled = true;
   }
 }
@@ -1115,18 +1334,31 @@ async function saveTLTVBroadcastSettings() {
   if (!saveButton) return;
 
   const originalText = saveButton.textContent;
+
   try {
     saveButton.disabled = true;
     saveButton.textContent = "SAVING...";
+
     setBroadcastSettingsMessage("Saving your changes...");
 
     const token = await getTLTVAdminToken();
     const settings = collectBroadcastSettings();
 
-    if (!settings.broadcast_title) throw new Error("Please enter a broadcast title.");
-    if (!settings.channel_identity) throw new Error("Please enter a channel name.");
-    if (!settings.offline_message) throw new Error("Please enter an offline message.");
-    if (!settings.maintenance_message) throw new Error("Please enter a maintenance message.");
+    if (!settings.broadcast_title) {
+      throw new Error("Please enter a broadcast title.");
+    }
+
+    if (!settings.channel_identity) {
+      throw new Error("Please enter a channel name.");
+    }
+
+    if (!settings.offline_message) {
+      throw new Error("Please enter an offline message.");
+    }
+
+    if (!settings.maintenance_message) {
+      throw new Error("Please enter a maintenance message.");
+    }
 
     const response = await fetch(getAPIBase() + "/api/admin/broadcast-settings",{
       method:"PUT",
@@ -1137,23 +1369,40 @@ async function saveTLTVBroadcastSettings() {
       },
       body:JSON.stringify(settings)
     });
+
     const result = await response.json();
 
-    if (!response.ok) throw new Error(result.error || "Unable to save broadcast settings.");
-    if (!result.success) throw new Error(result.message || "The Worker did not confirm the save.");
+    if (!response.ok) {
+      throw new Error(result.error || "Unable to save broadcast settings.");
+    }
 
-    if (result.settings) populateBroadcastSettings(result.settings);
-    setBroadcastSettingsMessage("All broadcast settings saved successfully.","success");
+    if (!result.success) {
+      throw new Error(result.message || "The Worker did not confirm the save.");
+    }
+
+    if (result.settings) {
+      populateBroadcastSettings(result.settings);
+    }
+
+    setBroadcastSettingsMessage(
+      "All broadcast settings saved successfully.",
+      "success"
+    );
+
   } catch (error) {
     console.error("Broadcast settings save error:",error);
     setBroadcastSettingsMessage(error.message,"error");
+
   } finally {
     saveButton.disabled = false;
     saveButton.textContent = originalText;
   }
 }
 
-document.getElementById("setting-default-volume")?.addEventListener("input",updateBroadcastVolumeOutput);
+document.getElementById("setting-default-volume")?.addEventListener(
+  "input",
+  updateBroadcastVolumeOutput
+);
 
 /* AUTHENTICATED DASHBOARD STARTUP */
 let tltvDashboardServicesStarted = false;
@@ -1162,24 +1411,30 @@ window.addEventListener("tltv-admin-ready",() => {
   if (tltvDashboardServicesStarted) return;
 
   const client = window.TLTV_ADMIN?.supabase;
+
   if (!client?.auth) {
     console.error("TL TV Admin: Authentication event fired without a Supabase client.");
     return;
   }
 
   tltvDashboardServicesStarted = true;
+
   console.log("TL TV ADMIN READY EVENT FIRED");
   console.log("Administrator connection established.");
   console.log("Starting dashboard services...");
 
+  /* Initial dashboard data loads only after authentication. */
   loadUpcomingProgrammes();
   loadTLTVAnalytics();
   loadTLTVBroadcastStatus();
+  loadTLTVBroadcastPC();
   loadTLTVBroadcastSettings();
   loadTLTVIncidents();
 
+  /* Automatic refreshes also start only after authentication. */
   setInterval(loadTLTVAnalytics,15000);
   setInterval(loadTLTVBroadcastStatus,15000);
+  setInterval(loadTLTVBroadcastPC,15000);
   setInterval(loadTLTVIncidents,15000);
 });
 
@@ -1190,25 +1445,33 @@ const installAppButton = document.getElementById("install-app-btn");
 window.addEventListener("beforeinstallprompt",event => {
   event.preventDefault();
   deferredInstallPrompt = event;
-  if (installAppButton) installAppButton.classList.add("visible");
+
+  if (installAppButton) {
+    installAppButton.classList.add("visible");
+  }
 });
 
 if (installAppButton) {
   installAppButton.addEventListener("click",async () => {
     if (!deferredInstallPrompt) return;
+
     deferredInstallPrompt.prompt();
     await deferredInstallPrompt.userChoice;
+
     deferredInstallPrompt = null;
     installAppButton.classList.remove("visible");
   });
 }
 
 window.addEventListener("appinstalled",() => {
-  if (installAppButton) installAppButton.classList.remove("visible");
+  if (installAppButton) {
+    installAppButton.classList.remove("visible");
+  }
+
   deferredInstallPrompt = null;
 });
 
-/* EXISTING ADMIN PWA SERVICE WORKER - PRESERVED */
+/* ADMIN PWA SERVICE WORKER */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load",() => {
     navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error => {
@@ -1246,8 +1509,8 @@ async function enableTLTVAdminNotifications() {
 
     await OneSignal.User.PushSubscription.optIn();
 
-    /* Give the SDK a moment to update its subscription state. */
     const deadline = Date.now() + 8000;
+
     while (
       Date.now() < deadline &&
       !(OneSignal.User.PushSubscription.optedIn && OneSignal.User.PushSubscription.id)
@@ -1261,9 +1524,11 @@ async function enableTLTVAdminNotifications() {
     } else {
       status.textContent = "Permission granted, but subscription is not confirmed yet. Please try again.";
     }
+
   } catch (error) {
     console.error("TL TV notification setup error:",error);
     status.textContent = "Could not enable notifications. Please try again.";
+
   } finally {
     button.disabled = false;
   }
