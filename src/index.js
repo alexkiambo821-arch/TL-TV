@@ -1314,20 +1314,76 @@ const BROADCAST_PC_HEARTBEAT_KEY = "broadcast_pc_heartbeat";
 const BROADCAST_PC_INCIDENT_TYPE = "broadcast_pc_offline";
 
 // Receive a heartbeat from the dedicated broadcasting PC.
-async function handleBroadcastHeartbeat(request, env, cors) {
-  if (request.method !== "POST") {
-    return jsonResponse(
-      { error: "Method not allowed." },
-      405,
-      { ...cors, "Allow": "POST" }
-    );
-  }
 
+const BROADCAST_PC_HEARTBEAT_KEY = "broadcast_pc_heartbeat";
+const BROADCAST_PC_INCIDENT_TYPE = "broadcast_pc_offline";
+
+async function handleBroadcastHeartbeat(request, env, cors) {
   if (!env.LIVE_STATUS) {
     return jsonResponse(
       { error: "LIVE_STATUS KV binding is missing." },
       500,
       cors
+    );
+  }
+
+  // DASHBOARD: GET REAL BROADCAST PC STATUS
+  if (request.method === "GET") {
+    await verifyAdmin(request, env);
+
+    const saved = await env.LIVE_STATUS.get(
+      BROADCAST_PC_HEARTBEAT_KEY
+    );
+
+    if (!saved) {
+      return jsonResponse({
+        success: true,
+        connected: false,
+        status: "NOT_CONNECTED",
+        message: "No heartbeat has been received from the broadcasting PC.",
+        heartbeat: null
+      }, 200, cors);
+    }
+
+    let heartbeat;
+
+    try {
+      heartbeat = JSON.parse(saved);
+    } catch {
+      throw new Error("Broadcast PC heartbeat data is invalid.");
+    }
+
+    const lastSeen = new Date(heartbeat.lastSeen).getTime();
+    const ageSeconds = Math.max(
+      0,
+      Math.floor((Date.now() - lastSeen) / 1000)
+    );
+
+    const connected =
+      Number.isFinite(lastSeen) &&
+      ageSeconds <= 180;
+
+    return jsonResponse({
+      success: true,
+      connected,
+      status: connected ? "CONNECTED" : "OFFLINE",
+      vmixRunning: heartbeat.vmixRunning === true,
+      lastSeen: heartbeat.lastSeen,
+      ageSeconds,
+      deviceId: heartbeat.deviceId,
+      message: connected
+        ? "Broadcast PC heartbeat received."
+        : "Broadcast PC heartbeat has expired.",
+      heartbeat
+    }, 200, cors);
+  }
+
+  // BROADCASTING PC: POST HEARTBEAT
+  if (request.method !== "POST") {
+    return jsonResponse(
+      { error: "Method not allowed." },
+      405,
+      { ...cors, "Allow": "GET, POST" }
     );
   }
 
@@ -1341,7 +1397,8 @@ async function handleBroadcastHeartbeat(request, env, cors) {
     );
   }
 
-  const authorization = request.headers.get("Authorization") || "";
+  const authorization =
+    request.headers.get("Authorization") || "";
 
   if (authorization !== "Bearer " + secret) {
     return jsonResponse(
@@ -1388,84 +1445,6 @@ async function handleBroadcastHeartbeat(request, env, cors) {
     heartbeat
   }, 200, cors);
 }
-const ONESIGNAL_APP_ID = "a6c73bf6-0b25-4e7a-b2df-dc0b974a9037";
-
-async function sendTLTVBroadcastPush(env, title, message, eventKey) {
-  try {
-    if (!env.ONESIGNAL_REST_API_KEY) {
-      console.error("OneSignal REST API key is missing.");
-      return;
-    }
-
-    const response = await fetch(
-      "https://api.onesignal.com/notifications",
-      {
-        method: "POST",
-        headers: {
-          "Authorization": "Key " + env.ONESIGNAL_REST_API_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          app_id: ONESIGNAL_APP_ID,
-          target_channel: "push",
-          included_segments: ["Subscribed Users"],
-          headings: {
-            en: title
-          },
-          contents: {
-            en: message
-          },
-          data: {
-            event: eventKey
-          }
-        })
-      }
-    );
-
-    const result = await response.json().catch(() => ({}));
-
-    if (!response.ok || !result.id) {
-      console.error("OneSignal notification failed:", result);
-      return;
-    }
-
-    console.log(
-      "TL TV push accepted:",
-      result.id,
-      "Recipients:",
-      result.recipients
-    );
-
-  } catch (error) {
-    console.error("TL TV OneSignal error:", error);
-  }
-}
-// Check the broadcasting PC and create or resolve incidents.
-async function checkBroadcastPcWatchdog(env) {
-  if (!env.LIVE_STATUS) {
-    throw new Error("LIVE_STATUS KV binding is missing.");
-  }
-
-  const saved = await env.LIVE_STATUS.get(
-    BROADCAST_PC_HEARTBEAT_KEY
-  );
-
-  // Never create an outage before the PC has been registered.
-  if (!saved) return;
-
-  let heartbeat;
-
-  try {
-    heartbeat = JSON.parse(saved);
-  } catch {
-    throw new Error("Broadcast PC heartbeat data is invalid.");
-  }
-
-  const lastSeen = new Date(heartbeat.lastSeen).getTime();
-
-  if (!Number.isFinite(lastSeen)) {
-    throw new Error("Broadcast PC heartbeat timestamp is invalid.");
-  }
 
   // Allow three minutes without a heartbeat.
   const heartbeatExpired =
