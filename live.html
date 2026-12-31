@@ -777,13 +777,15 @@ footer {
     <div class="premium-video-container">
 
       <video
-        id="tltv-native-video"
-        playsinline
-        controls
-        preload="none"
-        poster="tltv-logo.png">
-      </video>
-
+  id="tltv-native-video"
+  playsinline
+  webkit-playsinline
+  autoplay
+  muted
+  controls
+  preload="auto"
+  poster="tltv-logo.png">
+</video>
       <div class="premium-video-overlay" id="native-player-overlay">
 
         <div class="premium-video-brand">TL <span>TV</span></div>
@@ -796,9 +798,24 @@ footer {
           Please check back shortly.
         </p>
 
-        <span class="premium-signal-label" id="native-player-indicator">
-          AWAITING SIGNAL
-        </span>
+      <span class="premium-signal-label" id="native-player-indicator">
+  AWAITING SIGNAL
+</span>
+
+<button type="button" id="native-play-button" style="
+  display:none;
+  margin-top:22px;
+  padding:15px 30px;
+  border:0;
+  border-radius:8px;
+  background:linear-gradient(110deg,#168cff,#0754b5);
+  color:white;
+  font-size:14px;
+  font-weight:900;
+  cursor:pointer;
+">
+  ▶ PLAY TL TV
+</button>
 
       </div>
 
@@ -990,6 +1007,11 @@ const supabaseClient = window.supabase.createClient(
    NATIVE HLS VIDEO PLAYER
 ========================================== */
 
+/* ==========================================
+   TL TV NATIVE HLS VIDEO PLAYER
+   MULTI-DEVICE PLAYBACK VERSION
+========================================== */
+
 (() => {
 
   const video = document.getElementById("tltv-native-video");
@@ -1002,13 +1024,15 @@ const supabaseClient = window.supabase.createClient(
   const connection = document.getElementById("native-connection-status");
   const quality = document.getElementById("native-quality");
   const reconnect = document.getElementById("native-reconnect");
+  const playButton = document.getElementById("native-play-button");
 
   let hls = null;
+  let reconnectTimer = null;
+  let playbackAttempt = 0;
 
   function setStatus(state, description) {
 
     status.classList.toggle("is-live", state === "LIVE");
-
     status.innerHTML = "<span></span>" + state;
 
     statusLabel.textContent = state === "LIVE" ? "LIVE" : "OFF AIR";
@@ -1023,21 +1047,43 @@ const supabaseClient = window.supabase.createClient(
     message.textContent = description;
 
     overlay.classList.remove("hidden");
+    playButton.style.display = "none";
 
     setStatus("STANDBY", "AWAITING SIGNAL");
     connection.textContent = description;
   }
 
+  function showPlayPrompt() {
+
+    heading.textContent = "TL TV IS READY";
+    message.textContent =
+      "Your device is ready to receive our live broadcast. Press below to start watching.";
+
+    indicator.textContent = "LIVE STREAM READY";
+    playButton.style.display = "inline-block";
+
+    overlay.classList.remove("hidden");
+
+    connection.textContent = "Stream connected · Waiting for playback";
+  }
+
   function showPlaying() {
 
     overlay.classList.add("hidden");
+    playButton.style.display = "none";
 
     setStatus("LIVE", "ON AIR");
 
-    connection.textContent = "Connected · Receiving live broadcast";
+    connection.textContent =
+      "Connected · Receiving live broadcast";
   }
 
   function destroyPlayer() {
+
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
 
     if (hls) {
       hls.destroy();
@@ -1048,12 +1094,14 @@ const supabaseClient = window.supabase.createClient(
     video.removeAttribute("src");
     video.load();
 
-    quality.innerHTML = '<option value="-1">AUTO QUALITY</option>';
+    quality.innerHTML =
+      '<option value="-1">AUTO QUALITY</option>';
   }
 
   function populateQualityLevels() {
 
-    quality.innerHTML = '<option value="-1">AUTO QUALITY</option>';
+    quality.innerHTML =
+      '<option value="-1">AUTO QUALITY</option>';
 
     if (!hls || !hls.levels) return;
 
@@ -1062,10 +1110,93 @@ const supabaseClient = window.supabase.createClient(
       const option = document.createElement("option");
 
       option.value = String(index);
-      option.textContent = level.height ? level.height + "p" : "Level " + (index + 1);
+      option.textContent = level.height
+        ? level.height + "p"
+        : "Level " + (index + 1);
 
       quality.appendChild(option);
     });
+  }
+
+  async function attemptPlayback() {
+
+    if (!TLTV_HLS_URL) return;
+
+    playbackAttempt++;
+
+    try {
+
+      // Muted playback is permitted by more browsers.
+      video.muted = true;
+      video.playsInline = true;
+
+      await video.play();
+
+      console.info("TL TV: Playback started successfully.");
+
+    } catch (error) {
+
+      console.info(
+        "TL TV: Automatic playback was blocked. Viewer interaction required.",
+        error
+      );
+
+      showPlayPrompt();
+    }
+  }
+
+  async function manualPlayback() {
+
+    playButton.disabled = true;
+    playButton.textContent = "CONNECTING...";
+
+    try {
+
+      // A real user click allows browsers to permit playback with sound.
+      video.muted = false;
+
+      await video.play();
+
+      showPlaying();
+
+    } catch (error) {
+
+      console.error("TL TV manual playback error:", error);
+
+      video.muted = true;
+
+      try {
+        await video.play();
+        showPlaying();
+      } catch (retryError) {
+        showPlayPrompt();
+      }
+
+    } finally {
+
+      playButton.disabled = false;
+      playButton.textContent = "▶ PLAY TL TV";
+    }
+  }
+
+  function scheduleReconnect() {
+
+    if (reconnectTimer) return;
+
+    connection.textContent =
+      "Broadcast interrupted · Reconnecting automatically...";
+
+    reconnectTimer = setTimeout(() => {
+
+      reconnectTimer = null;
+
+      if (hls) {
+        hls.startLoad();
+      } else {
+        startPlayer();
+      }
+
+    }, 3000);
   }
 
   function startPlayer() {
@@ -1076,7 +1207,7 @@ const supabaseClient = window.supabase.createClient(
 
       standby(
         "TL TV LIVE",
-        "Our independent streaming service is being prepared. The live signal will appear here once secure public delivery is configured."
+        "Our independent streaming service is being prepared."
       );
 
       return;
@@ -1089,13 +1220,18 @@ const supabaseClient = window.supabase.createClient(
 
     connection.textContent = "Connecting to stream...";
 
+    video.muted = true;
+
     if (window.Hls && Hls.isSupported()) {
 
       hls = new Hls({
-        enableWorker:true,
-        lowLatencyMode:true,
-        backBufferLength:30,
-        maxBufferLength:30
+        enableWorker: true,
+        lowLatencyMode: false,
+        backBufferLength: 30,
+        maxBufferLength: 30,
+        manifestLoadingMaxRetry: 6,
+        levelLoadingMaxRetry: 6,
+        fragLoadingMaxRetry: 6
       });
 
       hls.on(Hls.Events.MEDIA_ATTACHED, () => {
@@ -1103,8 +1239,13 @@ const supabaseClient = window.supabase.createClient(
       });
 
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
+
         populateQualityLevels();
-        connection.textContent = "Stream connected · Ready to play";
+
+        connection.textContent =
+          "Stream connected · Starting playback...";
+
+        attemptPlayback();
       });
 
       hls.on(Hls.Events.ERROR, (event, data) => {
@@ -1115,34 +1256,57 @@ const supabaseClient = window.supabase.createClient(
 
         if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
 
-          connection.textContent = "Network error · Attempting recovery";
-          hls.startLoad();
+          connection.textContent =
+            "Network interruption · Recovering stream...";
+
+          scheduleReconnect();
 
         } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
 
-          connection.textContent = "Recovering video playback";
+          connection.textContent =
+            "Recovering video playback...";
+
           hls.recoverMediaError();
 
         } else {
 
           standby(
             "STREAM UNAVAILABLE",
-            "The broadcast connection was interrupted. Please try reconnecting."
+            "The broadcast connection was interrupted. Reconnecting..."
           );
 
-          destroyPlayer();
+          scheduleReconnect();
         }
       });
 
       hls.attachMedia(video);
 
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    } else if (
+      video.canPlayType("application/vnd.apple.mpegurl")
+    ) {
 
+      // Native HLS playback for Safari and compatible devices.
       video.src = TLTV_HLS_URL;
 
       video.addEventListener("loadedmetadata", () => {
-        connection.textContent = "Stream connected · Ready to play";
-      }, {once:true});
+
+        connection.textContent =
+          "Stream connected · Starting playback...";
+
+        attemptPlayback();
+
+      }, { once: true });
+
+      video.addEventListener("error", () => {
+
+        console.error("TL TV native HLS playback error.");
+
+        connection.textContent =
+          "Native HLS playback interrupted · Reconnecting...";
+
+        scheduleReconnect();
+
+      }, { once: true });
 
     } else {
 
@@ -1156,32 +1320,51 @@ const supabaseClient = window.supabase.createClient(
   video.addEventListener("playing", showPlaying);
 
   video.addEventListener("waiting", () => {
+
     if (!video.paused) {
       connection.textContent = "Buffering live broadcast...";
     }
+
+  });
+
+  video.addEventListener("pause", () => {
+
+    if (video.currentTime > 0) {
+      connection.textContent = "Playback paused";
+    }
+
   });
 
   video.addEventListener("error", () => {
-    if (TLTV_HLS_URL) {
-      connection.textContent = "Playback error · Check the broadcast connection";
-    }
+
+    connection.textContent =
+      "Playback error · Checking broadcast connection";
   });
 
+  playButton.addEventListener("click", manualPlayback);
+
   quality.addEventListener("change", () => {
+
     if (!hls) return;
+
     hls.currentLevel = Number(quality.value);
   });
 
   reconnect.addEventListener("click", () => {
+
     reconnect.disabled = true;
+
     startPlayer();
-    setTimeout(() => reconnect.disabled = false, 1500);
+
+    setTimeout(() => {
+      reconnect.disabled = false;
+    }, 2000);
   });
 
+  // Start the stream immediately.
   startPlayer();
 
 })();
-
 
 /* ==========================================
    TL TV LIVE CHAT
